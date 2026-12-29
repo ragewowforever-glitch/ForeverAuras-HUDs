@@ -21,6 +21,12 @@ The spec-only strings are what the tools edit. `import.txt` is built from them.
 
 More in [fury](fury/README.md#screenshots) and [protection](protection/README.md#screenshots).
 
+## Fury Guide HUD
+
+A simpler Fury HUD: the Next press row, procs and BURST, your bars and a row of
+big cooldowns. Import [`guide/import.txt`](guide/README.md). It replaces the
+Fury part of the Warrior HUD on screen, so load one or the other.
+
 ## Lite version
 
 Want the HUD without glows? Import [`lite/import.txt`](lite/README.md)
@@ -85,13 +91,13 @@ Both HUDs sit at Y = -240, centered left to right:
   lane instead. Enemies are counted from enemy nameplates, so keep those on. Bloodrage glows when it's
   ready and you're below 90 rage. Sunder Armor glows when it's missing from your
   target or below 5 stacks. All cues are in combat only.
-- **Proc lane:** Enrage, Flurry, Holy Strength (Crusader), Death Wish,
-  Recklessness, Blood Fury and Mighty Rage while active on you, centered above
-  the ability lane.
+- **Proc lane:** buffs that come to you while active, centered above the
+  ability lane. Fury: Enrage, Flurry, Holy Strength (Crusader), with BURST
+  beside them while Crusader and Enrage are both up.
 - **Stance:** an icon of your current stance left of the cooldown lane(s), the same size as the cooldown icons.
   Abilities your stance can't use are greyed out.
 - **Health and rage bars:** one pair per spec, each in its spec's Resource Bars
-  group (Fury's sits 20px lower with the Overview). They fade to 40% out of
+  group. They fade to 40% out of
   combat like the icons.
 - **No tooltips.**
 
@@ -102,19 +108,11 @@ To move a HUD, select its group in `/fa` and drag it, or set its Y offset.
 Every part of the HUD is its own group in `/fa`, so you can hide a part with
 its eye icon and see if you play fine without it:
 
-The Fury HUD is split in two halves, with 20px between them:
-
-```
-Fury Warrior HUD
-  Fury HUD - Guide           what to press now: Next Steps, Procs & Burst
-  Fury HUD - Overview        everything else, 20px lower
-    Fury HUD - Abilities     Ability Lane, Cooldowns, Self Lane, Debuff Lane, Stance
-    Fury HUD - Resource Bars Health, Rage
-```
+The Fury HUD in `import.txt` is the overview, laid out like the Protection HUD.
+The Next Steps are in the separate [Fury Guide HUD](guide/README.md).
 
 | Group (Fury) | Holds |
 | --- | --- |
-| Fury HUD - Next Steps | Next press icon, the left slot (Reckless Swings, Bloodrage, Berserker Rage), the right slot (Berserker Stance hint or queue reminder) |
 | Fury HUD - Procs & Burst | Enrage, Flurry and Crusader icons, plus BURST |
 | Fury HUD - Ability Lane | The ability lane |
 | Fury HUD - Cooldowns | Cooldown lane and its glows |
@@ -136,7 +134,7 @@ Protection keeps one level of groups:
 
 Each spec has its own copy of the bars, loaded only for that spec.
 
-A minimal Fury setup to try: hide Fury HUD - Abilities and keep the Guide and the Resource Bars.
+For a simpler Fury setup, use the [Fury Guide HUD](guide/README.md) instead.
 
 ## Known limits
 
@@ -184,12 +182,13 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `proclane.lua` | Fury only: the proc lane shows Enrage, Flurry and Crusader. Takes the previous Fury string to restore the lane's look |
 | `burstcheck.lua` | Fury only: BURST text and the Death Wish / Blood Fury glows, shown only while Crusader and Enrage are both up |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string (`layout.lua` then gives each spec a copy) |
-| `layout.lua` | Regroups Fury into Guide and Overview (above), the Overview 20px lower, and gives each spec its own bars. Run right after `merge.lua` |
+| `layout.lua` | Regroups Fury (above), drops its Next Steps (they are in the Guide HUD) and gives each spec its own bars. Run right after `merge.lua` |
+| `guide.lua` | Builds the Fury Guide HUD (`guide/import.txt`) from the Fury string |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with `merge.lua`, then `layout.lua`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua`, `layout.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua`, `layout.lua` (and `lite.lua` for the Lite version); `guide.lua` builds the Guide HUD from the Fury string.
 
 Edit the spec strings, then rebuild the combined one:
 

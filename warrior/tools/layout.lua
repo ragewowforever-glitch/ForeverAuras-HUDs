@@ -1,14 +1,14 @@
 -- Usage: luajit layout.lua <libdir> <merged warrior/import.txt> > out
--- Regroups the Fury half of the combined Warrior HUD (after merge.lua, before lite.lua):
+-- Regroups the Fury half of the combined Warrior HUD (after merge.lua, before lite.lua) into the
+-- Fury Overview: the same spot and spacing as the Protection HUD, without the Next Steps (those are
+-- in the separate Fury Guide HUD, guide.lua):
 --   Fury Warrior HUD
---     Fury HUD - Guide:     Fury HUD - Next Steps, Fury HUD - Procs & Burst   (stays where it was)
---     Fury HUD - Overview   (20px lower than before, to set it apart from the Guide)
---       Fury HUD - Abilities: Ability Lane, Cooldowns, Self Lane (left: Bloodrage), Debuff Lane
---       (right: Sunder), Stance
---       Fury HUD - Resource Bars: Fury HUD - Health, Fury HUD - Rage
--- Protection keeps its groups and positions. The shared bars are split into one copy per spec
--- (each loads only for its spec), so Fury's move with the Overview while Protection's stay.
--- Fails if anything would be left out.
+--     Fury HUD - Abilities: Ability Lane, Cooldowns, Self Lane (left: Bloodrage), Debuff Lane
+--     (right: Sunder), Stance
+--     Fury HUD - Procs & Burst
+--     Fury HUD - Resource Bars: Fury HUD - Health, Fury HUD - Rage
+-- Protection keeps its groups and positions. The shared bars become one copy per spec (each
+-- loads only for its spec). Fails if anything would be left out.
 local libdir, infile = arg[1], arg[2]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -17,7 +17,6 @@ local function decode(s) local ok, t = LS:Deserialize(LD:DecompressDeflate(LD:De
 local function encode(t) return "!WA:2!" .. LD:EncodeForPrint(LD:CompressDeflate(LS:SerializeEx({ errorOnUnserializableType = false }, t), { level = 9 })) end
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
 
-local OVERVIEW_DROP = -20
 local t = decode(io.open(infile):read("*a"))
 assert(t.d.id == "Warrior HUD", "expected the combined Warrior HUD")
 local byId = {}
@@ -26,11 +25,17 @@ assert(byId["Warrior HUD - Resource Bars"], "already regrouped (no shared bars)"
 local template = assert(byId["Fury HUD - Sunder"], "no group template")
 
 local RENAME = {
-  ["Fury HUD - Guide"] = "Fury HUD - Next Steps", ["Fury HUD - Procs"] = "Fury HUD - Procs & Burst",
+  ["Fury HUD - Procs"] = "Fury HUD - Procs & Burst",
   ["Fury HUD - Bloodrage"] = "Fury HUD - Self Lane", ["Fury HUD - Sunder"] = "Fury HUD - Debuff Lane",
 }
 local DROP = { ["Fury HUD - Rotation"] = true, ["Warrior HUD - Resource Bars"] = true,
   ["Warrior HUD - Health"] = true, ["Warrior HUD - Rage"] = true }
+-- The Next Steps (Fury HUD - Guide and everything in it) live in the Fury Guide HUD only.
+local function dropTree(id)
+  DROP[id] = true
+  for _, c in ipairs(assert(byId[id], "missing " .. id).controlledChildren or {}) do dropTree(c) end
+end
+dropTree("Fury HUD - Guide")
 for old, new in pairs(RENAME) do
   local d = assert(byId[old], "missing " .. old)
   for _, c in ipairs(d.controlledChildren) do byId[c].parent = new end
@@ -61,11 +66,9 @@ end
 
 -- group id, parent, ordered children, y offset
 local TREE = {
-  { "Fury HUD - Guide", "Fury Warrior HUD", { "Fury HUD - Next Steps", "Fury HUD - Procs & Burst" } },
-  { "Fury HUD - Overview", "Fury Warrior HUD", { "Fury HUD - Abilities", "Fury HUD - Resource Bars" }, OVERVIEW_DROP },
-  { "Fury HUD - Abilities", "Fury HUD - Overview", { "Fury HUD - Ability Lane", "Fury HUD - Cooldowns",
+  { "Fury HUD - Abilities", "Fury Warrior HUD", { "Fury HUD - Ability Lane", "Fury HUD - Cooldowns",
     "Fury HUD - Self Lane", "Fury HUD - Debuff Lane", "Fury HUD - Stance" } },
-  { "Fury HUD - Resource Bars", "Fury HUD - Overview", { "Fury HUD - Health", "Fury HUD - Rage" } },
+  { "Fury HUD - Resource Bars", "Fury Warrior HUD", { "Fury HUD - Health", "Fury HUD - Rage" } },
   { "Prot HUD - Resource Bars", "Protection Warrior HUD", { "Prot HUD - Health", "Prot HUD - Rage" } },
 }
 for _, e in ipairs(TREE) do
@@ -85,7 +88,7 @@ for _, e in ipairs(TREE) do
     g.controlledChildren[#g.controlledChildren + 1] = k
   end
 end
-byId["Fury Warrior HUD"].controlledChildren = { "Fury HUD - Guide", "Fury HUD - Overview" }
+byId["Fury Warrior HUD"].controlledChildren = { "Fury HUD - Abilities", "Fury HUD - Procs & Burst", "Fury HUD - Resource Bars" }
 local prot = assert(byId["Protection Warrior HUD"])
 table.insert(prot.controlledChildren, "Prot HUD - Resource Bars")
 t.d.controlledChildren = { "Fury Warrior HUD", "Protection Warrior HUD" }
@@ -108,5 +111,5 @@ for _, d in ipairs({ t.d, unpack(t.c) }) do
 end
 local s = encode(t)
 assert(#decode(s).c == #t.c, "round trip failed")
-io.stderr:write(("ok: %s, Fury regrouped (Overview %dpx), bars per spec, %d auras, %d chars\n"):format(t.d.id, OVERVIEW_DROP, #t.c, #s))
+io.stderr:write(("ok: %s, Fury Overview regrouped (no Next Steps), bars per spec, %d auras, %d chars\n"):format(t.d.id, #t.c, #s))
 io.write(s)
