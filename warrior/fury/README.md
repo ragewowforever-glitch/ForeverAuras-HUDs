@@ -33,6 +33,24 @@ The middle slot of the ability lane shows Execute while it's usable, covering
 Heroic Strike and Cleave. Otherwise it shows Heroic Strike or Cleave while
 queued, and nothing when neither is queued. No other icon moves.
 
+## Alerts
+
+Fury also has a screen alert layer, using the game's own spell-alert art, so
+you can catch the important moments out of the corner of your eye. Everything
+shows only in combat.
+
+| Alert | Where | When |
+|---|---|---|
+| **Next press** | Big icon above the HUD | The top priority usable right now: Whirlwind > Execute > Bloodthirst > Reckless Swings > Berserker Rage (the same order as the lane glows) |
+| **Execute** | "Sudden Death" art on both sides of your character | Execute is usable |
+| **Queue** | Turquoise art further out on both sides | Time to queue Heroic Strike or Cleave (same rules as the queue cue) |
+| **Queued** | Thin turquoise bar under the middle slot | Heroic Strike or Cleave is queued |
+| **Need rage** | Red art above your character | Under 30 rage with Bloodrage ready |
+| **Burst** | Orange art at the top | Death Wish is ready |
+
+Turn off ForeverOmniCC's "Effect on screen" (`/fcd`, Ready alerts) so the two
+don't draw over each other.
+
 ## Cues
 
 | Cue | Glows when |
