@@ -125,7 +125,7 @@ for _, d in ipairs(t.c) do
       -- spell-alert border with a flash when it starts. Pixel settings kept for a quick switch back.
       sr.glowType, sr.glowStartAnim, sr.glowDuration = "Proc", true, 1
       sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = 3, 8, 10, 0.25
-      sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 0, 0, false
+      sr.glowXOffset, sr.glowYOffset, sr.glowBorder = -3, -3, false -- Proc reaches 20% of the icon size out; -3 makes it a bit thinner
       if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow, as in the glow demo
     end
   end
