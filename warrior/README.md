@@ -57,7 +57,8 @@ Both HUDs sit at Y = -240, centered left to right:
 ```
 
 - **Glow style:** the action button glow (marching ants), drawn around the
-  icon border rather than over it, so the whole icon stays visible.
+  icon border rather than over it, so the whole icon stays visible, at 60%
+  opacity.
 - **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
   Bloodrage), orange for the Heroic Strike cue, green for the Cleave cue,
   yellow for everything else.

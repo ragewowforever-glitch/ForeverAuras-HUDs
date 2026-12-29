@@ -20,6 +20,7 @@ local function encode(t) return "!WA:2!" .. LD:EncodeForPrint(LD:CompressDeflate
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
 
 local RED = { 1, 0.15, 0.1, 1 }
+local GLOW_ALPHA = 0.6
 local ORANGE = { 1, 0.5, 0, 1 }
 local GREEN = { 0.3, 1, 0.2, 1 }
 local HS_ICON = "Interface\\Icons\\Ability_Rogue_Ambush"
@@ -161,6 +162,7 @@ for _, d in ipairs(t.c) do
       sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = 3, 8, 10, 0.25
       sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 3, 3, false -- Proc reaches 20% of the icon size out; +3 pushes its inner edge off the icon
       if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow, as in the glow demo
+      sr.glowColor[4] = GLOW_ALPHA -- softer: the button glow honours the colour's alpha
     end
   end
 end
