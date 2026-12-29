@@ -188,3 +188,8 @@ are up. The display is put inside a plain frame of our own with
 `SetClipsChildren(true)`, sized to that last spot (or to its label beside it),
 out of combat. The game does the AND. Seen working in game with three buffs.
 Used by `burstcheck.lua` for BURST (Crusader + Enrage).
+
+ForeverAuras re-parents an aura anchored to another aura (Anchor: Select Frame) on
+every state update, in combat too, which pulls it out of such a window. The
+cooldown glows therefore get their own `SetParent` replaced by one that always
+goes back to the window (ForeverAuras calls `region.SetParent`).

@@ -8,6 +8,8 @@
 --   the proc lane's line, just right of it. Its icons stay outside the window.
 -- * "Death Wish / Blood Fury Enrage glow": the same two-buff row, moved one slot left so its second
 --   slot lands on the cooldown icon, clipped to that slot: the glow shows only with both buffs up.
+--   ForeverAuras re-parents anchored auras on every update, so each clipped aura's SetParent is
+--   pointed at its window (else the first slot's glow shows beside the icon in combat).
 --   Their own icon is switched off (only the glow is wanted).
 -- Loaded out of combat too (only the window can be set up then); the glows still need combat (their
 -- condition's trigger 2), and the BURST text shows only while both buffs are up anyway.
@@ -96,7 +98,14 @@ local function link()
       clip:ClearAllPoints()
       clip:SetPoint("TOPLEFT", r, "TOPLEFT", w[2], w[3])
       clip:SetSize(w[4], w[5])
-      r:SetParent(clip)
+      clip.SetParent(r, clip)
+    end
+    -- ForeverAuras re-parents an aura anchored to another one (the cooldown glows) on every
+    -- update, in combat too. Keep it in its window: its own SetParent goes to the window.
+    if r and clip and r.warriorHudClip ~= clip then
+      local set = clip.SetParent
+      r.SetParent = function(self) if self:GetParent() ~= clip then set(self, clip) end end
+      r.warriorHudClip = clip
     end
   end
 end
