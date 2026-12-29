@@ -117,11 +117,14 @@ for _, d in ipairs(t.c) do
     end
   end
 end
--- Thin glows: a pixel border instead of the thick button glow, same colours.
+-- Proc glows (like Sunder Armor's), in the colours above.
 for _, d in ipairs(t.c) do
   for _, sr in ipairs(d.subRegions or {}) do
     if sr.type == "subglow" then
-      sr.glowType, sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = "Pixel", 3, 8, 10, 0.25
+      -- Proc glow, as on the Sunder Armor cues (the Modern display's built-in glow): the animated
+      -- spell-alert border with a flash when it starts. Pixel settings kept for a quick switch back.
+      sr.glowType, sr.glowStartAnim, sr.glowDuration = "Proc", true, 1
+      sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = 3, 8, 10, 0.25
       sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 0, 0, false
       if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow, as in the glow demo
     end

@@ -56,7 +56,8 @@ Both HUDs sit at Y = -240, centered left to right:
               [ cooldown lane: 44px icons, centered      ]
 ```
 
-- **Glow style:** a 3px pixel border instead of the thick button glow.
+- **Glow style:** the animated Proc glow (the spell-alert border, as on the
+  Sunder Armor cues), with a flash when it starts.
 - **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
   Bloodrage), orange for the Heroic Strike cue, green for the Cleave cue,
   yellow for everything else.
