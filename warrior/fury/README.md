@@ -75,6 +75,14 @@ numbers as your character sheet:
 "Normal" is learned out of combat, so it follows your gear and raid buffs. If
 the client hides these numbers in combat, the alert simply never shows.
 
+### BURST debug readout
+
+A text block right of the Next icon shows what the alert reads, four times a
+second: damage multiplier and attack power (or HIDDEN if the client hides
+them), the normal values learned out of combat, the thresholds, and whether
+each condition passes (Death Wish usable, buff check, in combat). Hide it with
+its eye icon in `/fa` (Fury HUD - Guide > Burst alert debug) once you're done.
+
 ## Cues
 
 | Cue | Glows when |
