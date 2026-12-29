@@ -134,13 +134,14 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `glowstyle.lua` | Glow colours by kind, and the split Heroic Strike / Cleave queue cue in the middle slot |
 | `glowdemo.lua` | Builds the [glow demo](glow-demo/README.md): labeled samples of every glow style, thickness and speed |
 | `nextpress.lua` | Fury only: the big "next press" icon above the ability lane. Rebuilt from scratch on each run |
+| `burst.lua` | Fury only: the BURST text (Death Wish ready plus a damage multiplier or attack power rise). Rebuilt on each run |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with
 `luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua` (Fury), then `merge.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua` and `burst.lua` (Fury), then `merge.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 

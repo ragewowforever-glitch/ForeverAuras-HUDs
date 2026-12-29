@@ -40,6 +40,20 @@ usable right now, in the same order as the lane glows: Whirlwind > Execute >
 Bloodthirst > Reckless Swings > Berserker Rage. It keeps that ability's glow
 colour, and shows only in combat.
 
+## Burst alert
+
+Orange **BURST** text above your character while Death Wish is ready and a
+damage or power buff is up. Instead of looking for buffs, it reads the same
+numbers as your character sheet:
+
+- **Damage multiplier**, the value that raises your main-hand DPS: Enrage and
+  other "+% damage" buffs. It fires when it's 4% or more above normal.
+- **Attack power**: Crusader, Blood Fury, trinkets and potions. It fires at
+  150 or more above normal.
+
+"Normal" is learned out of combat, so it follows your gear and raid buffs. If
+the client hides these numbers in combat, the alert simply never shows.
+
 ## Cues
 
 | Cue | Glows when |

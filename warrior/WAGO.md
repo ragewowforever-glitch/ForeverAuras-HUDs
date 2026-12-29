@@ -41,6 +41,8 @@ around, because every ability has a fixed slot.
   with a turquoise glow when it's time to queue one, and goes away once you do.
 - **Next press (Fury):** a big icon above the ability lane with the single top
   priority usable right now.
+- **Burst alert (Fury):** BURST text above your character when Death Wish is
+  ready and your damage multiplier or attack power is up (Enrage, Crusader).
 - **Cooldown fade:** abilities and cooldowns drop to 30% opacity and turn
   grayscale while on cooldown. Off-GCD spells like Bloodrage fade too.
 - **Usable only:** rotation abilities (Bloodthirst, Whirlwind, Revenge, Shield
