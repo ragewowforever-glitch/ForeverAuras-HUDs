@@ -37,6 +37,9 @@ around, because every ability has a fixed slot.
   middle slot, so they never push other icons aside.
 - **Cooldown fade:** abilities and cooldowns drop to 30% opacity while on
   cooldown. Off-GCD spells like Bloodrage fade too.
+- **Usable only:** rotation abilities (Bloodthirst, Whirlwind, Revenge, Shield
+  Slam and so on) also fade when you can't press them, such as when you don't
+  have the rage.
 - **Out of combat:** the whole HUD fades to 40%. It stays visible, just quiet.
 - **Debuffs on your target:** Sunder Armor with a big, centered stack count and a
   radial timer swipe, no clutter text.
