@@ -3,10 +3,9 @@
 -- Berserker Stance, and Whirlwind or Berserker Rage (Berserker-only presses) is off cooldown.
 -- The client reports a wrong-stance spell as "not usable", so the Next icon skips it and shows the
 -- next press instead; this icon says what you're missing.
--- The same side slot then shows, in order: Bloodrage (a copy of the Bloodrage cue: ready and rage
--- below 90; off the GCD, so it goes here, not in Next), then the Heroic Strike / Cleave queue
--- reminder (copies of the lane cues, same rage, raid and enemy-count rules). Each hides while
--- anything above it shows.
+-- The same side slot then shows the Heroic Strike / Cleave queue reminder (copies of the lane cues,
+-- same rage, raid and enemy-count rules), hidden while the stance hint shows. (Bloodrage moved to
+-- the left slot, built by nextpress.lua.)
 -- Run after glowstyle.lua (the cue icons and colours come from it). Rebuilt on every run;
 -- groups.lua puts them in "Fury HUD - Guide".
 local libdir, infile = arg[1], arg[2]
@@ -20,8 +19,7 @@ local function copy(v) if type(v) ~= "table" then return v end local r = {} for 
 local ID, ROOT = "Next: Berserker Stance (Fury HUD)", "Fury Warrior HUD"
 local CUES = { ["Heroic Strike cue (raid) (Fury HUD)"] = "Next: Heroic Strike (raid) (Fury HUD)",
   ["Heroic Strike cue (Fury HUD)"] = "Next: Heroic Strike (Fury HUD)", ["Cleave cue (Fury HUD)"] = "Next: Cleave (Fury HUD)" }
-local BLOODRAGE_ID = "Next: Bloodrage (Fury HUD)"
-local OURS = { [ID] = true, [BLOODRAGE_ID] = true }
+local OURS = { [ID] = true }
 for _, id in pairs(CUES) do OURS[id] = true end
 local SIZE, GAP = 64, 16
 local t = decode(io.open(infile):read("*a"))
@@ -70,26 +68,9 @@ d.conditions = {}
 t.c[#t.c + 1] = d
 table.insert(t.d.controlledChildren, ID)
 
--- Bloodrage in the same slot: the cue's own rules, not while the stance hint shows.
 local hint = { copy(wrongStance), copy(wwCd), copy(brCd) }
-local brCue = assert(byId["Bloodrage cue (Fury HUD)"], "missing Bloodrage cue")
-local brBody = assert(brCue.triggers.customTriggerLogic:match("^function%(t%) return (.+) end$"), "Bloodrage cue: unexpected logic")
-local brOwn = {}
-for i, tr in ipairs(brCue.triggers) do brOwn[i] = copy(tr) end
-local b = copy(brCue)
-b.id, b.parent = BLOODRAGE_ID, ROOT
-local n0 = #b.triggers
-for i, tr in ipairs(hint) do b.triggers[n0 + i] = copy(tr) end
-b.triggers.customTriggerLogic = ("function(t) return %s and not (t[%d] and (t[%d] or t[%d])) end"):format(brBody, n0 + 1, n0 + 2, n0 + 3)
-b.width, b.height, b.xOffset, b.yOffset = SIZE, SIZE, d.xOffset, d.yOffset
-b.anchorFrameType, b.anchorPoint, b.selfPoint, b.anchorFrameFrame = nextWW.anchorFrameType, nextWW.anchorPoint, nextWW.selfPoint, nextWW.anchorFrameFrame
-b.load = copy(nextWW.load) -- combat only, like the Next icons
-t.c[#t.c + 1] = b
-table.insert(t.d.controlledChildren, BLOODRAGE_ID)
-io.stderr:write(("  + %s (%s)\n"):format(BLOODRAGE_ID, b.triggers.customTriggerLogic))
 
--- Queue reminders in the same slot: the lane cue's own rules, and not while the stance hint or
--- Bloodrage shows.
+-- Queue reminders in the same slot: the lane cue's own rules, and not while the stance hint shows.
 for cueId, newId in pairs(CUES) do
   local cue = assert(byId[cueId], "missing " .. cueId)
   local q = copy(cue)
@@ -97,10 +78,7 @@ for cueId, newId in pairs(CUES) do
   local body = assert(q.triggers.customTriggerLogic:match("^function%(t%) return (.+) end$"), cueId .. ": unexpected logic")
   local n = #q.triggers
   for i, tr in ipairs(hint) do q.triggers[n + i] = copy(tr) end
-  -- Bloodrage's own triggers, renumbered into this aura.
-  local brLogic = brBody:gsub("t%[(%d+)%]", function(k) return ("t[%d]"):format(n + 3 + tonumber(k)) end)
-  for i, tr in ipairs(brOwn) do q.triggers[n + 3 + i] = copy(tr) end
-  q.triggers.customTriggerLogic = ("function(t) return %s and not (t[%d] and (t[%d] or t[%d])) and not (%s) end"):format(body, n + 1, n + 2, n + 3, brLogic)
+  q.triggers.customTriggerLogic = ("function(t) return %s and not (t[%d] and (t[%d] or t[%d])) end"):format(body, n + 1, n + 2, n + 3)
   q.width, q.height, q.xOffset, q.yOffset = SIZE, SIZE, d.xOffset, d.yOffset
   q.anchorFrameType, q.anchorPoint, q.selfPoint, q.anchorFrameFrame = nextWW.anchorFrameType, nextWW.anchorPoint, nextWW.selfPoint, nextWW.anchorFrameFrame
   t.c[#t.c + 1] = q

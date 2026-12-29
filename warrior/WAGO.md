@@ -45,9 +45,12 @@ around, because every ability has a fixed slot.
 - **Stance first (Fury):** if the next press needs Berserker Stance, Next
   shows it greyed with no glow and the Berserker Stance icon glows; it lights
   up once you switch.
-- **Side slot (Fury):** beside Next, a Berserker Stance icon when a
-  Berserker-only press is ready but you're in another stance; otherwise
-  Bloodrage when it's ready; otherwise the Heroic Strike / Cleave queue reminder.
+- **Rage slot (Fury):** left of Next, Reckless Swings > Bloodrage > Berserker
+  Rage (the WoWSims order), the global-cooldown ones only when nothing better
+  is up.
+- **Side slot (Fury):** right of Next, a Berserker Stance icon when a
+  Berserker-only press is ready but you're in another stance; otherwise the
+  Heroic Strike / Cleave queue reminder.
 - **Groups:** every part (bars, guide, rotation, cooldowns, debuffs) is its own
   group, so you can hide parts in `/fa` and play with less.
 - **Burst alert (Fury):** BURST text above your character when Death Wish is

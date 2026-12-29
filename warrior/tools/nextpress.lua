@@ -23,6 +23,8 @@ assert(t.d.id == ROOT, "expected the Fury string")
 -- Rebuild: drop the previous alert layer.
 local isAlert = {}
 for _, d in ipairs(t.c) do if d.id == GROUP or d.parent == GROUP then isAlert[d.id] = true end end
+-- Built by stancehint.lua (right slot) before it moved here.
+isAlert["Next: Bloodrage (Fury HUD)"] = true
 local kept = {}
 for _, d in ipairs(t.c) do if not isAlert[d.id] then kept[#kept + 1] = d end end
 t.c = kept
@@ -140,6 +142,36 @@ for i, entry in ipairs(ORDER) do
   io.stderr:write(("  ~ %s: %s\n"):format(d.id, d.triggers.customTriggerLogic))
   add(d)
 end
+
+-- Left slot: rage boosters, in the WoWSims order Reckless Swings > Bloodrage > Berserker Rage.
+-- Reckless Swings and Berserker Rage use the global cooldown (combat logs), so they keep their Next
+-- rules (only when Whirlwind, Execute and Bloodthirst aren't up) but show on the left instead of in
+-- the middle. Bloodrage is off the GCD: the Bloodrage cue's rules (ready, rage below 90), shown
+-- whenever Reckless Swings isn't.
+local LEFT_X = -(NEXT_SIZE / 2 + 16 + NEXT_SIZE / 2)
+local byName = {}
+for _, d in ipairs(children) do byName[d.id] = d end
+local rsN = assert(byName["Next: Reckless Swings (Fury HUD)"])
+local brN = assert(byName["Next: Berserker Rage (Fury HUD)"])
+rsN.xOffset, brN.xOffset = LEFT_X, LEFT_X
+local function body(d) return assert(d.triggers.customTriggerLogic:match("^function%(t%) return (.+) end$"), d.id .. ": unexpected logic") end
+-- d also needs other's rule to be false: other's triggers appended and renumbered.
+local function unless(d, other)
+  local mine, theirs, n = body(d), body(other), #d.triggers
+  theirs = theirs:gsub("t%[(%d+)%]", function(k) return ("t[%d]"):format(n + tonumber(k)) end)
+  for i, tr in ipairs(other.triggers) do d.triggers[n + i] = copy(tr) end
+  d.triggers.customTriggerLogic = ("function(t) return %s and not (%s) end"):format(mine, theirs)
+end
+local brCue = get("Bloodrage cue (Fury HUD)")
+local blood = copy(brCue)
+blood.id = "Next: Bloodrage (Fury HUD)"
+unless(blood, rsN)
+blood.xOffset, blood.yOffset, blood.width, blood.height = LEFT_X, NEXT_Y, NEXT_SIZE, NEXT_SIZE
+blood.anchorFrameType, blood.anchorPoint, blood.selfPoint, blood.anchorFrameFrame = "SCREEN", "CENTER", "CENTER", nil
+blood.load = copy(LOAD)
+unless(brN, brCue)
+add(blood)
+for _, d in ipairs({ rsN, blood, brN }) do io.stderr:write(("  < %s: %s\n"):format(d.id, d.triggers.customTriggerLogic)) end
 
 for _, d in ipairs(children) do t.c[#t.c + 1] = d end
 table.insert(t.d.controlledChildren, GROUP)

@@ -46,21 +46,26 @@ is off cooldown while you're in another stance, Next still shows it, but
 greyed out and without its glow, and the Berserker Stance icon beside it
 glows. Switch stance and Next lights up in colour with its glow. Lower
 priorities such as Bloodthirst wait until then.
-## Side slot: stance, Bloodrage, then queue
+## Left slot: rage boosters
 
-The slot to the right of the Next icon (same 64px size) shows one of these,
-in this order:
+Left of the Next icon, one of these, in the WoWSims order:
+
+1. **Reckless Swings**, when Whirlwind, Execute and Bloodthirst aren't up.
+2. **Bloodrage**, when it's ready and rage is below 90 (off the global
+   cooldown: press it alongside anything).
+3. **Berserker Rage**, after those (greyed until you're in Berserker Stance).
+
+Reckless Swings and Berserker Rage use the global cooldown, so they only show
+when the middle has nothing better; then the middle is empty and the left slot
+is your press.
+
+## Right slot: stance, then queue
 
 1. **Berserker Stance**, if you're not in it while Whirlwind or Berserker Rage
-   is off cooldown. The game treats a wrong-stance spell as unusable, so Next
-   skips it and suggests the next press; the hint shows what you're missing.
-2. **Bloodrage** (red glow), when it's ready and rage is below 90. It's off the
-   global cooldown, so it goes here rather than in Next: press it alongside.
-3. **Heroic Strike** (orange glow, one enemy in melee) or **Cleave** (green
+   is off cooldown.
+2. **Heroic Strike** (orange glow, one enemy in melee) or **Cleave** (green
    glow, two or more) when it's time to queue: the same rules as the queue cue
-   in the ability lane. So once your stance is right you see the next press and,
-   beside it, whether to queue on top of it.
-
+   in the ability lane.
 ## Burst alert
 
 Orange **BURST** text above your character while Death Wish is ready and a
