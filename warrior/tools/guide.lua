@@ -3,9 +3,9 @@
 --   Fury Guide - Next Steps      the Next press row (left slot, Next, right slot)
 --   Fury Guide - Procs & Burst   Enrage / Flurry / Crusader icons and BURST
 --   Fury Guide - Resource Bars   health and rage, just under the proc lane
---   Fury Guide - Cooldowns       36px row under the bars: Current Stance (at the bars' left edge), then Blood Fury,
---                                Death Wish, Retaliation, Recklessness (with the BURST glows on
---                                Death Wish and Blood Fury)
+--   Fury Guide - Cooldowns       36px row under the bars: Current Stance at the bars' left edge;
+--                                Blood Fury, Death Wish, Retaliation, Recklessness centred (BURST
+--                                glows on Death Wish and Blood Fury); Sunder Armor at the right edge
 -- Every name says "Fury Guide" (not "Fury HUD"), with its own uids, so it can be imported next to
 -- the Warrior HUD; use one or the other on screen, they overlap. Safe to re-run.
 local libdir, infile = arg[1], arg[2]
@@ -58,24 +58,27 @@ group("Fury HUD - Resource Bars", { "Fury HUD - Health", "Fury HUD - Rage" })
 take("Fury HUD - Health", "Fury HUD - Resource Bars").yOffset = hY
 take("Fury HUD - Rage", "Fury HUD - Resource Bars").yOffset = rY
 
--- Cooldown row under the bars: stance, a gap, then the four cooldowns.
-local S, SP, SEP = 36, 4, 16
+-- Cooldown row under the bars: the stance at the bars' left edge, the four cooldowns centred,
+-- Sunder Armor (stack count and its cues) at the right edge.
+local S, SP = 36, 4
 local rowY = rY - rage.height / 2 - GAP - S / 2
-local ROW = { "Current Stance (Fury HUD)", false, "Blood Fury (Fury HUD)", "Death Wish (Fury HUD)",
-  "Retaliation (Fury HUD)", "Recklessness (Fury HUD)" }
-local width = 5 * S + 3 * SP + SEP
-local x = -width / 2
+local edge = health.width / 2 - S / 2
 local kids = {}
-for _, id in ipairs(ROW) do
-  if id == false then x = x + SEP - SP else
-    local d = take(id, "Fury HUD - Cooldowns")
-    d.width, d.height, d.anchorFrameType, d.xOffset, d.yOffset = S, S, "SCREEN", x + S / 2, rowY
-    -- The stance sits at the far left, lined up with the bars' left edge.
-    if id:match("^Current Stance") then d.xOffset = -health.width / 2 + S / 2 end
-    d.anchorPoint, d.selfPoint = "CENTER", "CENTER"
-    kids[#kids + 1] = id
-    x = x + S + SP
-  end
+local function place(id, x)
+  local d = take(id, "Fury HUD - Cooldowns")
+  d.width, d.height, d.anchorFrameType, d.xOffset, d.yOffset = S, S, "SCREEN", x, rowY
+  d.anchorPoint, d.selfPoint = "CENTER", "CENTER"
+  kids[#kids + 1] = id
+  return d
+end
+place("Current Stance (Fury HUD)", -edge)
+local CDS = { "Blood Fury (Fury HUD)", "Death Wish (Fury HUD)", "Retaliation (Fury HUD)", "Recklessness (Fury HUD)" }
+for i, id in ipairs(CDS) do place(id, (i - (#CDS + 1) / 2) * (S + SP)) end
+for _, id in ipairs({ "Sunder Armor (Fury HUD)", "Sunder Armor missing cue (Fury HUD)", "Sunder Armor low stacks cue (Fury HUD)" }) do
+  local d = place(id, edge)
+  -- The centred stack number, scaled with the icon (24px on the 44px icon).
+  local b = d.blizzardAuraDisplay
+  if b and b.stackSize then b.stackSize = math.floor(b.stackSize * S / 44 + 0.5) end
 end
 -- BURST glows on Death Wish and Blood Fury: two-slot rows at 36px, shifted one slot left.
 local GW, GSP, GPAD = S, 48, 18

@@ -8,7 +8,7 @@ parts, each loading only for its spec:
 
 | Part | Spec | What it is |
 |---|---|---|
-| Fury Guide HUD | Fury | What to press now: the Next row, procs and BURST, bars, big cooldowns ([details](guide/README.md)) |
+| Fury Guide HUD | Fury | What to press now: the Next row, procs and BURST, bars, big cooldowns and Sunder ([details](guide/README.md)) |
 | Fury Overview HUD | Fury | Everything: ability lane, cooldowns, side lanes, stance, procs and BURST, bars |
 | Protection Overview HUD | Protection | The Protection HUD |
 
