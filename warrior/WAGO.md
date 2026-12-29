@@ -84,7 +84,7 @@ The best usable ability glows, and only one at a time:
 | **Sunder Armor** | Missing or below 5 stacks | Missing, below 5 stacks, or under 10 s left |
 | **Death Wish, Blood Fury** | Ready while Enrage is on you | n/a |
 | **Blood Fury** | n/a | Ready |
-| **Shield Block** | n/a | Ready and 40+ rage |
+| **Shield Block** | n/a | Ready and 40+ rage, or ready while Revenge isn't usable |
 | **Shield Wall** | n/a | Ready and under 35% health, or ready while your target is enraged (Enrage, Frenzy, Berserk) |
 | **Thunder Clap** | n/a | Missing or under 6 s left, or ready with 3+ enemies in melee |
 | **Demoralizing Shout** | n/a | Missing or under 6 s left |
@@ -113,8 +113,8 @@ Heroic Strike and Cleave cues stop as soon as you queue them.
   and Blood Fury glow on Enrage alone, not on Enrage and Crusader together.
 - **Boss enrage:** detection is by buff name (Enrage, Frenzy, Berserk), so an
   enrage with another name won't light Shield Wall.
-- **Shield Block:** it doesn't wait for Revenge coming off cooldown, because
-  cooldown times are hidden in combat.
+- **Shield Block:** it glows whenever Revenge isn't usable, not only just before
+  Revenge comes off cooldown, because cooldown times are hidden in combat.
 - **Not in the Protection HUD:** Last Stand, Execute, Battle Shout, Reckless
   Swings and Death Wish are not cued there.
 

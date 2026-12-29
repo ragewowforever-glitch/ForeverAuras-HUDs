@@ -7,7 +7,8 @@
 --     Challenging Shout, Shield Wall. The defensive row closes up and re-centers when a trinket has no Use
 --     effect; the Shield Wall glows are anchored to the Shield Wall icon so they follow it.
 --   * Blood Fury: glows in combat whenever it's ready (the sim uses it on cooldown).
---   * Shield Block: glows when ready and rage is 40+ (the sim's Shield Block rule).
+--   * Shield Block: glows when ready and rage is 40+, or when ready while Revenge isn't usable (the sim's two
+--     Shield Block rules; the sim's "Revenge ready within 1.5 s" needs a cooldown time, hidden in combat).
 --   * Shield Wall: glows when ready and your health is under 35% (the sim's rule), or when ready and your
 --     target has an enrage buff (Enrage, Frenzy, Berserk; by name).
 --   * Thunder Clap, Demoralizing Shout: glow when missing from the target or under 6 s left (the sim
@@ -208,6 +209,8 @@ local sb = get("Shield Block")
 add(overlay(sb, name("Shield Block cue"), "Interface\\Icons\\Ability_Defend",
   { rageTrigger(), usableTrigger("Shield Block") }, "function(t) return t[1] and t[2] end",
   { trigger = 1, variable = "power", op = "<", value = "40" }), sb.parent)
+add(overlay(sb, name("Shield Block Revenge cue"), "Interface\\Icons\\Ability_Defend",
+  { usableTrigger("Shield Block"), usableTrigger("Revenge") }, "function(t) return t[1] and not t[2] end"), sb.parent)
 
 -- 4. Shield Wall: ready and under 35% health, or ready while the target is enraged.
 local sw = get("Shield Wall")

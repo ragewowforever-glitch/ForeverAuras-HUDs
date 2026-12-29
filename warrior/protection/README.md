@@ -33,7 +33,7 @@ main talent tree.
 | Sunder Armor | Missing from your target, below 5 stacks, or under 10 s left |
 | Thunder Clap | Missing from your target or under 6 s left, or ready with 3+ enemies in melee |
 | Demoralizing Shout | Missing from your target or under 6 s left |
-| Shield Block | Ready and rage is 40+ |
+| Shield Block | Ready and rage is 40+, or ready while Revenge isn't usable (to set up the next Revenge) |
 | Blood Fury | Ready |
 | Shield Wall | Ready and your health is under 35%, or ready while your target has Enrage, Frenzy or Berserk |
 
@@ -61,8 +61,9 @@ Its full order, for reference:
 14. Recklessness and Retaliation: never automatically
 
 Not in this HUD, so not cued: Last Stand, Reckless Swings, Death Wish, Execute,
-Battle Shout. The "Revenge about to come off cooldown" part of Shield Block
-needs a cooldown time, which is hidden in combat.
+Battle Shout. For the "Revenge about to come off cooldown" part of Shield Block the HUD uses
+"Revenge isn't usable", because cooldown times are hidden in combat. Shield
+Block lasts 7 s on a 5 s cooldown, so pressing it a little early still keeps it up.
 
 ## Priority glow
 
