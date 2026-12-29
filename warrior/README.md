@@ -56,7 +56,7 @@ Both HUDs sit at Y = -240, centered left to right:
               [ cooldown lane: 44px icons, centered      ]
 ```
 
-- **Glow style:** a 3px pixel border instead of the thick button glow.
+- **Glow style:** a 5px pixel border instead of the thick button glow.
 - **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
   Bloodrage), turquoise for the Heroic Strike / Cleave queue cue, yellow for
   everything else.
