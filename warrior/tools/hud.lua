@@ -23,7 +23,19 @@ for _, d in ipairs(t.c) do
   end
   if d.regionType == "aurabar" then
     local kind = d.id:match("Health") and "Health" or d.id:match("Rage") and "Rage"
-    if mode == "recolor" and kind then d.barColor = BRIGHT[kind]; d.texture = TEXTURE[kind]; d.textureSource = "LSM" end
+    if mode == "recolor" and kind then
+      -- Pure white texture so the colour shows at full strength ("Clean" is a grey gradient, about 75% bright).
+      d.barColor, d.texture = BRIGHT[kind], TEXTURE[kind]
+      d.textureSource, d.textureInput = "Picker", "Interface\\AddOns\\ForeverAuras\\Media\\Textures\\Square_FullWhite"
+      -- No out-of-combat fade on the bars: with secret health and rage in combat it kept them at 40%.
+      local kept = {}
+      for _, c in ipairs(d.conditions or {}) do
+        local fade = c.check and c.check.variable == "show" and c.check.value == 0
+          and c.changes and c.changes[1] and c.changes[1].property == "alpha"
+        if not fade then kept[#kept + 1] = c end
+      end
+      d.conditions = kept
+    end
     io.stderr:write(("%s: bar %s, background %s, texture %s\n"):format(d.id, c4(d.barColor), c4(d.backgroundColor), tostring(d.texture)))
   end
 end

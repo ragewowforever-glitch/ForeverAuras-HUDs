@@ -59,7 +59,7 @@ Gaps: 3px between the bars, 15px between each lane and the bars, 4px between ico
 | One debuff icon, not a list | `blizzardAuraDisplay = {maxIcons = 1}`. The default list shows up to 10 | [game] |
 | No timer text on Modern auras | `blizzardAuraDisplay.duration = false`. `cooldownTextDisabled` alone only covers the `%p` subtext path, and the timer still showed | [game] problem, fix [assumed] |
 | Modern aura limits | No custom conditions, only simple text codes | [source] |
-| Fade the HUD out of combat | Trigger 2 `{type = "unit", event = "Conditions", use_incombat = true}`, `disjunctive = "custom"`, `customTriggerLogic = "function(t) return t[1] end"`, `activeTriggerMode = 1`, condition trigger 2 `show = 0` sets alpha 0.4. Trigger 1 alone decides visibility | [source], works [game] |
+| Fade the HUD out of combat (icons only) | Trigger 2 `{type = "unit", event = "Conditions", use_incombat = true}`, `disjunctive = "custom"`, `customTriggerLogic = "function(t) return t[1] end"`, `activeTriggerMode = 1`, condition trigger 2 `show = 0` sets alpha 0.4. Trigger 1 alone decides visibility | [source], works [game] |
 | Load per spec | Load option `forever_spec` with `WARRIOR_FURY` / `WARRIOR_PROTECTION`. The spec is the tree with 21+ points | [source] |
 | Trinkets | Trigger `Cooldown Progress (Equipment Slot)` for slots 13 and 14, plus a custom status trigger that is true when `C_Item.GetItemSpell(GetInventoryItemID("player", slot))` exists. Logic `t[1] and t[3]` | [source]. The slot cooldown code has no secret-value handling, so in-combat fading is [assumed] |
 | Glow | `subglow` subregion (`buttonOverlay`), condition property `sub.<index>.glow = true` | [source] |
@@ -75,7 +75,7 @@ Gaps: 3px between the bars, 15px between each lane and the bars, 4px between ico
 | Glow on a Modern aura | `blizzardAuraDisplay.glow = true`, `glowType = "proc"` | [source] |
 | Sunder missing / low | Modern aura copies with `secretShowOn = "showOnMissing"`, and with `secretUseStacks = true, secretStacksOperator = "<", secretStacks = 5`. Load `use_combat = true` because Modern auras can't take conditions | [source] |
 | Proc lane | One Modern aura on the player, HELPFUL, `auraRankSpellIDs` = list of buff names, `maxIcons` = list length, `growth = "CENTER_HORIZONTAL"` | [source] |
-| Bar look | Texture `Clean` (flat) for both bars. Health pure green {0, 1, 0}, rage pure red {1, 0, 0}, as the owner asked. The default `Blizzard` texture has a dark gradient | [game] for "too dim" |
+| Bar look | Texture from the picker, `Interface\AddOns\ForeverAuras\Media\Textures\Square_FullWhite` (pure white), so the bar colour shows at full strength. `Clean` is a grey gradient, about 75% bright. Health {0, 1, 0}, rage {1, 0, 0}. The bars have no out-of-combat fade: on the secret Health and Power bars it kept them at 40% in combat | [game] dim bars, cause [assumed] |
 
 ## Priority glows
 
