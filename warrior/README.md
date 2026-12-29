@@ -17,7 +17,8 @@ The spec-only strings are what the tools edit. `import.txt` is built from them.
 
 1. Open the import string file and copy its whole contents. On GitHub, use the
    "Copy raw file" button.
-2. In game, type `/fa`, click **Import** and paste.
+2. In game, type `/fa`, click **Import** and paste, then type `/reload`. Some
+   icons only appear after a reload.
 3. If you're updating, delete the old "Warrior HUD" group first, so you don't
    end up with two copies. Also delete any separate "Fury Warrior HUD" or
    "Protection Warrior HUD" group from earlier versions.
@@ -94,13 +95,14 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `cues.lua` | Adds the rage cues (Heroic Strike, Cleave, Bloodrage), the Sunder cues, the Execute glow and the proc lane |
 | `modernglow.lua` | Makes glow conditions on Aura (Modern) icons survive import. Run on each spec string after `cues.lua` and `prot.lua` |
 | `stance.lua` | Greys out abilities you can't use in your current stance, and adds the large current-stance icon |
+| `stacktext.lua` | Big (24px), centered stack number on the Sunder Armor icons |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with
 `luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, then `merge.lua`.
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, then `merge.lua`.
 
 Edit the spec strings, then rebuild the combined one:
 

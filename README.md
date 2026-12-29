@@ -15,6 +15,7 @@ its own folder.
 2. In game, type `/fa`, click **Import** and paste.
 3. If you're updating, delete the old group in `/fa` first, so you don't end up
    with two copies.
+4. Type `/reload`. Some icons only appear after a reload.
 
 One string holds every spec of a class. Only the HUD for your current spec
 shows.

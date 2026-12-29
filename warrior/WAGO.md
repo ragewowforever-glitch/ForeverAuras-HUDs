@@ -20,7 +20,8 @@ around, because every ability has a fixed slot.
 
 1. If you imported an older version, delete the old **Warrior HUD** group in `/fa` first.
 2. Type `/fa`, click **Import**, paste the string, and confirm.
-3. To move it, drag the **Warrior HUD** group. Both specs move together.
+3. Type `/reload`. Some icons only appear after a reload.
+4. To move it, drag the **Warrior HUD** group. Both specs move together.
 
 ## What it shows
 
@@ -33,8 +34,8 @@ around, because every ability has a fixed slot.
 - **Cooldown fade:** abilities and cooldowns drop to 30% opacity while on
   cooldown. Off-GCD spells like Bloodrage fade too.
 - **Out of combat:** the whole HUD fades to 40%. It stays visible, just quiet.
-- **Debuffs on your target:** Sunder Armor with its stack count and a radial
-  timer swipe, no clutter text.
+- **Debuffs on your target:** Sunder Armor with a big, centered stack count and a
+  radial timer swipe, no clutter text.
 - **Proc lane** above the abilities: Enrage, Flurry, Holy Strength (Crusader),
   Death Wish, Recklessness, Blood Fury and Mighty Rage while they're active.
 - **Trinkets** with a Use effect (Protection), using the trinket's own icon.

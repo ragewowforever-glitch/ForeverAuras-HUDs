@@ -71,6 +71,7 @@ Gaps: 3px between the bars, 15px between each lane and the bars, 4px between ico
 | Glow condition on a Modern aura | On import ForeverAuras rebuilds a Modern aura's elements from `blizzardAuraDisplay` (`Display.MigrateAppearance`, unless `sharedDisplay` is set) and drops the saved `subRegions`. A hand-added glow vanishes and its condition shows "Incompatible condition" in game. Fix: `blizzardAuraDisplay.elements = {"border", "glow"[, "stack"]}`, `glow = false`, then the rebuilt list is background, Glow, stack text, so conditions use `sub.2.glow` (`tools/modernglow.lua`) | [game] warning, [source] fix |
 | Glow before a debuff falls off | Condition on the Modern aura itself: trigger 1 `faAuraRemaining` `<` seconds sets `sub.N.glow` on a `subglow`. Only `<` and `>=` are allowed | [source] |
 | Cue over an icon in a self-centering lane | Put the cue outside the lane and anchor it to the icon: `anchorFrameType = "SELECTFRAME"`, `anchorFrameFrame = "WeakAuras:<icon id>"`, CENTER/CENTER, offset 0. It then follows the icon as the lane re-centers | [source] |
+| Stack text on a Modern aura | Rebuilt on import from `blizzardAuraDisplay`: `stackSize`, `stackAnchor`, `stackSelfPoint`, `stackX`, `stackY`, `stackOutline`. Sunder uses 24px, CENTER/CENTER, OUTLINE (`tools/stacktext.lua`) | [source] |
 | Grey out in the wrong stance | Extra custom status trigger (events `UPDATE_SHAPESHIFT_FORM`, `PLAYER_ENTERING_WORLD`) that is true when `GetShapeshiftFormID()` (17 Battle, 18 Defensive, 19 Berserker) isn't allowed; condition `show = 1` sets `desaturate`. Allowed stances from WoWSims spell data `StanceMask` (0x10000 Battle, 0x20000 Defensive, 0x40000 Berserker). Trigger logic stays `t[1]` so visibility doesn't change | [source] |
 | Current stance icon | Custom status trigger with `customIcon` returning `GetShapeshiftFormInfo(GetShapeshiftForm())`, icon source automatic | [source] |
 | Shared bars | `merge.lua` moves the Fury string's bars into the top group as `Warrior HUD - Health` / `- Rage` and drops the Protection copies. Edit bar settings in the Fury string | [source] |
@@ -101,6 +102,8 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
 
 ## Mistakes worth not repeating
 
+- Judging an import before `/reload`. Right after importing, Reckless Swings, Bloodthirst and Death Wish stayed
+  hidden although known; they showed after a reload. **[game]**
 - Adding a `subglow` to an Aura (Modern) display by hand. The import rebuilds its elements and drops it. Use
   `tools/modernglow.lua`.
 
