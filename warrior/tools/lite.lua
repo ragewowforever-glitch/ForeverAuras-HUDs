@@ -15,10 +15,7 @@ local function encode(t) return "!WA:2!" .. LD:EncodeForPrint(LD:CompressDeflate
 
 local t = decode(io.open(infile):read("*a"))
 assert(t.d.id == "Warrior HUD", "expected the combined Warrior HUD")
-local function isGlowAura(id)
-  return id:match(" cue %(") or id:match(" cue$") or id:match(" glow %(")
-    or id:match("^Alert: ") or id:match("^Next: ") or id:match(" %- Alerts$") -- the alert layer
-end
+local function isGlowAura(id) return id:match(" cue %(") or id:match(" cue$") or id:match(" glow %(") end
 
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
 
