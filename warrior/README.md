@@ -48,7 +48,8 @@ Both HUDs sit at Y = -240, centered left to right:
 
 - **Fading:** icons fade to 30% while on cooldown. Rotation abilities,
   Bloodrage and Shield Block also fade whenever they aren't usable, such as when
-  you lack the rage. The GCD alone doesn't fade them. The whole HUD fades to 40% out of combat.
+  you lack the rage. The GCD alone doesn't fade them. The whole HUD, stance icon included, fades to 40% out of combat, and nothing
+  glows out of combat.
 - **Priority glow:** the highest-priority ability in the ability lane that you
   can use right now glows. Only one glows at a time. The order comes
   from simulated priorities (WoWSims Forever), using only the abilities in the lane.
@@ -106,13 +107,14 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `stance.lua` | Greys out abilities you can't use in your current stance, and adds the large current-stance icon |
 | `stacktext.lua` | Big (24px), centered stack number on the Sunder Armor icons |
 | `usable.lua` | Rotation icons (and Bloodrage, Shield Block) fade to 30% whenever they aren't usable, such as when you lack rage, not only on cooldown |
+| `combatglow.lua` | No glows out of combat, and the current-stance icon fades to 40% out of combat like the rest |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with
 `luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, then `merge.lua`.
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, then `merge.lua`.
 
 Edit the spec strings, then rebuild the combined one:
 
