@@ -62,6 +62,40 @@ for _, bad in ipairs({ "pcall", "xpcall", "loadstring", "getfenv", "setfenv" }) 
 end
 assert(loadstring("return function() " .. SPLIT_ART .. "\n end"), "split art code doesn't compile")
 
+-- Action button glow sized from a frame 10% bigger than the icon on each side, so its ring sits
+-- outside the border and the whole icon stays visible. ForeverAuras sizes the glow from the frame
+-- the glow element is anchored to and has no offset setting for this glow, so this re-anchors the
+-- element (its OnSizeChanged restarts the glow at the new size). No blocked functions.
+local EXPAND = [[
+-- warrior-hud: glow outside the icon
+do
+  local r = aura_env.region
+  local w = r and r.GetWidth and r:GetWidth()
+  if w and not (issecretvalue and issecretvalue(w)) and w > 1 and r.subRegions then
+    local k = math.floor(w * 0.1 + 0.5)
+    for _, s in ipairs(r.subRegions) do
+      if s.type == "subglow" and s.ClearAllPoints then
+        s:ClearAllPoints()
+        s:SetPoint("TOPLEFT", r, "TOPLEFT", -k, k)
+        s:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", k, -k)
+      end
+    end
+  end
+end
+-- warrior-hud: end glow outside the icon
+]]
+local function stripExpand(code)
+  return (code or ""):gsub("%-%- warrior%-hud: glow outside the icon\n.-%-%- warrior%-hud: end glow outside the icon\n", "")
+end
+-- The split Heroic Strike / Cleave art only runs on the Lite filler auras (ids start with "Filler").
+local SPLIT_GUARDED = 'if aura_env.id and aura_env.id:find("^Filler") then\n' .. SPLIT_ART .. "\nend\n"
+for _, code in ipairs({ EXPAND, SPLIT_GUARDED }) do
+  for _, bad in ipairs({ "pcall", "xpcall", "loadstring", "getfenv", "setfenv" }) do
+    assert(not code:match("%f[%w_]" .. bad .. "%f[^%w_]"), "uses blocked " .. bad)
+  end
+  assert(loadstring("return function() " .. code .. "\n end"), "action code doesn't compile")
+end
+
 local function colour(d, c, name)
   for _, s in ipairs(d.subRegions or {}) do
     if s.type == "subglow" then s.useGlowColor, s.glowColor = true, copy(c) end
@@ -98,9 +132,9 @@ for _, d in ipairs(t.c) do
     d.xOffset, d.yOffset = 0, 0
     d.iconSource, d.displayIcon = 0, isHS and HS_ICON or CLEAVE_ICON
     d.actions = d.actions or {}
-    d.actions.init = { do_custom = false, custom = SPLIT_ART }
+    d.actions.init = { do_custom = true, custom = SPLIT_GUARDED }
     d.actions.start = d.actions.start or {}
-    d.actions.start.do_custom, d.actions.start.custom = false, SPLIT_ART
+    d.actions.start.do_custom, d.actions.start.custom = true, SPLIT_GUARDED
     local _, hsQueued = findTrigger(d, "Queued Action", "Heroic Strike")
     local _, clQueued = findTrigger(d, "Queued Action", "Cleave")
     local template = assert(hsQueued or clQueued, d.id .. ": no queued trigger")
@@ -121,15 +155,32 @@ end
 for _, d in ipairs(t.c) do
   for _, sr in ipairs(d.subRegions or {}) do
     if sr.type == "subglow" then
-      -- Proc glow, as on the Sunder Armor cues (the Modern display's built-in glow): the animated
-      -- spell-alert border with a flash when it starts. Pixel settings kept for a quick switch back.
-      sr.glowType, sr.glowStartAnim, sr.glowDuration = "Proc", true, 1
+      -- Action button glow (marching ants), pushed outside the icon by EXPAND below. Proc and Pixel
+      -- settings kept for a quick switch back.
+      sr.glowType, sr.glowStartAnim, sr.glowDuration = "buttonOverlay", true, 1
       sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = 3, 8, 10, 0.25
       sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 3, 3, false -- Proc reaches 20% of the icon size out; +3 pushes its inner edge off the icon
       if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow, as in the glow demo
     end
   end
 end
+
+-- Every aura with a glow element gets the EXPAND code first in its init action.
+local expanded = 0
+for _, d in ipairs(t.c) do
+  local has = false
+  for _, sr in ipairs(d.subRegions or {}) do if sr.type == "subglow" then has = true end end
+  if has then
+    d.actions = d.actions or {}
+    d.actions.init = d.actions.init or {}
+    local init = d.actions.init
+    local rest = stripExpand(init.custom)
+    if not init.do_custom then rest = (rest == SPLIT_GUARDED) and rest or "" end
+    init.custom, init.do_custom = EXPAND .. rest, true
+    expanded = expanded + 1
+  end
+end
+io.stderr:write(("  ~ %d auras draw their glow outside the icon\n"):format(expanded))
 
 -- No queued Heroic Strike / Cleave icons: the queue cue simply hides once you queue.
 local QUEUED = { ["Heroic Strike (Fury HUD)"] = true, ["Cleave (Fury HUD)"] = true,

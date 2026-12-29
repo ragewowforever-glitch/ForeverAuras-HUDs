@@ -45,7 +45,7 @@ for _, src in ipairs(t.c) do
     local subs = {}
     for _, sr in ipairs(d.subRegions or {}) do if sr.type ~= "subglow" then subs[#subs + 1] = sr end end
     d.subRegions = subs
-    assert(d.actions and d.actions.init and d.actions.init.custom and d.actions.start and d.actions.start.custom,
+    assert(d.actions and d.actions.init and (d.actions.init.custom or ""):find("Filler", 1, true) and d.actions.start and d.actions.start.custom,
       d.id .. ": the full HUD's cue has no split icon code; run glowstyle.lua first")
     -- The full HUD keeps the split icon code switched off; the Lite filler uses it.
     d.actions.init.do_custom, d.actions.start.do_custom = true, true

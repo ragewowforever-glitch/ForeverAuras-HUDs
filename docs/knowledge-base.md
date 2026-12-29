@@ -100,6 +100,15 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
   delete the old group in `/fa` before importing.
 - Don't add new abilities to the HUD unless asked.
 
+## Glow outside the icon
+
+The action button glow (`buttonOverlay`) has no offset setting: LibCustomGlow sizes it at 1.4x the
+frame the glow element is anchored to, and ForeverAuras anchors that element to the whole region.
+`glowstyle.lua` adds init code (`EXPAND`) that re-anchors each glow element 10% of the icon size
+outside the region; the element's OnSizeChanged restarts the glow at the new size. The split
+Heroic Strike / Cleave art shares those cues' actions, guarded by `aura_env.id:find("^Filler")` so
+only the Lite filler draws it.
+
 ## Mistakes worth not repeating
 
 - Using `pcall` in aura code. ForeverAuras blocks `pcall`, `xpcall`, `loadstring`, `getfenv`, `setfenv` and more
