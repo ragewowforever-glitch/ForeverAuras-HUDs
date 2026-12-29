@@ -27,6 +27,13 @@ for _, d in ipairs(t.c) do
       -- Pure white texture so the colour shows at full strength ("Clean" is a grey gradient, about 75% bright).
       d.barColor, d.texture = BRIGHT[kind], TEXTURE[kind]
       d.textureSource, d.textureInput = "Picker", "Interface\\AddOns\\ForeverAuras\\Media\\Textures\\Square_FullWhite"
+      -- Elements draw in list order: the background must come before the fill (foreground), or
+      -- its 60% black is drawn over the colour and the bar looks dim. Swap them if needed.
+      local bg, fg
+      for i, sr in ipairs(d.subRegions or {}) do
+        if sr.type == "subbackground" then bg = i elseif sr.type == "subforeground" then fg = i end
+      end
+      if bg and fg and fg < bg then d.subRegions[bg], d.subRegions[fg] = d.subRegions[fg], d.subRegions[bg] end
       -- Out-of-combat fade (40%), like the icons: trigger 2 is the in-combat check.
       local combat
       for k, tr in ipairs(d.triggers) do if tr.trigger.event == "Conditions" and tr.trigger.use_incombat then combat = k end end

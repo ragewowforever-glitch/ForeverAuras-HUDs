@@ -193,3 +193,10 @@ ForeverAuras re-parents an aura anchored to another aura (Anchor: Select Frame) 
 every state update, in combat too, which pulls it out of such a window. The
 cooldown glows therefore get their own `SetParent` replaced by one that always
 goes back to the window (ForeverAuras calls `region.SetParent`).
+
+## Dim bars: element order
+
+A bar's elements draw in list order. If the Background element comes after the
+Foreground (the fill), its colour (here 60% black) is drawn over the fill and
+the bar looks dim whatever its colour. Keep Background first, then Foreground,
+then texts. `hud.lua recolor` swaps them when needed.

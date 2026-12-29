@@ -3,7 +3,7 @@
 --   Fury Guide - Next Steps      the Next press row (left slot, Next, right slot)
 --   Fury Guide - Procs & Burst   Enrage / Flurry / Crusader icons and BURST
 --   Fury Guide - Resource Bars   health and rage, just under the proc lane
---   Fury Guide - Cooldowns       36px row under the bars: Current Stance, a gap, then Blood Fury,
+--   Fury Guide - Cooldowns       36px row under the bars: Current Stance (at the bars' left edge), then Blood Fury,
 --                                Death Wish, Retaliation, Recklessness (with the BURST glows on
 --                                Death Wish and Blood Fury)
 -- Every name says "Fury Guide" (not "Fury HUD"), with its own uids, so it can be imported next to
@@ -70,6 +70,8 @@ for _, id in ipairs(ROW) do
   if id == false then x = x + SEP - SP else
     local d = take(id, "Fury HUD - Cooldowns")
     d.width, d.height, d.anchorFrameType, d.xOffset, d.yOffset = S, S, "SCREEN", x + S / 2, rowY
+    -- The stance sits at the far left, lined up with the bars' left edge.
+    if id:match("^Current Stance") then d.xOffset = -health.width / 2 + S / 2 end
     d.anchorPoint, d.selfPoint = "CENTER", "CENTER"
     kids[#kids + 1] = id
     x = x + S + SP
