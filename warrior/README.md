@@ -56,9 +56,11 @@ Both HUDs sit at Y = -240, centered left to right:
               [ cooldown lane: 44px icons, centered      ]
 ```
 
-- **Glow style:** the action button glow (marching ants), drawn around the
-  icon border rather than over it, so the whole icon stays visible, at 40%
-  opacity, with no intro flash.
+- **Glow style:** a Proc glow drawn behind the icon (the glow element sits
+  before the background), pulled in (-12.5 on the 64px Next icons, scaled to
+  each icon's size) with no start animation, so the whole icon stays visible
+  and only the outer glow shows. Aura (Modern) displays always draw their
+  glow on top, so those keep an action button glow pushed outside the icon.
 - **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
   Bloodrage), orange for the Heroic Strike cue, green for the Cleave cue,
   yellow for everything else.
@@ -162,7 +164,7 @@ The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with
 `luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua` and `burst.lua` (Fury), `groups.lua`, then `merge.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `burst.lua` and `burstdebug.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 

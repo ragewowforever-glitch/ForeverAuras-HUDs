@@ -168,37 +168,72 @@ for _, d in ipairs(t.c) do
     end
   end
 end
--- Proc glows (like Sunder Armor's), in the colours above.
-for _, d in ipairs(t.c) do
-  for _, sr in ipairs(d.subRegions or {}) do
-    if sr.type == "subglow" then
-      -- Action button glow (marching ants), pushed outside the icon by EXPAND below. Proc and Pixel
-      -- settings kept for a quick switch back.
-      sr.glowType, sr.glowStartAnim, sr.glowDuration = "buttonOverlay", true, 1
-      sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = 3, 8, 10, 0.25
-      sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 3, 3, false -- Proc reaches 20% of the icon size out; +3 pushes its inner edge off the icon
-      if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow, as in the glow demo
-      sr.glowColor[4] = GLOW_ALPHA -- softer: the button glow honours the colour's alpha
+-- Glow style. Plain icons: Proc glow drawn BEHIND the icon (the glow element moved before the
+-- background, so the icon covers its inner half and only the outside shows), offset pulled in
+-- (-12.5 on a 64px icon, scaled to the icon size), no start animation. Aura (Modern) displays can't
+-- reorder their elements (the background is always rebuilt first), so they keep the action button
+-- glow pushed outside the icon by EXPAND. Colours as above.
+local function isModern(d) return d.blizzardAuraDisplay ~= nil end
+local function procOffset(w) return -math.floor(12.5 * (w or 64) / 64 * 2 + 0.5) / 2 end
+-- Moves glow elements before the background and renumbers every "sub.N.*" condition change.
+local function glowBehind(d)
+  local subs, bgAt, firstGlow = d.subRegions or {}, nil, nil
+  for i, sr in ipairs(subs) do
+    if sr.type == "subbackground" and not bgAt then bgAt = i end
+    if sr.type == "subglow" and not firstGlow then firstGlow = i end
+  end
+  if not (bgAt and firstGlow) or firstGlow < bgAt then return false end
+  local order = {}
+  for i, sr in ipairs(subs) do if sr.type == "subglow" then order[#order + 1] = i end end
+  for i, sr in ipairs(subs) do if sr.type ~= "subglow" then order[#order + 1] = i end end
+  local newIndex, list = {}, {}
+  for n, old in ipairs(order) do newIndex[old] = n; list[n] = subs[old] end
+  d.subRegions = list
+  for _, c in ipairs(d.conditions or {}) do
+    for _, ch in ipairs(c.changes or {}) do
+      local n, rest = tostring(ch.property):match("^sub%.(%d+)%.(.+)$")
+      if n then ch.property = ("sub.%d.%s"):format(assert(newIndex[tonumber(n)], d.id .. ": bad sub index"), rest) end
     end
   end
+  return true
 end
-
--- Every aura with a glow element gets the EXPAND code first in its init action.
-local expanded = 0
+local behind, modern = 0, 0
 for _, d in ipairs(t.c) do
   local has = false
   for _, sr in ipairs(d.subRegions or {}) do if sr.type == "subglow" then has = true end end
   if has then
+    if not isModern(d) then glowBehind(d) end
+    for _, sr in ipairs(d.subRegions) do
+      if sr.type == "subglow" then
+        if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow
+        sr.glowColor[4] = GLOW_ALPHA
+        sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency, sr.glowBorder = 3, 8, 10, 0.25, false
+        if isModern(d) then
+          sr.glowType, sr.glowStartAnim, sr.glowDuration = "buttonOverlay", true, 1
+          sr.glowXOffset, sr.glowYOffset = 3, 3
+        else
+          local o = procOffset(d.width)
+          sr.glowType, sr.glowStartAnim, sr.glowDuration = "Proc", false, 1
+          sr.glowXOffset, sr.glowYOffset = o, o
+        end
+      end
+    end
+    -- EXPAND (outside the icon, no flash) only where the glow can't go behind the icon.
     d.actions = d.actions or {}
     d.actions.init = d.actions.init or {}
     local init = d.actions.init
     local rest = stripExpand(init.custom)
     if not init.do_custom then rest = (rest == SPLIT_GUARDED) and rest or "" end
-    init.custom, init.do_custom = EXPAND .. rest, true
-    expanded = expanded + 1
+    if isModern(d) then
+      init.custom, init.do_custom = EXPAND .. rest, true
+      modern = modern + 1
+    else
+      init.custom, init.do_custom = rest, rest ~= ""
+      behind = behind + 1
+    end
   end
 end
-io.stderr:write(("  ~ %d auras draw their glow outside the icon\n"):format(expanded))
+io.stderr:write(("  ~ %d icons: Proc glow behind the icon; %d Modern displays: button glow outside\n"):format(behind, modern))
 
 -- No queued Heroic Strike / Cleave icons: the queue cue simply hides once you queue.
 local QUEUED = { ["Heroic Strike (Fury HUD)"] = true, ["Cleave (Fury HUD)"] = true,

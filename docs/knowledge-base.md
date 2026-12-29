@@ -100,7 +100,16 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
   delete the old group in `/fa` before importing.
 - Don't add new abilities to the HUD unless asked.
 
-## Glow outside the icon
+## Glow behind the icon
+
+Sub-element order is draw order: elements listed before the "background" element draw under the
+icon. `glowstyle.lua` moves each plain icon's glow element in front of the background (renumbering
+every `sub.N.*` condition change), uses a Proc glow with X/Y offset -12.5 on a 64px icon (scaled:
+-10 at 52px, -8.5 at 44px) and no start animation. Run it again after `stancehint.lua`, whose 64px
+copies inherit smaller icons' offsets. Aura (Modern) displays rebuild with the background first, so
+they keep the button glow below.
+
+## Glow outside the icon (Modern displays)
 
 The action button glow (`buttonOverlay`) has no offset setting: LibCustomGlow sizes it at 1.4x the
 frame the glow element is anchored to, and ForeverAuras anchors that element to the whole region.
