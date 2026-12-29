@@ -1,7 +1,8 @@
 # Fury Guide HUD
 
 A simpler Fury HUD that tells you what to press, plus your bars and big
-cooldowns. Import [import.txt](import.txt).
+cooldowns. It's part of the [Warrior HUD](../README.md) import. This folder's
+[import.txt](import.txt) is the Guide on its own.
 
 From top to bottom:
 
@@ -12,9 +13,8 @@ From top to bottom:
 | Resource Bars | Health and rage, just under the proc lane |
 | Cooldowns | 36px icons: current stance, then Blood Fury, Death Wish, Retaliation, Recklessness. Death Wish and Blood Fury glow with BURST |
 
-It sits in the same spot as the [Warrior HUD](../README.md), so use one or the
-other: in `/fa`, set the one you don't want to **Never** under Load (on its top
-group, which applies to everything in it). Its names all say "Fury Guide", so
-both can be imported side by side.
+It sits in the same spot as the Fury Overview HUD, so switch one off: in
+`/fa`, select its group and tick **Never** under Load (on a group it applies to
+everything in it).
 
 Built from the Fury string by `tools/guide.lua`.

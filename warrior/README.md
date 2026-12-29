@@ -3,8 +3,17 @@
 Combat HUDs for Fury and Protection warriors on WoW Forever, made for the
 [ForeverAuras](https://github.com/neroxrw/foreverauras) addon (1.4.78 or later).
 
-**Import string: [import.txt](import.txt).** It holds both HUDs in one "Warrior HUD"
-group, and only the HUD for your current spec shows.
+**Import string: [import.txt](import.txt).** One "Warrior HUD" group with three
+parts, each loading only for its spec:
+
+| Part | Spec | What it is |
+|---|---|---|
+| Fury Guide HUD | Fury | What to press now: the Next row, procs and BURST, bars, big cooldowns ([details](guide/README.md)) |
+| Fury Overview HUD | Fury | Everything: ability lane, cooldowns, side lanes, stance, procs and BURST, bars |
+| Protection Overview HUD | Protection | The Protection HUD |
+
+On Fury both Fury parts load, in the same spot. Switch off the one you don't
+want: select its group in `/fa` and tick **Never** under Load.
 
 | Spec | Details | Spec-only string |
 |---|---|---|
@@ -20,12 +29,6 @@ The spec-only strings are what the tools edit. `import.txt` is built from them.
 | ![Fury HUD in combat](screenshots/fury-in-combat.png) | ![Protection HUD in combat](screenshots/protection-in-combat.png) |
 
 More in [fury](fury/README.md#screenshots) and [protection](protection/README.md#screenshots).
-
-## Fury Guide HUD
-
-A simpler Fury HUD: the Next press row, procs and BURST, your bars and a row of
-big cooldowns. Import [`guide/import.txt`](guide/README.md). It replaces the
-Fury part of the Warrior HUD on screen, so load one or the other.
 
 ## Lite version
 
@@ -108,8 +111,8 @@ To move a HUD, select its group in `/fa` and drag it, or set its Y offset.
 Every part of the HUD is its own group in `/fa`, so you can hide a part with
 its eye icon and see if you play fine without it:
 
-The Fury HUD in `import.txt` is the overview, laid out like the Protection HUD.
-The Next Steps are in the separate [Fury Guide HUD](guide/README.md).
+The Fury Overview HUD is laid out like the Protection HUD. The Next row is in
+the [Fury Guide HUD](guide/README.md).
 
 | Group (Fury) | Holds |
 | --- | --- |
@@ -134,7 +137,7 @@ Protection keeps one level of groups:
 
 Each spec has its own copy of the bars, loaded only for that spec.
 
-For a simpler Fury setup, use the [Fury Guide HUD](guide/README.md) instead.
+For a simpler Fury setup, switch off the Fury Overview HUD and keep the [Fury Guide HUD](guide/README.md).
 
 ## Known limits
 
@@ -182,18 +185,19 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `proclane.lua` | Fury only: the proc lane shows Enrage, Flurry and Crusader. Takes the previous Fury string to restore the lane's look |
 | `burstcheck.lua` | Fury only: BURST text and the Death Wish / Blood Fury glows, shown only while Crusader and Enrage are both up |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string (`layout.lua` then gives each spec a copy) |
-| `layout.lua` | Regroups Fury (above), drops its Next Steps (they are in the Guide HUD) and gives each spec its own bars. Run right after `merge.lua` |
-| `guide.lua` | Builds the Fury Guide HUD (`guide/import.txt`) from the Fury string |
+| `layout.lua` | Regroups Fury (above), gives each spec its own bars, and puts the three parts (Fury Guide, Fury Overview, Protection Overview) in the Warrior HUD. Run right after `merge.lua`: `luajit tools/layout.lua <libdir> merged.txt guide/import.txt > import.txt` |
+| `guide.lua` | Builds the Fury Guide HUD (`guide/import.txt`) from the Fury string. Run before `layout.lua` |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with `merge.lua`, then `layout.lua`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua`, `layout.lua` (and `lite.lua` for the Lite version); `guide.lua` builds the Guide HUD from the Fury string.
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `guide.lua`, `merge.lua`, `layout.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 
 ```
 luajit tools/lane.lua <libdir> fury/import.txt 44 > new.txt
 luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > merged.txt
-luajit tools/layout.lua <libdir> merged.txt > import.txt
+luajit tools/guide.lua <libdir> fury/import.txt > guide/import.txt
+luajit tools/layout.lua <libdir> merged.txt guide/import.txt > import.txt
 ```

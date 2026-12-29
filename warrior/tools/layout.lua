@@ -1,4 +1,4 @@
--- Usage: luajit layout.lua <libdir> <merged warrior/import.txt> > out
+-- Usage: luajit layout.lua <libdir> <merged warrior/import.txt> <guide/import.txt> > out
 -- Regroups the Fury half of the combined Warrior HUD (after merge.lua, before lite.lua) into the
 -- Fury Overview: the same spot and spacing as the Protection HUD, without the Next Steps (those are
 -- in the separate Fury Guide HUD, guide.lua):
@@ -7,9 +7,11 @@
 --     (right: Sunder), Stance
 --     Fury HUD - Procs & Burst
 --     Fury HUD - Resource Bars: Fury HUD - Health, Fury HUD - Rage
+-- Then the top group holds three parts, each switched on and off by hand in /fa:
+--   Fury Guide HUD (from guide.lua), Fury Overview HUD, Protection Overview HUD.
 -- Protection keeps its groups and positions. The shared bars become one copy per spec (each
 -- loads only for its spec). Fails if anything would be left out.
-local libdir, infile = arg[1], arg[2]
+local libdir, infile, guidefile = arg[1], arg[2], arg[3]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
 local LD, LS = LibStub("LibDeflate"), LibStub("LibSerialize")
@@ -91,12 +93,27 @@ end
 byId["Fury Warrior HUD"].controlledChildren = { "Fury HUD - Abilities", "Fury HUD - Procs & Burst", "Fury HUD - Resource Bars" }
 local prot = assert(byId["Protection Warrior HUD"])
 table.insert(prot.controlledChildren, "Prot HUD - Resource Bars")
-t.d.controlledChildren = { "Fury Warrior HUD", "Protection Warrior HUD" }
 
 local out = {}
 for _, d in ipairs(t.c) do if not DROP[d.id] then out[#out + 1] = d end end
 for _, d in ipairs(made) do out[#out + 1] = d end
 t.c = out
+
+-- The three parts: rename the spec groups, add the Fury Guide HUD.
+local PARTS = { ["Fury Warrior HUD"] = "Fury Overview HUD", ["Protection Warrior HUD"] = "Protection Overview HUD" }
+for _, d in ipairs(t.c) do
+  if PARTS[d.id] then d.id = PARTS[d.id] end
+  if PARTS[d.parent] then d.parent = PARTS[d.parent] end
+end
+assert(guidefile, "give the Fury Guide HUD string as the third argument")
+local gf = assert(io.open(guidefile), "cannot open " .. guidefile)
+local guide = decode(gf:read("*a"))
+gf:close()
+assert(guide.d.id == "Fury Guide HUD", "expected the Fury Guide HUD string")
+guide.d.parent, guide.d.xOffset, guide.d.yOffset = t.d.id, 0, 0
+t.c[#t.c + 1] = guide.d
+for _, d in ipairs(guide.c) do t.c[#t.c + 1] = d end
+t.d.controlledChildren = { "Fury Guide HUD", "Fury Overview HUD", "Protection Overview HUD" }
 -- Every aura must sit in a group that exists and lists it, and every group must list only real auras.
 local ids, uids = { [t.d.id] = t.d }, { [t.d.uid] = true }
 for _, d in ipairs(t.c) do assert(not ids[d.id], "duplicate " .. d.id); ids[d.id] = d; assert(not uids[d.uid], "uid clash " .. d.id); uids[d.uid] = true end
@@ -111,5 +128,5 @@ for _, d in ipairs({ t.d, unpack(t.c) }) do
 end
 local s = encode(t)
 assert(#decode(s).c == #t.c, "round trip failed")
-io.stderr:write(("ok: %s, Fury Overview regrouped (no Next Steps), bars per spec, %d auras, %d chars\n"):format(t.d.id, #t.c, #s))
+io.stderr:write(("ok: %s, Fury Guide, Fury Overview, Protection Overview, %d auras, %d chars\n"):format(t.d.id, #t.c, #s))
 io.write(s)

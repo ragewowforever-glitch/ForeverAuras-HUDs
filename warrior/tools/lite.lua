@@ -20,6 +20,7 @@ local function isGlowAura(id)
     or id:match("^Next: ") or id:match(" %- Next$") -- the next-press icon
     or id:match("^Burst") -- the BURST text and its setup
     or id:match(" %- Next Steps$") -- their group (the Guide groups stay: they hold the proc lanes)
+    or id:find("Fury Guide", 1, true) -- the whole Fury Guide HUD (a guide, so no part of Lite)
 end
 
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
@@ -99,7 +100,8 @@ end
 
 -- Rename every aura (and every reference to one) so the Lite HUD has its own names.
 local function rename(s)
-  return (s:gsub("Fury HUD", "Fury Lite"):gsub("Prot HUD", "Prot Lite"):gsub("Warrior HUD", "Warrior HUD Lite"))
+  return (s:gsub("Fury HUD", "Fury Lite"):gsub("Prot HUD", "Prot Lite"):gsub("Warrior HUD", "Warrior HUD Lite")
+    :gsub("Overview HUD", "Overview Lite"))
 end
 local function walk(v)
   if type(v) == "string" then return rename(v) end

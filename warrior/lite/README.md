@@ -1,6 +1,6 @@
 # Warrior HUD Lite
 
-The [Warrior HUD](../README.md) without glows: the same layout, bars,
+The [Warrior HUD](../README.md) without glows and without the Fury Guide HUD: the same layout, bars,
 cooldown lanes, fades, stance icon, Sunder stack count and proc lane, but
 nothing lights up to tell you what to press.
 
