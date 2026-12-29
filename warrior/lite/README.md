@@ -15,8 +15,7 @@ and (Fury) Execute isn't usable. You pick which one to press. Thresholds:
 | Fury, elsewhere | 65 |
 | Protection | 20 |
 
-When you queue Heroic Strike or Cleave, the split icon gives way to that
-spell's own icon.
+Once you queue Heroic Strike or Cleave, the split icon goes away.
 
 Import [`import.txt`](import.txt) the same way as the full HUD (`/fa`,
 **Import**, paste, then `/reload`). Its auras have their own names

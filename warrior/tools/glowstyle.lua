@@ -7,7 +7,9 @@
 -- Heroic Strike top-left, Cleave bottom-right, split along the bottom-left to top-right diagonal.
 -- The art is built in game from the two spell icons (an import string can't carry image files).
 -- They show when it's time to queue and hide once either spell is queued; each also hides while
--- the other spell is queued, and (Fury) while Execute is usable. Safe to re-run.
+-- the other spell is queued, and (Fury) while Execute is usable. The queued Heroic Strike / Cleave
+-- icons are removed: once you queue, the reminder just goes away. Every icon glow is a thin pixel
+-- border (the default button glow has no thickness setting). Safe to re-run.
 local libdir, infile = arg[1], arg[2]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -19,28 +21,42 @@ local function copy(v) if type(v) ~= "table" then return v end local r = {} for 
 local RED = { 1, 0.15, 0.1, 1 }
 local TURQUOISE = { 0.1, 0.95, 0.85, 1 }
 local HS_ICON = "Interface\\Icons\\Ability_Rogue_Ambush"
+-- No pcall: ForeverAuras blocks pcall/xpcall inside aura code (AuraEnvironment.lua, blockedFunctions),
+-- and calling it makes the whole action fail. Feature checks stand in for it.
 local SPLIT_ART = [[
 local r = aura_env.region
 if not (r and r.icon) then return end
 if not r.fillerCleave then
-  pcall(function()
-    local t = r:CreateTexture(nil, "ARTWORK", nil, 1)
-    t:SetTexture("Interface\\Icons\\Ability_Warrior_Cleave")
+  local t = r:CreateTexture(nil, "ARTWORK", nil, 1)
+  t:SetTexture("Interface\\Icons\\Ability_Warrior_Cleave")
+  local l = r.CreateLine and r:CreateLine(nil, "OVERLAY")
+  if r.CreateMaskTexture and t.AddMaskTexture then
     t:SetAllPoints(r.icon)
     local m = r:CreateMaskTexture()
     m:SetTexture("Interface\\AddOns\\ForeverAuras\\Media\\Textures\\Triangle45", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
     m:SetAllPoints(r.icon)
     t:AddMaskTexture(m)
-    local l = r:CreateLine(nil, "OVERLAY")
-    l:SetThickness(2)
-    l:SetColorTexture(0, 0, 0, 0.8)
-    l:SetStartPoint("TOPRIGHT", r.icon)
-    l:SetEndPoint("BOTTOMLEFT", r.icon)
-    r.fillerCleave = t
-  end)
+    r.fillerMode = "diagonal"
+    if l then l:SetStartPoint("TOPRIGHT", r.icon) l:SetEndPoint("BOTTOMLEFT", r.icon) end
+  else
+    t:SetPoint("TOPLEFT", r.icon, "TOP")
+    t:SetPoint("BOTTOMRIGHT", r.icon, "BOTTOMRIGHT")
+    r.fillerMode = "half"
+    if l then l:SetStartPoint("TOP", r.icon) l:SetEndPoint("BOTTOM", r.icon) end
+  end
+  if l then l:SetThickness(2) l:SetColorTexture(0, 0, 0, 0.8) end
+  r.fillerCleave = t
 end
-if r.fillerCleave then r.fillerCleave:SetTexCoord(r.icon:GetTexCoord()) end
+local ulx, uly, llx, lly, urx, ury, lrx, lry = r.icon:GetTexCoord()
+if r.fillerMode == "diagonal" then
+  r.fillerCleave:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
+elseif urx then
+  r.fillerCleave:SetTexCoord((ulx + urx) / 2, urx, uly, lly)
+end
 ]]
+for _, bad in ipairs({ "pcall", "xpcall", "loadstring", "getfenv", "setfenv" }) do
+  assert(not SPLIT_ART:match("%f[%w_]" .. bad .. "%f[^%w_]"), "split art uses blocked " .. bad)
+end
 assert(loadstring("return function() " .. SPLIT_ART .. "\n end"), "split art code doesn't compile")
 
 local function colour(d, c, name)
@@ -97,6 +113,35 @@ for _, d in ipairs(t.c) do
     end
   end
 end
+-- Thin glows: a pixel border instead of the thick button glow, same colours.
+for _, d in ipairs(t.c) do
+  for _, sr in ipairs(d.subRegions or {}) do
+    if sr.type == "subglow" then
+      sr.glowType, sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = "Pixel", 2, 8, 10, 0.25
+      sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 0, 0, false
+    end
+  end
+end
+
+-- No queued Heroic Strike / Cleave icons: the queue cue simply hides once you queue.
+local QUEUED = { ["Heroic Strike (Fury HUD)"] = true, ["Cleave (Fury HUD)"] = true,
+  ["Heroic Strike (Prot HUD)"] = true, ["Cleave (Prot HUD)"] = true }
+local keep = {}
+for _, d in ipairs(t.c) do
+  if QUEUED[d.id] then io.stderr:write(("  - %s removed\n"):format(d.id)) else keep[#keep + 1] = d end
+end
+for _, d in ipairs(keep) do
+  assert(not (d.anchorFrameFrame and QUEUED[d.anchorFrameFrame:gsub("^WeakAuras:", "")]), d.id .. " is anchored to a removed icon")
+end
+for _, d in ipairs({ t.d, unpack(keep) }) do
+  if d.controlledChildren then
+    local cc = {}
+    for _, id in ipairs(d.controlledChildren) do if not QUEUED[id] then cc[#cc + 1] = id end end
+    d.controlledChildren = cc
+  end
+end
+t.c = keep
+
 local out = encode(t)
 assert(#decode(out).c == #t.c, "round trip failed")
 io.stderr:write(("ok: %s, %d chars\n"):format(t.d.id, #out))

@@ -19,31 +19,7 @@ local function isGlowAura(id) return id:match(" cue %(") or id:match(" cue$") or
 
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
 
--- Heroic Strike icon, with Cleave drawn on top and masked to the bottom-right triangle, and a thin
--- dark line along the diagonal. Runs on load and on show; the texture coordinates follow the icon's zoom.
-local FILLER_ART = [[
-local r = aura_env.region
-if not (r and r.icon) then return end
-if not r.fillerCleave then
-  pcall(function()
-    local t = r:CreateTexture(nil, "ARTWORK", nil, 1)
-    t:SetTexture("Interface\\Icons\\Ability_Warrior_Cleave")
-    t:SetAllPoints(r.icon)
-    local m = r:CreateMaskTexture()
-    m:SetTexture("Interface\\AddOns\\ForeverAuras\\Media\\Textures\\Triangle45", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    m:SetAllPoints(r.icon)
-    t:AddMaskTexture(m)
-    local l = r:CreateLine(nil, "OVERLAY")
-    l:SetThickness(2)
-    l:SetColorTexture(0, 0, 0, 0.8)
-    l:SetStartPoint("TOPRIGHT", r.icon)
-    l:SetEndPoint("BOTTOMLEFT", r.icon)
-    r.fillerCleave = t
-  end)
-end
-if r.fillerCleave then r.fillerCleave:SetTexCoord(r.icon:GetTexCoord()) end
-]]
-assert(loadstring("return function() " .. FILLER_ART .. "\n end"), "filler art code doesn't compile")
+-- The split Heroic Strike / Cleave art comes from the full HUD's queue cues (tools/glowstyle.lua).
 
 local fillers = {}
 for _, src in ipairs(t.c) do
@@ -64,10 +40,8 @@ for _, src in ipairs(t.c) do
     local subs = {}
     for _, sr in ipairs(d.subRegions or {}) do if sr.type ~= "subglow" then subs[#subs + 1] = sr end end
     d.subRegions = subs
-    d.actions = d.actions or {}
-    d.actions.init = { do_custom = true, custom = FILLER_ART }
-    d.actions.start = d.actions.start or {}
-    d.actions.start.do_custom, d.actions.start.custom = true, FILLER_ART
+    assert(d.actions and d.actions.init and d.actions.init.do_custom and d.actions.start and d.actions.start.do_custom,
+      d.id .. ": the full HUD's cue has no split icon code; run glowstyle.lua first")
     fillers[#fillers + 1] = d
   end
 end

@@ -102,6 +102,10 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
 
 ## Mistakes worth not repeating
 
+- Using `pcall` in aura code. ForeverAuras blocks `pcall`, `xpcall`, `loadstring`, `getfenv`, `setfenv` and more
+  inside custom code (`blockedFunctions`, AuraEnvironment.lua); calling one makes the whole action fail, so the
+  split Heroic Strike / Cleave icon never drew. Use feature checks (`if r.CreateMaskTexture then`) instead, and
+  scan built strings for blocked names before shipping. **[source]**
 - Adding `desaturate` to the `expirationTime > 0` fade on off-GCD spells. A remaining-time condition is evaluated
   in combat only when every change is alpha or a colour (`Private.TimerConditionHandled`, DurationText.lua);
   anything else makes the editor warn "conditions on cooldown times cannot be evaluated" and the fade stops

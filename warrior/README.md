@@ -51,12 +51,14 @@ Both HUDs sit at Y = -240, centered left to right:
               [ cooldown lane: 44px icons, centered      ]
 ```
 
+- **Thin glows:** a thin pixel border instead of the thick button glow.
 - **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
   Bloodrage), turquoise for the Heroic Strike / Cleave queue cue, yellow for
   everything else.
 - **Queue cue:** when it's time to queue Heroic Strike or Cleave, a split icon
   (Heroic Strike top-left, Cleave bottom-right) appears in the middle slot and
-  glows turquoise. It goes away once you queue either one. The icon is drawn in
+  glows turquoise. It goes away once you queue either one; the queued spell
+  itself isn't shown. The icon is drawn in
   game from the two spell icons, so it needs no image files.
 - **Fading:** icons fade to 30% and turn grayscale while on cooldown. (Bloodrage,
   Blood Fury, Shield Block and Taunt may only fade, not gray, in combat.) Rotation abilities,

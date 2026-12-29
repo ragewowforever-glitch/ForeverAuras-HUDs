@@ -22,7 +22,7 @@ because Execute isn't usable and no Heroic Strike or Cleave is queued.
 | Where | What |
 |---|---|
 | Proc lane (top) | Enrage, Flurry, Holy Strength, Death Wish, Recklessness, Blood Fury, Mighty Rage while active |
-| Ability lane | Reckless Swings, Whirlwind, Execute / Heroic Strike / Cleave (and the split queue cue), Bloodthirst, Berserker Rage |
+| Ability lane | Reckless Swings, Whirlwind, Execute or the split Heroic Strike / Cleave queue cue, Bloodthirst, Berserker Rage |
 | Left of the bars | Bloodrage |
 | Bars (shared) | Health (percent), Rage (number) |
 | Left of the cooldown lane | Current stance (large icon) |

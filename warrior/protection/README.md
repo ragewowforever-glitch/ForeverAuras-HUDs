@@ -19,7 +19,7 @@ lanes, with the current stance on the left.
 | Where | What |
 |---|---|
 | Proc lane (top) | Holy Strength, Blood Fury, Death Wish, Recklessness, Mighty Rage and other damage buffs while active |
-| Ability lane | Revenge, Heroic Strike / Cleave, Shield Slam |
+| Ability lane | Revenge, the split Heroic Strike / Cleave queue cue, Shield Slam |
 | Left of the bars | Bloodrage, Shield Block |
 | Bars (shared) | Health (percent), Rage (number) |
 | Left of the cooldown lanes | Current stance (large icon) |
