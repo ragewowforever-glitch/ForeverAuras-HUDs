@@ -43,7 +43,7 @@ Both HUDs sit at Y = -240, centered left to right:
               [ ability lane: 52px icons, priority glow ]
 [side icons]  [ health bar: percent                      ]  [target debuffs]
               [ rage bar: number                         ]
-              [ cooldown lane: 36px icons, centered      ]
+              [ cooldown lane: 44px icons, centered      ]
 ```
 
 - **Fading:** icons fade to 30% while on cooldown. Rotation abilities,
@@ -108,13 +108,14 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `stacktext.lua` | Big (24px), centered stack number on the Sunder Armor icons |
 | `usable.lua` | Rotation icons (and Bloodrage, Shield Block) fade to 30% whenever they aren't usable, such as when you lack rage, not only on cooldown |
 | `combatglow.lua` | No glows out of combat, and the current-stance icon fades to 40% out of combat like the rest |
+| `cdsize.lua` | Cooldown lane icon size (now 44px), with the lanes, the glows on them and the stance icon kept in step: `luajit cdsize.lua <libdir> <in.txt> 44` |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with
 `luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, then `merge.lua`.
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, then `merge.lua`.
 
 Edit the spec strings, then rebuild the combined one:
 

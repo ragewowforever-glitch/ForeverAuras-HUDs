@@ -42,7 +42,7 @@ verified.
 | Health bar | aurabar, Y = 15, 264 x 24 | Text `%percenthealth%%`, Number format, 0 decimals, rounded up |
 | Rage bar | aurabar, Y = -10, 264 x 20 | Text `%p`, 0 decimals |
 | Side icons | icons, 44px, Y = 4 | Left: x = -160, -208. Right: x = 160, 208, 256 |
-| Cooldown lane | dynamic group, Y = -53 | 36px icons, centered, closes gaps when an icon hides |
+| Cooldown lane | dynamic group, Y = -53 | 44px icons, centered, closes gaps when an icon hides. Protection: offensive lane Y = -53, defensive lane Y = -101 |
 
 Gaps: 3px between the bars, 15px between each lane and the bars, 4px between icons.
 
@@ -129,7 +129,7 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
 - Spells are matched by name, not ID, because Forever's spell IDs are unknown (Reckless Swings is custom). A
   name that doesn't match shows a question mark.
 - The Enrage glows on Death Wish and Blood Fury haven't been seen in game. Their positions assume the
-  cooldown lane keeps all four icons (centered, 36px, 4px gaps).
+  cooldown lane keeps all four icons (centered, 44px, 4px gaps).
 - The Protection cues (Shield Wall, Shield Block, Blood Fury, debuff refresh, Thunder Clap AoE) and the two
   cooldown lanes haven't been seen in game. The boss enrage glow matches by buff name only.
 - None of the cues (Heroic Strike, Bloodrage, Sunder, Execute) or the proc lane have been seen in game.
