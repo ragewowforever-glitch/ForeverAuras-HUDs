@@ -101,7 +101,7 @@ its eye icon and see if you play fine without it:
 | Group | Holds |
 | --- | --- |
 | Warrior HUD - Resource Bars | Health and rage bars (both specs) |
-| Fury HUD - Guide | Next press icon, Berserker Stance hint, BURST text |
+| Fury HUD - Guide | Next press icon, the side slot (Berserker Stance hint or queue reminder), BURST text |
 | Fury HUD - Rotation / Prot HUD - Rotation | The ability lane |
 | Fury HUD - Cooldowns / Prot HUD - Cooldowns | Cooldown lanes and their glows |
 | Fury HUD - Bloodrage, Prot HUD - Shield Block & Bloodrage | Those icons and their cues |
@@ -151,7 +151,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `glowstyle.lua` | Glow colours by kind, and the Heroic Strike / Cleave queue cues in the middle slot (split icon code kept switched off for Lite) |
 | `glowdemo.lua` | Builds the [glow demo](glow-demo/README.md): labeled samples of every glow style, thickness and speed |
 | `nextpress.lua` | Fury only: the big "next press" icon above the ability lane. Rebuilt from scratch on each run |
-| `stancehint.lua` | Fury only: the Berserker Stance hint beside the Next icon. Rebuilt on each run |
+| `stancehint.lua` | Fury only: the side slot beside the Next icon (Berserker Stance hint first, else the Heroic Strike / Cleave queue reminder). Run after `glowstyle.lua`. Rebuilt on each run |
 | `groups.lua` | Sorts every aura of a spec into named groups (Guide, Rotation, Cooldowns, ...). Fails if any aura would stay loose |
 | `burst.lua` | Fury only: the BURST text (Death Wish ready plus a damage multiplier or attack power rise). Rebuilt on each run |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |

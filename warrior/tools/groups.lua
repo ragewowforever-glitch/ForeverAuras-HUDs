@@ -14,7 +14,8 @@ local function copy(v) if type(v) ~= "table" then return v end local r = {} for 
 -- Group name -> member ids, in display order. %s is the spec tag (Fury HUD / Prot HUD).
 local LAYOUT = {
   ["Fury Warrior HUD"] = {
-    { "Fury HUD - Guide", { "Fury HUD - Next", "Next: Berserker Stance (Fury HUD)", "Burst alert (Fury HUD)" } },
+    { "Fury HUD - Guide", { "Fury HUD - Next", "Next: Berserker Stance (Fury HUD)",
+      "Next: Heroic Strike (raid) (Fury HUD)", "Next: Heroic Strike (Fury HUD)", "Next: Cleave (Fury HUD)", "Burst alert (Fury HUD)" } },
     { "Fury HUD - Rotation", { "Fury HUD - Ability Lane" } },
     { "Fury HUD - Cooldowns", { "Fury HUD - Cooldown Lane", "Death Wish Enrage glow (Fury HUD)", "Blood Fury Enrage glow (Fury HUD)" } },
     { "Fury HUD - Bloodrage", { "Bloodrage (Fury HUD)", "Bloodrage cue (Fury HUD)" } },

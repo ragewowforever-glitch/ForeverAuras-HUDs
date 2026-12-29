@@ -42,8 +42,9 @@ around, because every ability has a fixed slot.
   pops up in the middle slot when it's time to queue, and goes away once you do.
 - **Next press (Fury):** a big icon above the ability lane with the single top
   priority usable right now.
-- **Stance hint (Fury):** a Berserker Stance icon beside Next when a
-  Berserker-only press is ready but you're in another stance.
+- **Side slot (Fury):** beside Next, a Berserker Stance icon when a
+  Berserker-only press is ready but you're in another stance; otherwise the
+  Heroic Strike / Cleave queue reminder.
 - **Groups:** every part (bars, guide, rotation, cooldowns, debuffs) is its own
   group, so you can hide parts in `/fa` and play with less.
 - **Burst alert (Fury):** BURST text above your character when Death Wish is
