@@ -40,7 +40,7 @@ usable right now, in the same order as the lane glows: Whirlwind > Execute >
 Bloodthirst > Reckless Swings > Berserker Rage. It keeps that ability's glow
 colour, and shows only in combat.
 
-## Side slot: stance, then queue
+## Side slot: stance, Bloodrage, then queue
 
 The slot to the right of the Next icon (same 64px size) shows one of these,
 in this order:
@@ -48,7 +48,9 @@ in this order:
 1. **Berserker Stance**, if you're not in it while Whirlwind or Berserker Rage
    is off cooldown. The game treats a wrong-stance spell as unusable, so Next
    skips it and suggests the next press; the hint shows what you're missing.
-2. **Heroic Strike** (orange glow, one enemy in melee) or **Cleave** (green
+2. **Bloodrage** (red glow), when it's ready and rage is below 90. It's off the
+   global cooldown, so it goes here rather than in Next: press it alongside.
+3. **Heroic Strike** (orange glow, one enemy in melee) or **Cleave** (green
    glow, two or more) when it's time to queue: the same rules as the queue cue
    in the ability lane. So once your stance is right you see the next press and,
    beside it, whether to queue on top of it.
