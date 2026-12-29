@@ -43,9 +43,42 @@ local next = takeTree("Fury HUD - Guide", "Fury Guide HUD")
 next.id = "Fury HUD - Next Steps"
 for _, d in ipairs(out) do if d.parent == "Fury HUD - Guide" then d.parent = next.id end end
 
--- Procs & Burst: as they are; the setup gets this HUD's windows (below).
+-- Next row 54px (the Overview's 64px, about 16% smaller), its bottom edge kept: side slots
+-- closer in, glow offsets scaled (glowstyle.lua: -12.5 at 64px).
+local NEXT = 54
+for _, d in ipairs(out) do
+  if d.id:match("^Next: ") then
+    local f = NEXT / d.width
+    local bottom = d.yOffset - d.height / 2
+    d.width, d.height = NEXT, NEXT
+    local x = d.xOffset * f
+    d.xOffset = (x < 0 and -1 or 1) * math.floor(math.abs(x) + 0.5)
+    d.yOffset = bottom + NEXT / 2
+    for _, sr in ipairs(d.subRegions or {}) do
+      if sr.type == "subglow" and sr.glowType == "Proc" then
+        local o = -math.floor(12.5 * NEXT / 64 * 2 + 0.5) / 2
+        sr.glowXOffset, sr.glowYOffset = o, o
+      end
+    end
+  end
+end
+
+-- Procs & Burst: proc icons 15% bigger (37px), bottom edge kept; BURST moves out with the
+-- wider lane. The setup gets this HUD's windows (below).
+local PROC = 37
 group("Fury HUD - Procs & Burst", { "Damage Procs (Fury HUD)", "Burst (Fury HUD)", "Burst setup (Fury HUD)" })
 for _, id in ipairs({ "Damage Procs (Fury HUD)", "Burst (Fury HUD)", "Burst setup (Fury HUD)" }) do take(id, "Fury HUD - Procs & Burst") end
+do
+  local src = get("Damage Procs (Fury HUD)")
+  local bottom = src.yOffset - src.height / 2
+  local lift = bottom + PROC / 2 - src.yOffset
+  local widen = (3 * PROC - 3 * src.width) / 2
+  for _, d in ipairs(out) do
+    if d.id == "Damage Procs (Fury HUD)" then d.width, d.height = PROC, PROC end
+    if d.parent == "Fury HUD - Procs & Burst" then d.yOffset = d.yOffset + lift end
+    if d.id == "Burst (Fury HUD)" then d.xOffset = d.xOffset + math.ceil(widen) end
+  end
+end
 
 -- Under the proc lane (its bottom edge is at 116 - 16 = 100), PROC_GAP below it: the four
 -- cooldowns in a centred 36px row; GAP below that, the resource bars, with the current stance on
