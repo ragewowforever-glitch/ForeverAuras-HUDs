@@ -41,6 +41,10 @@ around, because every ability has a fixed slot.
   with a turquoise glow when it's time to queue one, and goes away once you do.
 - **Next press (Fury):** a big icon above the ability lane with the single top
   priority usable right now.
+- **Stance hint (Fury):** a Berserker Stance icon beside Next when a
+  Berserker-only press is ready but you're in another stance.
+- **Groups:** every part (bars, guide, rotation, cooldowns, debuffs) is its own
+  group, so you can hide parts in `/fa` and play with less.
 - **Burst alert (Fury):** BURST text above your character when Death Wish is
   ready and your damage multiplier or attack power is up (Enrage, Crusader).
 - **Cooldown fade:** abilities and cooldowns drop to 30% opacity and turn

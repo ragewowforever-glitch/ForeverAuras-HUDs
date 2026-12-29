@@ -23,9 +23,13 @@ assert(t.d.id == ROOT, "expected the Fury string")
 local kept = {}
 for _, d in ipairs(t.c) do if d.id ~= ID then kept[#kept + 1] = d end end
 t.c = kept
-local cc = {}
-for _, id in ipairs(t.d.controlledChildren) do if id ~= ID then cc[#cc + 1] = id end end
-t.d.controlledChildren = cc
+for _, g in ipairs({ t.d, unpack(t.c) }) do
+  if g.controlledChildren then
+    local cc = {}
+    for _, id in ipairs(g.controlledChildren) do if id ~= ID then cc[#cc + 1] = id end end
+    g.controlledChildren = cc
+  end
+end
 
 local byId = {}
 for _, d in ipairs(t.c) do byId[d.id] = d end

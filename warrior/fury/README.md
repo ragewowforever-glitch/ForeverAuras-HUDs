@@ -40,6 +40,13 @@ usable right now, in the same order as the lane glows: Whirlwind > Execute >
 Bloodthirst > Reckless Swings > Berserker Rage. It keeps that ability's glow
 colour, and shows only in combat.
 
+## Stance hint
+
+If you're not in Berserker Stance while Whirlwind or Berserker Rage is off
+cooldown, a Berserker Stance icon shows to the right of the Next icon. The game
+treats a wrong-stance spell as unusable, so Next skips it and suggests the next
+press; the hint shows what you're missing.
+
 ## Burst alert
 
 Orange **BURST** text above your character while Death Wish is ready and a

@@ -49,9 +49,17 @@ for si, s in ipairs(specs) do
 end
 assert(#shared == 2, "expected the Fury health and rage bars")
 
-local children, seen = {}, { [ID] = true }
+-- The shared bars sit in their own group, so they can be shown or hidden as one part.
+local BARS = ID .. " - Resource Bars"
+local barsGroup = copy(specs[1].d)
+barsGroup.id, barsGroup.parent, barsGroup.xOffset, barsGroup.yOffset = BARS, ID, 0, 0
+barsGroup.controlledChildren, barsGroup.conditions = {}, {}
+barsGroup.load = { size = { multi = {} } }
+local children, seen = { barsGroup }, { [ID] = true, [BARS] = true }
+top.controlledChildren[#top.controlledChildren + 1] = BARS
 for _, d in ipairs(shared) do
-  top.controlledChildren[#top.controlledChildren + 1] = d.id
+  d.parent = BARS
+  barsGroup.controlledChildren[#barsGroup.controlledChildren + 1] = d.id
   seen[d.id] = true
   children[#children + 1] = d
 end

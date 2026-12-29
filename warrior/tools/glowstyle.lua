@@ -117,7 +117,7 @@ end
 for _, d in ipairs(t.c) do
   for _, sr in ipairs(d.subRegions or {}) do
     if sr.type == "subglow" then
-      sr.glowType, sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = "Pixel", 5, 8, 10, 0.25
+      sr.glowType, sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = "Pixel", 10, 8, 10, 0.25
       sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 0, 0, false
       if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow, as in the glow demo
     end

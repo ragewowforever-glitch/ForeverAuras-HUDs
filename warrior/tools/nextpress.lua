@@ -22,9 +22,13 @@ for _, d in ipairs(t.c) do if d.id == GROUP or d.parent == GROUP then isAlert[d.
 local kept = {}
 for _, d in ipairs(t.c) do if not isAlert[d.id] then kept[#kept + 1] = d end end
 t.c = kept
-local cc = {}
-for _, id in ipairs(t.d.controlledChildren) do if not isAlert[id] then cc[#cc + 1] = id end end
-t.d.controlledChildren = cc
+for _, g in ipairs({ t.d, unpack(t.c) }) do
+  if g.controlledChildren then
+    local cc = {}
+    for _, id in ipairs(g.controlledChildren) do if not isAlert[id] then cc[#cc + 1] = id end end
+    g.controlledChildren = cc
+  end
+end
 
 local byId = {}
 for _, d in ipairs(t.c) do byId[d.id] = d end
