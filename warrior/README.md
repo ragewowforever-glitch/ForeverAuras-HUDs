@@ -26,6 +26,11 @@ More in [fury](fury/README.md#screenshots) and [protection](protection/README.md
 Want the HUD without glows? Import [`lite/import.txt`](lite/README.md)
 instead.
 
+## Glow demo
+
+To compare glow styles before choosing one, import
+[`glow-demo/import.txt`](glow-demo/README.md).
+
 ## Installing
 
 1. Open the import string file and copy its whole contents. On GitHub, use the
@@ -127,6 +132,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `lite.lua` | Builds the glow-free [Lite version](lite/README.md) from `import.txt`, with its one split Heroic Strike / Cleave filler cue |
 | `cdgray.lua` | Icons on cooldown also turn grayscale (opacity unchanged) |
 | `glowstyle.lua` | Glow colours by kind, and the split Heroic Strike / Cleave queue cue in the middle slot |
+| `glowdemo.lua` | Builds the [glow demo](glow-demo/README.md): labeled samples of every glow style, thickness and speed |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
