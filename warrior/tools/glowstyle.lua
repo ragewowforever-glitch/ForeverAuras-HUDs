@@ -64,7 +64,7 @@ end
 assert(loadstring("return function() " .. SPLIT_ART .. "\n end"), "split art code doesn't compile")
 
 -- Action button glow sized from a frame 10% bigger than the icon on each side, so its ring sits
--- outside the border and the whole icon stays visible. ForeverAuras sizes the glow from the frame
+-- outside the border and the whole icon stays visible, and without its intro flash. ForeverAuras sizes the glow from the frame
 -- the glow element is anchored to and has no offset setting for this glow, so this re-anchors the
 -- element (its OnSizeChanged restarts the glow at the new size). No blocked functions.
 local EXPAND = [[
@@ -79,6 +79,22 @@ do
         s:ClearAllPoints()
         s:SetPoint("TOPLEFT", r, "TOPLEFT", -k, k)
         s:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", k, -k)
+        -- No flash: when the glow starts, skip its intro and go straight to the steady glow
+        -- (the library's own end-of-intro step). Re-wrapped if the glow type is set again.
+        if s.glowStart and s.glowStart ~= s.warriorHudStart then
+          local start = s.glowStart
+          s.warriorHudStart = function(frame, ...)
+            start(frame, ...)
+            local g = frame and frame._ButtonGlow
+            local intro = g and g.animIn
+            if intro and intro:IsPlaying() then
+              local done = intro:GetScript("OnFinished")
+              intro:Stop()
+              if done then done(intro) end
+            end
+          end
+          s.glowStart = s.warriorHudStart
+        end
       end
     end
   end

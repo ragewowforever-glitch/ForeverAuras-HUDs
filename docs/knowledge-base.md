@@ -108,6 +108,9 @@ frame the glow element is anchored to, and ForeverAuras anchors that element to 
 outside the region; the element's OnSizeChanged restarts the glow at the new size. The split
 Heroic Strike / Cleave art shares those cues' actions, guarded by `aura_env.id:find("^Filler")` so
 only the Lite filler draws it.
+The same code wraps the glow element's `glowStart`: LibCustomGlow plays the intro (the flash closing in)
+only when it builds a fresh glow, so condition-driven glows flashed and always-on ones didn't. The
+wrapper stops `animIn` and runs its own OnFinished handler, leaving just the steady glow everywhere.
 
 ## Mistakes worth not repeating
 
