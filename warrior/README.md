@@ -13,6 +13,14 @@ group, and only the HUD for your current spec shows.
 
 The spec-only strings are what the tools edit. `import.txt` is built from them.
 
+## Screenshots
+
+| Fury, in combat | Protection, in combat |
+|---|---|
+| ![Fury HUD in combat](screenshots/fury-in-combat.png) | ![Protection HUD in combat](screenshots/protection-in-combat.png) |
+
+More in [fury](fury/README.md#screenshots) and [protection](protection/README.md#screenshots).
+
 ## Installing
 
 1. Open the import string file and copy its whole contents. On GitHub, use the

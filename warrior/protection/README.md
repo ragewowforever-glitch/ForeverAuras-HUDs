@@ -4,6 +4,16 @@ Part of the combined [Warrior HUD](../import.txt). Spec-only string:
 [import.txt](import.txt). Loads only when Protection is your
 main talent tree.
 
+## Screenshots
+
+**In combat, Defensive Stance.** Glows show what to press next and which
+debuffs to refresh. Under the bars are the offensive and defensive cooldown
+lanes, with the current stance on the left.
+
+![Protection HUD in combat](../screenshots/protection-in-combat.png)
+
+![Protection HUD with a target](../screenshots/protection-with-target.png)
+
 ## Layout
 
 | Where | What |

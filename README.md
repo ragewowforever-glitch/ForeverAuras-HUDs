@@ -8,6 +8,8 @@ its own folder.
 |---|---|---|
 | Warrior | [All specs, one string](warrior/import.txt): Fury, Protection | [warrior/README.md](warrior/README.md) |
 
+![Warrior HUD, Fury in combat](warrior/screenshots/fury-in-combat.png)
+
 ## Installing a HUD
 
 1. Open the class's `import.txt` and copy its whole contents. On GitHub, use the

@@ -9,6 +9,10 @@ It centers on your character: health and rage bars, your rotation abilities
 above them, cooldowns below. Glows tell you what to press next. Nothing jumps
 around, because every ability has a fixed slot.
 
+
+![Fury, in combat](https://raw.githubusercontent.com/ragewowforever-glitch/ForeverAuras-HUDs/main/warrior/screenshots/fury-in-combat.png)
+![Protection, in combat](https://raw.githubusercontent.com/ragewowforever-glitch/ForeverAuras-HUDs/main/warrior/screenshots/protection-in-combat.png)
+
 ## Requirements
 
 - **[ForeverAuras](https://github.com/neroxrw/foreverauras)** 1.4.78 or newer.

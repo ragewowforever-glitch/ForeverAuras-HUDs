@@ -4,6 +4,19 @@ Part of the combined [Warrior HUD](../import.txt). Spec-only string:
 [import.txt](import.txt). Loads only when Fury is your main
 talent tree.
 
+## Screenshots
+
+**In combat.** Glows show what to press next. The small icon above the
+ability lane is an active damage proc, and the large icon at the bottom left
+is the current stance.
+
+![Fury HUD in combat](../screenshots/fury-in-combat.png)
+
+**Out of combat.** The whole HUD fades to 40%. The middle slot is empty
+because Execute isn't usable and no Heroic Strike or Cleave is queued.
+
+![Fury HUD out of combat](../screenshots/fury-out-of-combat.png)
+
 ## Layout
 
 | Where | What |
