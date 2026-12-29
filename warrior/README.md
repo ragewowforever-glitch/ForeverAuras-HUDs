@@ -23,7 +23,7 @@ More in [fury](fury/README.md#screenshots) and [protection](protection/README.md
 
 ## Lite version
 
-Want the HUD without glows or cues? Import [`lite/import.txt`](lite/README.md)
+Want the HUD without glows? Import [`lite/import.txt`](lite/README.md)
 instead.
 
 ## Installing
@@ -114,7 +114,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `usable.lua` | Rotation icons (and Bloodrage, Shield Block) fade to 30% whenever they aren't usable, such as when you lack rage, not only on cooldown |
 | `combatglow.lua` | No glows out of combat, and the current-stance icon fades to 40% out of combat like the rest |
 | `cdsize.lua` | Cooldown lane icon size (now 44px), with the lanes, the glows on them and the stance icon kept in step: `luajit cdsize.lua <libdir> <in.txt> 44` |
-| `lite.lua` | Builds the glow-free, cue-free [Lite version](lite/README.md) from `import.txt` |
+| `lite.lua` | Builds the glow-free [Lite version](lite/README.md) from `import.txt`, with its one split Heroic Strike / Cleave filler cue |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.

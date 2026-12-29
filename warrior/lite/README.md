@@ -1,8 +1,22 @@
 # Warrior HUD Lite
 
-The [Warrior HUD](../README.md) without glows or cues: the same layout, bars,
+The [Warrior HUD](../README.md) without glows: the same layout, bars,
 cooldown lanes, fades, stance icon, Sunder stack count and proc lane, but
 nothing lights up to tell you what to press.
+
+The one cue it keeps is the **filler cue**: a split icon, Heroic Strike in the
+top-left half and Cleave in the bottom-right half, in the middle slot of the
+ability lane. It shows when you have the rage for a filler, neither is queued
+and (Fury) Execute isn't usable. You pick which one to press. Thresholds:
+
+| Spec | Rage |
+|---|---|
+| Fury, in a raid | 50 |
+| Fury, elsewhere | 65 |
+| Protection | 20 |
+
+When you queue Heroic Strike or Cleave, the split icon gives way to that
+spell's own icon.
 
 Import [`import.txt`](import.txt) the same way as the full HUD (`/fa`,
 **Import**, paste, then `/reload`). Its auras have their own names

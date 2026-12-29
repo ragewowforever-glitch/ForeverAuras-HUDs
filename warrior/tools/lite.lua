@@ -3,6 +3,9 @@
 -- removes glow changes from conditions, and turns off every glow subregion. Everything is
 -- renamed (Fury HUD -> Fury Lite, Prot HUD -> Prot Lite, Warrior HUD -> Warrior HUD Lite) with
 -- fresh uids, so it can sit next to the full HUD without clashing.
+-- The one cue it keeps is the filler cue: a split Heroic Strike / Cleave icon in the middle slot
+-- when you have the rage, nothing is queued and Execute isn't usable (made from the full HUD's
+-- Heroic Strike cues, keeping their rage thresholds, without the enemy count).
 local libdir, infile = arg[1], arg[2]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -14,9 +17,72 @@ local t = decode(io.open(infile):read("*a"))
 assert(t.d.id == "Warrior HUD", "expected the combined Warrior HUD")
 local function isGlowAura(id) return id:match(" cue %(") or id:match(" cue$") or id:match(" glow %(") end
 
+local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
+
+-- Heroic Strike icon, with Cleave drawn on top and masked to the bottom-right triangle, and a thin
+-- dark line along the diagonal. Runs on load and on show; the texture coordinates follow the icon's zoom.
+local FILLER_ART = [[
+local r = aura_env.region
+if not (r and r.icon) then return end
+if not r.fillerCleave then
+  pcall(function()
+    local t = r:CreateTexture(nil, "ARTWORK", nil, 1)
+    t:SetTexture("Interface\\Icons\\Ability_Warrior_Cleave")
+    t:SetAllPoints(r.icon)
+    local m = r:CreateMaskTexture()
+    m:SetTexture("Interface\\AddOns\\ForeverAuras\\Media\\Textures\\Triangle45", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    m:SetAllPoints(r.icon)
+    t:AddMaskTexture(m)
+    local l = r:CreateLine(nil, "OVERLAY")
+    l:SetThickness(2)
+    l:SetColorTexture(0, 0, 0, 0.8)
+    l:SetStartPoint("TOPRIGHT", r.icon)
+    l:SetEndPoint("BOTTOMLEFT", r.icon)
+    r.fillerCleave = t
+  end)
+end
+if r.fillerCleave then r.fillerCleave:SetTexCoord(r.icon:GetTexCoord()) end
+]]
+assert(loadstring("return function() " .. FILLER_ART .. "\n end"), "filler art code doesn't compile")
+
+local fillers = {}
+for _, src in ipairs(t.c) do
+  if src.id:match("^Heroic Strike cue") then
+    local d = copy(src)
+    d.id = src.id:gsub("^Heroic Strike cue", "Filler Heroic Strike / Cleave")
+    local hs, swapped
+    for _, tr in ipairs(d.triggers) do
+      if tr.trigger.event == "Queued Action" and tr.trigger.spellName == "Heroic Strike" then hs = tr end
+    end
+    assert(hs, d.id .. ": no Heroic Strike queued trigger")
+    for i, tr in ipairs(d.triggers) do
+      if tr.trigger.type == "custom" and (tr.trigger.custom or ""):match("2%+ enemies") then
+        d.triggers[i] = copy(hs); d.triggers[i].trigger.spellName = "Cleave"; swapped = true
+      end
+    end
+    assert(swapped, d.id .. ": no enemy-count trigger to replace")
+    local subs = {}
+    for _, sr in ipairs(d.subRegions or {}) do if sr.type ~= "subglow" then subs[#subs + 1] = sr end end
+    d.subRegions = subs
+    d.actions = d.actions or {}
+    d.actions.init = { do_custom = true, custom = FILLER_ART }
+    d.actions.start = d.actions.start or {}
+    d.actions.start.do_custom, d.actions.start.custom = true, FILLER_ART
+    fillers[#fillers + 1] = d
+  end
+end
+assert(#fillers == 3, "expected Fury, Fury raid and Protection Heroic Strike cues")
+
 local dropped, kept = {}, {}
 for _, d in ipairs(t.c) do
   if isGlowAura(d.id) then dropped[d.id] = true else kept[#kept + 1] = d end
+end
+local byId = {}
+for _, d in ipairs(kept) do byId[d.id] = d end
+for _, d in ipairs(fillers) do
+  kept[#kept + 1] = d
+  local parent = assert(byId[d.parent], d.id .. ": parent missing")
+  table.insert(parent.controlledChildren, d.id)
 end
 local function prune(list)
   local out = {}
@@ -86,5 +152,5 @@ for _, d in ipairs(children) do assert(ids[d.parent], d.id .. ": parent " .. tos
 
 local out = encode({ m = "d", d = top, c = children, v = t.v, s = t.s })
 assert(decode(out).d.id == "Warrior HUD Lite", "round trip failed")
-io.stderr:write(("ok: %s, %d auras (%d glow auras dropped, %d glow changes removed), %d chars\n"):format(top.id, #children, nd, nc, #out))
+io.stderr:write(("ok: %s, %d auras (%d glow auras dropped, %d glow changes removed, %d filler cues), %d chars\n"):format(top.id, #children, nd, nc, #fillers, #out))
 io.write(out)
