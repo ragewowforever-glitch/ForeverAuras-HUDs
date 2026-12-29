@@ -33,6 +33,13 @@ The middle slot of the ability lane shows Execute while it's usable, covering
 Heroic Strike and Cleave. Otherwise it shows Heroic Strike or Cleave while
 queued, and nothing when neither is queued. No other icon moves.
 
+## Next press
+
+A big icon above the ability lane shows the single top priority that's
+usable right now, in the same order as the lane glows: Whirlwind > Execute >
+Bloodthirst > Reckless Swings > Berserker Rage. It keeps that ability's glow
+colour, and shows only in combat.
+
 ## Cues
 
 | Cue | Glows when |
