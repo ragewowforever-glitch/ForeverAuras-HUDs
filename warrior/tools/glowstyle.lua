@@ -92,9 +92,6 @@ do
               intro:Stop()
               if done then done(intro) end
             end
-            -- Thinner: the soft ring (the wide band) at a quarter of the glow's opacity, so mostly
-            -- the marching-ants line shows, in the same place.
-            if g and g.outerGlow then g.outerGlow:SetAlpha((g.color and g.color[4] or 1) * 0.25) end
           end
           s.glowStart = s.warriorHudStart
         end
