@@ -35,6 +35,10 @@ around, because every ability has a fixed slot.
   thick enough to read at a glance.
 - **Fixed ability slots:** queued Heroic Strike / Cleave and Execute share the
   middle slot, so they never push other icons aside.
+- **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
+  Bloodrage), turquoise for the queue cue, yellow for everything else.
+- **Queue cue:** a split Heroic Strike / Cleave icon pops up in the middle slot
+  with a turquoise glow when it's time to queue one, and goes away once you do.
 - **Cooldown fade:** abilities and cooldowns drop to 30% opacity and turn
   grayscale while on cooldown. Off-GCD spells like Bloodrage fade too.
 - **Usable only:** rotation abilities (Bloodthirst, Whirlwind, Revenge, Shield

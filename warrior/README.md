@@ -51,6 +51,13 @@ Both HUDs sit at Y = -240, centered left to right:
               [ cooldown lane: 44px icons, centered      ]
 ```
 
+- **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
+  Bloodrage), turquoise for the Heroic Strike / Cleave queue cue, yellow for
+  everything else.
+- **Queue cue:** when it's time to queue Heroic Strike or Cleave, a split icon
+  (Heroic Strike top-left, Cleave bottom-right) appears in the middle slot and
+  glows turquoise. It goes away once you queue either one. The icon is drawn in
+  game from the two spell icons, so it needs no image files.
 - **Fading:** icons fade to 30% and turn grayscale while on cooldown. Rotation abilities,
   Bloodrage and Shield Block also fade whenever they aren't usable, such as when
   you lack the rage. The GCD alone doesn't fade them. The whole HUD, stance icon included, fades to 40% out of combat, and nothing
@@ -116,13 +123,14 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `cdsize.lua` | Cooldown lane icon size (now 44px), with the lanes, the glows on them and the stance icon kept in step: `luajit cdsize.lua <libdir> <in.txt> 44` |
 | `lite.lua` | Builds the glow-free [Lite version](lite/README.md) from `import.txt`, with its one split Heroic Strike / Cleave filler cue |
 | `cdgray.lua` | Icons on cooldown also turn grayscale (opacity unchanged) |
+| `glowstyle.lua` | Glow colours by kind, and the split Heroic Strike / Cleave queue cue in the middle slot |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with
 `luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, then `merge.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, then `merge.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 

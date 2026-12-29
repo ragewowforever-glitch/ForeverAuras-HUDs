@@ -1,0 +1,103 @@
+-- Usage: luajit glowstyle.lua <libdir> <in.txt> > out
+-- Glow colours by kind, and one split Heroic Strike / Cleave cue in the middle slot.
+--   red:       rage boosts (Reckless Swings, Berserker Rage, Bloodrage cue)
+--   turquoise: queue abilities (Heroic Strike and Cleave cues)
+--   yellow:    everything else (the default glow colour)
+-- The Heroic Strike and Cleave cues both sit in the middle slot and both show the split icon:
+-- Heroic Strike top-left, Cleave bottom-right, split along the bottom-left to top-right diagonal.
+-- The art is built in game from the two spell icons (an import string can't carry image files).
+-- They show when it's time to queue and hide once either spell is queued; each also hides while
+-- the other spell is queued, and (Fury) while Execute is usable. Safe to re-run.
+local libdir, infile = arg[1], arg[2]
+strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
+dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
+local LD, LS = LibStub("LibDeflate"), LibStub("LibSerialize")
+local function decode(s) local ok, t = LS:Deserialize(LD:DecompressDeflate(LD:DecodeForPrint(s:match("^!WA:2!(%S+)")))); assert(ok, "decode failed"); return t end
+local function encode(t) return "!WA:2!" .. LD:EncodeForPrint(LD:CompressDeflate(LS:SerializeEx({ errorOnUnserializableType = false }, t), { level = 9 })) end
+local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
+
+local RED = { 1, 0.15, 0.1, 1 }
+local TURQUOISE = { 0.1, 0.95, 0.85, 1 }
+local HS_ICON = "Interface\\Icons\\Ability_Rogue_Ambush"
+local SPLIT_ART = [[
+local r = aura_env.region
+if not (r and r.icon) then return end
+if not r.fillerCleave then
+  pcall(function()
+    local t = r:CreateTexture(nil, "ARTWORK", nil, 1)
+    t:SetTexture("Interface\\Icons\\Ability_Warrior_Cleave")
+    t:SetAllPoints(r.icon)
+    local m = r:CreateMaskTexture()
+    m:SetTexture("Interface\\AddOns\\ForeverAuras\\Media\\Textures\\Triangle45", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    m:SetAllPoints(r.icon)
+    t:AddMaskTexture(m)
+    local l = r:CreateLine(nil, "OVERLAY")
+    l:SetThickness(2)
+    l:SetColorTexture(0, 0, 0, 0.8)
+    l:SetStartPoint("TOPRIGHT", r.icon)
+    l:SetEndPoint("BOTTOMLEFT", r.icon)
+    r.fillerCleave = t
+  end)
+end
+if r.fillerCleave then r.fillerCleave:SetTexCoord(r.icon:GetTexCoord()) end
+]]
+assert(loadstring("return function() " .. SPLIT_ART .. "\n end"), "split art code doesn't compile")
+
+local function colour(d, c, name)
+  for _, s in ipairs(d.subRegions or {}) do
+    if s.type == "subglow" then s.useGlowColor, s.glowColor = true, copy(c) end
+  end
+  io.stderr:write(("  ~ %s: %s glow\n"):format(d.id, name))
+end
+local function findTrigger(d, event, spell)
+  for k, tr in ipairs(d.triggers) do
+    if tr.trigger.event == event and tr.trigger.spellName == spell then return k, tr end
+  end
+end
+-- Adds "and not t[k]" for a new trigger to a "function(t) return ... end" logic.
+local function excludeWhen(d, tr, label)
+  local spell = tr.trigger.spellName
+  if findTrigger(d, tr.trigger.event, spell) then return end
+  local k = #d.triggers + 1
+  d.triggers[k] = tr
+  local body = assert(d.triggers.customTriggerLogic:match("^function%(t%) return (.+) end$"), d.id .. ": unexpected logic")
+  d.triggers.customTriggerLogic = ("function(t) return %s and not t[%d] end"):format(body, k)
+  io.stderr:write(("  ~ %s: hidden while %s\n"):format(d.id, label))
+end
+
+local t = decode(io.open(infile):read("*a"))
+local byId = {}
+for _, d in ipairs(t.c) do byId[d.id] = d end
+local spec = t.d.id:match("^Fury") and "Fury HUD" or "Prot HUD"
+
+for _, d in ipairs(t.c) do
+  local base = d.id:gsub(" %(.*$", "")
+  if base == "Reckless Swings" or base == "Berserker Rage" or d.id:match("^Bloodrage cue") then colour(d, RED, "red") end
+  if d.id:match("^Heroic Strike cue") or d.id:match("^Cleave cue") then
+    colour(d, TURQUOISE, "turquoise")
+    d.xOffset, d.yOffset = 0, 0
+    d.iconSource, d.displayIcon = 0, HS_ICON
+    d.actions = d.actions or {}
+    d.actions.init = { do_custom = true, custom = SPLIT_ART }
+    d.actions.start = d.actions.start or {}
+    d.actions.start.do_custom, d.actions.start.custom = true, SPLIT_ART
+    local _, hsQueued = findTrigger(d, "Queued Action", "Heroic Strike")
+    local _, clQueued = findTrigger(d, "Queued Action", "Cleave")
+    local template = assert(hsQueued or clQueued, d.id .. ": no queued trigger")
+    if d.id:match("^Heroic Strike cue") then
+      local tr = copy(template); tr.trigger.spellName = "Cleave"
+      excludeWhen(d, tr, "Cleave is queued")
+    else
+      local tr = copy(template); tr.trigger.spellName = "Heroic Strike"
+      excludeWhen(d, tr, "Heroic Strike is queued")
+      if spec == "Fury HUD" then
+        local _, ex = findTrigger(byId["Heroic Strike cue (Fury HUD)"], "Action Usable", "Execute")
+        excludeWhen(d, copy(assert(ex, "no Execute trigger on the Heroic Strike cue")), "Execute is usable")
+      end
+    end
+  end
+end
+local out = encode(t)
+assert(#decode(out).c == #t.c, "round trip failed")
+io.stderr:write(("ok: %s, %d chars\n"):format(t.d.id, #out))
+io.write(out)
