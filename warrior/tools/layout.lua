@@ -114,6 +114,16 @@ guide.d.parent, guide.d.xOffset, guide.d.yOffset = t.d.id, 0, 0
 t.c[#t.c + 1] = guide.d
 for _, d in ipairs(guide.c) do t.c[#t.c + 1] = d end
 t.d.controlledChildren = { "Fury Guide HUD", "Fury Overview HUD", "Protection Overview HUD" }
+
+-- For now the Fury Overview HUD is off (Load: Never) while the Guide is being tried. Untick
+-- Never on its group in /fa to bring it back. Set to false to ship it on.
+local FURY_OVERVIEW_NEVER = true
+local overview = {}
+local function mark(id) overview[id] = true; for _, d in ipairs(t.c) do if d.parent == id then mark(d.id) end end end
+mark("Fury Overview HUD")
+for _, d in ipairs(t.c) do
+  if overview[d.id] then d.load = d.load or {}; d.load.use_never = FURY_OVERVIEW_NEVER or nil end
+end
 -- Every aura must sit in a group that exists and lists it, and every group must list only real auras.
 local ids, uids = { [t.d.id] = t.d }, { [t.d.uid] = true }
 for _, d in ipairs(t.c) do assert(not ids[d.id], "duplicate " .. d.id); ids[d.id] = d; assert(not uids[d.uid], "uid clash " .. d.id); uids[d.uid] = true end

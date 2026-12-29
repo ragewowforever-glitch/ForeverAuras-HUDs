@@ -12,8 +12,10 @@ parts, each loading only for its spec:
 | Fury Overview HUD | Fury | Everything: ability lane, cooldowns, side lanes, stance, procs and BURST, bars |
 | Protection Overview HUD | Protection | The Protection HUD |
 
-On Fury both Fury parts load, in the same spot. Switch off the one you don't
-want: select its group in `/fa` and tick **Never** under Load.
+On Fury both Fury parts share the same spot. For now the **Fury Overview HUD
+ships switched off** (Load: Never) while the Guide is being tried: select its
+group in `/fa` and untick **Never** under Load to bring it back, and tick it on
+the Guide instead.
 
 | Spec | Details | Spec-only string |
 |---|---|---|

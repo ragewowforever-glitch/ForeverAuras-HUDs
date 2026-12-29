@@ -15,6 +15,8 @@ local function encode(t) return "!WA:2!" .. LD:EncodeForPrint(LD:CompressDeflate
 
 local t = decode(io.open(infile):read("*a"))
 assert(t.d.id == "Warrior HUD", "expected the combined Warrior HUD")
+-- Lite loads every part (the full HUD may ship with a part on Load: Never).
+for _, d in ipairs(t.c) do if d.load then d.load.use_never = nil end end
 local function isGlowAura(id)
   return id:match(" cue %(") or id:match(" cue$") or id:match(" glow %(")
     or id:match("^Next: ") or id:match(" %- Next$") -- the next-press icon

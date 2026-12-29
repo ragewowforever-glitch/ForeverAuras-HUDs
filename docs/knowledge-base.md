@@ -80,7 +80,7 @@ Gaps: 3px between the bars, 15px between each lane and the bars, 4px between ico
 | Glow on a Modern aura | `blizzardAuraDisplay.glow = true`, `glowType = "proc"` | [source] |
 | Sunder missing / low | Modern aura copies with `secretShowOn = "showOnMissing"`, and with `secretUseStacks = true, secretStacksOperator = "<", secretStacks = 5`. Load `use_combat = true` because Modern auras can't take conditions | [source] |
 | Proc lane | One Modern aura on the player, HELPFUL, `auraRankSpellIDs` = list of buff names, `maxIcons` = list length, `growth = "CENTER_HORIZONTAL"` | [source] |
-| Bar look | Texture from the picker, `Interface\AddOns\ForeverAuras\Media\Textures\Square_FullWhite` (pure white), so the bar colour shows at full strength. `Clean` is a grey gradient, about 75% bright. Health {0, 1, 0}, rage {1, 0, 0}. Out-of-combat fade to 40% like the icons (removed once, restored at the owner's request) | [game] |
+| Bar look | Texture from the picker, `Interface\AddOns\ForeverAuras\Media\Textures\Square_FullWhite` (pure white), so the bar colour shows at full strength. `Clean` is a grey gradient, about 75% bright. Health {0, 0.8, 0}, rage {0.8, 0, 0} (pure colours, toned down 20%). Background element before the fill (see "Dim bars"). Out-of-combat fade to 40% like the icons (removed once, restored at the owner's request) | [game] |
 
 ## Priority glows
 
