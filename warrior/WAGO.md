@@ -36,9 +36,10 @@ around, because every ability has a fixed slot.
 - **Fixed ability slots:** queued Heroic Strike / Cleave and Execute share the
   middle slot, so they never push other icons aside.
 - **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
-  Bloodrage), turquoise for the queue cue, yellow for everything else.
-- **Queue cue:** a split Heroic Strike / Cleave icon pops up in the middle slot
-  with a turquoise glow when it's time to queue one, and goes away once you do.
+  Bloodrage), orange for Heroic Strike, green for Cleave, yellow for
+  everything else.
+- **Queue cue:** Heroic Strike (one enemy in melee) or Cleave (two or more)
+  pops up in the middle slot when it's time to queue, and goes away once you do.
 - **Next press (Fury):** a big icon above the ability lane with the single top
   priority usable right now.
 - **Stance hint (Fury):** a Berserker Stance icon beside Next when a

@@ -1,11 +1,12 @@
 -- Usage: luajit glowstyle.lua <libdir> <in.txt> > out
--- Glow colours by kind, and one split Heroic Strike / Cleave cue in the middle slot.
---   red:       rage boosts (Reckless Swings, Berserker Rage, Bloodrage cue)
---   turquoise: queue abilities (Heroic Strike and Cleave cues)
---   yellow:    everything else (the default glow colour)
--- The Heroic Strike and Cleave cues both sit in the middle slot and both show the split icon:
--- Heroic Strike top-left, Cleave bottom-right, split along the bottom-left to top-right diagonal.
--- The art is built in game from the two spell icons (an import string can't carry image files).
+-- Glow colours by kind, and the Heroic Strike / Cleave cues in the middle slot.
+--   red:    rage boosts (Reckless Swings, Berserker Rage, Bloodrage cue)
+--   orange: Heroic Strike cue (single target)
+--   green:  Cleave cue (2+ enemies in melee), matching the Cleave icon
+--   yellow: everything else (the default glow colour)
+-- The two cues share the middle slot; the enemy count decides which one shows. Each carries the
+-- split Heroic Strike / Cleave icon code switched off (do_custom = false): lite.lua switches it on
+-- for its single filler cue. The art is built in game from the two spell icons.
 -- They show when it's time to queue and hide once either spell is queued; each also hides while
 -- the other spell is queued, and (Fury) while Execute is usable. The queued Heroic Strike / Cleave
 -- icons are removed: once you queue, the reminder just goes away. Every icon glow is a thin pixel
@@ -19,8 +20,10 @@ local function encode(t) return "!WA:2!" .. LD:EncodeForPrint(LD:CompressDeflate
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
 
 local RED = { 1, 0.15, 0.1, 1 }
-local TURQUOISE = { 0.1, 0.95, 0.85, 1 }
+local ORANGE = { 1, 0.5, 0, 1 }
+local GREEN = { 0.3, 1, 0.2, 1 }
 local HS_ICON = "Interface\\Icons\\Ability_Rogue_Ambush"
+local CLEAVE_ICON = "Interface\\Icons\\Ability_Warrior_Cleave"
 -- No pcall: ForeverAuras blocks pcall/xpcall inside aura code (AuraEnvironment.lua, blockedFunctions),
 -- and calling it makes the whole action fail. Feature checks stand in for it.
 local SPLIT_ART = [[
@@ -90,13 +93,14 @@ for _, d in ipairs(t.c) do
   local base = d.id:gsub(" %(.*$", "")
   if base == "Reckless Swings" or base == "Berserker Rage" or d.id:match("^Bloodrage cue") then colour(d, RED, "red") end
   if d.id:match("^Heroic Strike cue") or d.id:match("^Cleave cue") then
-    colour(d, TURQUOISE, "turquoise")
+    local isHS = d.id:match("^Heroic Strike cue") ~= nil
+    colour(d, isHS and ORANGE or GREEN, isHS and "orange" or "green")
     d.xOffset, d.yOffset = 0, 0
-    d.iconSource, d.displayIcon = 0, HS_ICON
+    d.iconSource, d.displayIcon = 0, isHS and HS_ICON or CLEAVE_ICON
     d.actions = d.actions or {}
-    d.actions.init = { do_custom = true, custom = SPLIT_ART }
+    d.actions.init = { do_custom = false, custom = SPLIT_ART }
     d.actions.start = d.actions.start or {}
-    d.actions.start.do_custom, d.actions.start.custom = true, SPLIT_ART
+    d.actions.start.do_custom, d.actions.start.custom = false, SPLIT_ART
     local _, hsQueued = findTrigger(d, "Queued Action", "Heroic Strike")
     local _, clQueued = findTrigger(d, "Queued Action", "Cleave")
     local template = assert(hsQueued or clQueued, d.id .. ": no queued trigger")
@@ -117,7 +121,7 @@ end
 for _, d in ipairs(t.c) do
   for _, sr in ipairs(d.subRegions or {}) do
     if sr.type == "subglow" then
-      sr.glowType, sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = "Pixel", 10, 8, 10, 0.25
+      sr.glowType, sr.glowThickness, sr.glowLines, sr.glowLength, sr.glowFrequency = "Pixel", 7, 8, 10, 0.25
       sr.glowXOffset, sr.glowYOffset, sr.glowBorder = 0, 0, false
       if not sr.useGlowColor then sr.useGlowColor, sr.glowColor = true, { 1, 0.82, 0, 1 } end -- yellow, as in the glow demo
     end

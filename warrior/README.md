@@ -56,15 +56,14 @@ Both HUDs sit at Y = -240, centered left to right:
               [ cooldown lane: 44px icons, centered      ]
 ```
 
-- **Glow style:** a 10px pixel border instead of the thick button glow.
+- **Glow style:** a 7px pixel border instead of the thick button glow.
 - **Glow colours:** red for rage boosts (Reckless Swings, Berserker Rage,
-  Bloodrage), turquoise for the Heroic Strike / Cleave queue cue, yellow for
-  everything else.
-- **Queue cue:** when it's time to queue Heroic Strike or Cleave, a split icon
-  (Heroic Strike top-left, Cleave bottom-right) appears in the middle slot and
-  glows turquoise. It goes away once you queue either one; the queued spell
-  itself isn't shown. The icon is drawn in
-  game from the two spell icons, so it needs no image files.
+  Bloodrage), orange for the Heroic Strike cue, green for the Cleave cue,
+  yellow for everything else.
+- **Queue cue:** when it's time to queue, the middle slot shows Heroic Strike
+  (orange glow) with one enemy in melee range, or Cleave (green glow) with two
+  or more. It goes away once you queue either one; the queued spell itself
+  isn't shown.
 - **Fading:** icons fade to 30% and turn grayscale while on cooldown. (Bloodrage,
   Blood Fury, Shield Block and Taunt may only fade, not gray, in combat.) Rotation abilities,
   Bloodrage and Shield Block also fade whenever they aren't usable, such as when
@@ -148,7 +147,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `cdsize.lua` | Cooldown lane icon size (now 44px), with the lanes, the glows on them and the stance icon kept in step: `luajit cdsize.lua <libdir> <in.txt> 44` |
 | `lite.lua` | Builds the glow-free [Lite version](lite/README.md) from `import.txt`, with its one split Heroic Strike / Cleave filler cue |
 | `cdgray.lua` | Icons on cooldown also turn grayscale (opacity unchanged) |
-| `glowstyle.lua` | Glow colours by kind, and the split Heroic Strike / Cleave queue cue in the middle slot |
+| `glowstyle.lua` | Glow colours by kind, and the Heroic Strike / Cleave queue cues in the middle slot (split icon code kept switched off for Lite) |
 | `glowdemo.lua` | Builds the [glow demo](glow-demo/README.md): labeled samples of every glow style, thickness and speed |
 | `nextpress.lua` | Fury only: the big "next press" icon above the ability lane. Rebuilt from scratch on each run |
 | `stancehint.lua` | Fury only: the Berserker Stance hint beside the Next icon. Rebuilt on each run |
