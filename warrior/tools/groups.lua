@@ -20,7 +20,7 @@ local LAYOUT = {
     { "Fury HUD - Cooldowns", { "Fury HUD - Cooldown Lane", "Death Wish Enrage glow (Fury HUD)", "Blood Fury Enrage glow (Fury HUD)" } },
     { "Fury HUD - Bloodrage", { "Bloodrage (Fury HUD)", "Bloodrage cue (Fury HUD)" } },
     { "Fury HUD - Sunder", { "Sunder Armor (Fury HUD)", "Sunder Armor missing cue (Fury HUD)", "Sunder Armor low stacks cue (Fury HUD)" } },
-    { "Fury HUD - Procs", { "Damage Procs (Fury HUD)" } },
+    { "Fury HUD - Procs", { "Damage Procs (Fury HUD)", "Burst (Fury HUD)", "Burst setup (Fury HUD)" } },
     { "Fury HUD - Stance", { "Current Stance (Fury HUD)" } },
   },
   ["Protection Warrior HUD"] = {

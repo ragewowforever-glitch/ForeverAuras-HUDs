@@ -66,14 +66,21 @@ is your press.
 2. **Heroic Strike** (orange glow, one enemy in melee) or **Cleave** (green
    glow, two or more) when it's time to queue: the same rules as the queue cue
    in the ability lane.
-## Proc lane
+## Proc lane and BURST
 
 Above the ability lane, one small icon per buff that comes to you: **Enrage**,
-**Flurry** and **Crusader** (Holy Strength), centred. It's an Aura (Modern)
-display, the only kind that can see your buffs in combat.
+**Flurry** and **Crusader** (Holy Strength), centred.
 
-An earlier BURST alert read the character sheet's damage multiplier and attack
-power, but the client hides those in combat, so it never fired and was removed.
+On the same line, just right of it, **BURST** in bold orange shows while
+**Crusader and Enrage are both up** (Flurry or not). The **Death Wish** and
+**Blood Fury** glows use the same check: they glow only with both buffs up
+(in combat).
+
+How it works, since no code can read a buff in combat: an Aura (Modern) display
+lists just those two buffs in a row, so its second spot only exists while both
+are up. A clipping window shows only that second spot: its BURST label, or its
+glow placed over the cooldown icon. A small helper aura ("Burst setup") sets up
+the windows out of combat. The game does the counting itself.
 
 ## Cues
 

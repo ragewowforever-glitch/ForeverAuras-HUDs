@@ -53,8 +53,9 @@ around, because every ability has a fixed slot.
   Heroic Strike / Cleave queue reminder.
 - **Groups:** every part (bars, guide, rotation, cooldowns, debuffs) is its own
   group, so you can hide parts in `/fa` and play with less.
-- **Proc lane (Fury):** Enrage, Flurry and Crusader icons above the ability
-  lane while they're up.
+- **Proc lane and BURST (Fury):** Enrage, Flurry and Crusader icons, with a bold
+  BURST beside them while Crusader and Enrage are both up. Death Wish and
+  Blood Fury glow on the same check.
 - **Cooldown fade:** abilities and cooldowns drop to 30% opacity and turn
   grayscale while on cooldown. Off-GCD spells like Bloodrage fade too.
 - **Usable only:** rotation abilities (Bloodthirst, Whirlwind, Revenge, Shield
@@ -142,8 +143,8 @@ Heroic Strike and Cleave cues stop as soon as you queue them.
 
 ## Known limits
 
-- **Buff checks:** cues can only check one hidden buff at a time. Death Wish
-  and Blood Fury glow on Enrage alone, not on Enrage and Crusader together.
+- **Buff checks:** combining hidden buffs works only as "all of these are up"
+  (used for Crusader + Enrage), not for rules like "this one but not that one".
 - **Boss enrage:** detection is by buff name (Enrage, Frenzy, Berserk), so an
   enrage with another name won't light Shield Wall.
 - **Shield Block:** it glows whenever Revenge isn't usable, not only just before

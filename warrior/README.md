@@ -109,7 +109,7 @@ its eye icon and see if you play fine without it:
 | Fury HUD - Cooldowns / Prot HUD - Cooldowns | Cooldown lanes and their glows |
 | Fury HUD - Bloodrage, Prot HUD - Shield Block & Bloodrage | Those icons and their cues |
 | Fury HUD - Sunder, Prot HUD - Debuffs | Sunder (and Thunder Clap, Demoralizing Shout) with their cues |
-| ... - Procs, ... - Stance | Buffs that come to you (Fury: Enrage, Flurry, Crusader). Current stance |
+| ... - Procs, ... - Stance | Buffs that come to you (Fury: Enrage, Flurry, Crusader, plus BURST). Current stance |
 
 A minimal Fury setup to try: keep only Resource Bars and Fury HUD - Guide visible.
 
@@ -157,13 +157,14 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `stancehint.lua` | Fury only: the side slot beside the Next icon (Berserker Stance hint, else the Heroic Strike / Cleave queue reminder). Run after `glowstyle.lua`. Rebuilt on each run |
 | `groups.lua` | Sorts every aura of a spec into named groups (Guide, Rotation, Cooldowns, ...). Fails if any aura would stay loose |
 | `proclane.lua` | Fury only: the proc lane shows Enrage, Flurry and Crusader. Takes the previous Fury string to restore the lane's look |
+| `burstcheck.lua` | Fury only: BURST text and the Death Wish / Blood Fury glows, shown only while Crusader and Enrage are both up |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with
 `luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua` and `proclane.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 

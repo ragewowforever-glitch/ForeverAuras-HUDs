@@ -176,3 +176,14 @@ wrapper stops `animIn` and runs its own OnFinished handler, leaving just the ste
    the combined group.
 2. Validate the Protection cues against a Protection sim with a real character.
 3. Add other classes as folders next to `warrior/`.
+
+## Two buffs at once (counting by layout)
+
+No code can read a buff in combat, and placing frames inside an aura icon is
+refused ("Reparenting disallowed ... forbidden aspects"). What works: an Aura
+(Modern) display listing exactly the buffs in question, growing right, with
+max icons = the number of buffs. Its last spot only exists while all of them
+are up. The display is put inside a plain frame of our own with
+`SetClipsChildren(true)`, sized to that last spot (or to its label beside it),
+out of combat. The game does the AND. Seen working in game with three buffs.
+Used by `burstcheck.lua` for BURST (Crusader + Enrage).
