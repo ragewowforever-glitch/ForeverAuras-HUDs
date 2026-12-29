@@ -19,7 +19,7 @@ local function isGlowAura(id)
   return id:match(" cue %(") or id:match(" cue$") or id:match(" glow %(")
     or id:match("^Next: ") or id:match(" %- Next$") -- the next-press icon
     or id:match("^Burst") -- the BURST text and its setup
-    or id:match(" %- Guide$") -- their group
+    or id:match(" %- Next Steps$") -- their group (the Guide groups stay: they hold the proc lanes)
 end
 
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end

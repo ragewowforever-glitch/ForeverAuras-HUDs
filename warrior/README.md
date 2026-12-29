@@ -101,17 +101,32 @@ To move a HUD, select its group in `/fa` and drag it, or set its Y offset.
 Every part of the HUD is its own group in `/fa`, so you can hide a part with
 its eye icon and see if you play fine without it:
 
+The HUD is split in two halves, with 20px between them:
+
+```
+Warrior HUD
+  Warrior HUD - Guide          what to press now
+    Fury HUD - Guide           Next Steps, Procs & Burst
+    Prot HUD - Guide           Procs
+  Warrior HUD - Overview       everything else, 20px lower
+    Warrior HUD - Abilities
+      Fury / Prot HUD - Abilities
+        Ability Lane, Cooldowns, Self Lane, Debuff Lane, Stance
+    Warrior HUD - Resource Bars  Health, Rage
+```
+
 | Group | Holds |
 | --- | --- |
+| Fury HUD - Next Steps | Next press icon, the left slot (Reckless Swings, Bloodrage, Berserker Rage), the right slot (Berserker Stance hint or queue reminder) |
+| ... - Procs & Burst, ... - Procs | Buffs that come to you (Fury: Enrage, Flurry, Crusader, plus BURST) |
+| ... - Ability Lane | The ability lane |
+| ... - Cooldowns | Cooldown lanes and their glows |
+| ... - Self Lane | Left side, things on you: Bloodrage (Protection also Shield Block), with cues |
+| ... - Debuff Lane | Right side, things on the target: Sunder (Protection also Thunder Clap, Demoralizing Shout), with cues |
+| ... - Stance | Current stance |
 | Warrior HUD - Resource Bars | Health and rage bars (both specs) |
-| Fury HUD - Guide | Next press icon, the left slot (Reckless Swings, Bloodrage, Berserker Rage), the right slot (Berserker Stance hint or queue reminder) |
-| Fury HUD - Rotation / Prot HUD - Rotation | The ability lane |
-| Fury HUD - Cooldowns / Prot HUD - Cooldowns | Cooldown lanes and their glows |
-| Fury HUD - Bloodrage, Prot HUD - Shield Block & Bloodrage | Those icons and their cues |
-| Fury HUD - Sunder, Prot HUD - Debuffs | Sunder (and Thunder Clap, Demoralizing Shout) with their cues |
-| ... - Procs, ... - Stance | Buffs that come to you (Fury: Enrage, Flurry, Crusader, plus BURST). Current stance |
 
-A minimal Fury setup to try: keep only Resource Bars and Fury HUD - Guide visible.
+A minimal setup to try: hide Warrior HUD - Abilities and keep the Guide and the Resource Bars.
 
 ## Known limits
 
@@ -159,16 +174,17 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `proclane.lua` | Fury only: the proc lane shows Enrage, Flurry and Crusader. Takes the previous Fury string to restore the lane's look |
 | `burstcheck.lua` | Fury only: BURST text and the Death Wish / Blood Fury glows, shown only while Crusader and Enrage are both up |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
+| `layout.lua` | Regroups the merged string into Guide and Overview (above), the Overview 20px lower. Run right after `merge.lua` |
 
 The spec strings already contain every step, and each script is safe to re-run.
-After editing a spec string, rebuild the combined string with
-`luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
+After editing a spec string, rebuild the combined string with `merge.lua`, then `layout.lua`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `merge.lua`, `layout.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 
 ```
 luajit tools/lane.lua <libdir> fury/import.txt 44 > new.txt
-luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt
+luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > merged.txt
+luajit tools/layout.lua <libdir> merged.txt > import.txt
 ```

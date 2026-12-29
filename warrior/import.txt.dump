@@ -1,0 +1,87 @@
+Berserker Rage (Fury HUD)              icon         parent=Fury HUD - Ability Lane    x=112 y=0 w=52 h=52 subs=2 conds=6
+Blood Fury (Fury HUD)                  icon         parent=Fury HUD - Cooldown Lane   x=0 y=0 w=44 h=44 subs=1 conds=3
+Blood Fury (Prot HUD)                  icon         parent=Prot HUD - Offensive Lane  x=-48 y=0 w=44 h=44 subs=2 conds=5
+Blood Fury Enrage glow (Fury HUD)      icon         parent=Fury HUD - Cooldowns       x=-104 y=0 w=44 h=44 subs=2 conds=1
+Bloodrage (Fury HUD)                   icon         parent=Fury HUD - Bloodrage       x=-160 y=4 w=44 h=44 subs=1 conds=4
+Bloodrage (Prot HUD)                   icon         parent=Prot HUD - Shield Block & Bloodrage x=-208 y=4 w=44 h=44 subs=1 conds=4
+Bloodrage cue (Fury HUD)               icon         parent=Fury HUD - Bloodrage       x=-160 y=4 w=44 h=44 subs=2 conds=1
+Bloodrage cue (Prot HUD)               icon         parent=Prot HUD - Shield Block & Bloodrage x=-208 y=4 w=44 h=44 subs=2 conds=1
+Bloodthirst (Fury HUD)                 icon         parent=Fury HUD - Ability Lane    x=56 y=0 w=52 h=52 subs=2 conds=5
+Burst (Fury HUD)                       icon         parent=Fury HUD - Procs           x=-92 y=116 w=32 h=32 subs=1 conds=0
+Burst setup (Fury HUD)                 text         parent=Fury HUD - Procs           x=0 y=116 w=nil h=nil subs=0 conds=0
+Challenging Shout (Prot HUD)           icon         parent=Prot HUD - Defensive Lane  x=0 y=0 w=44 h=44 subs=1 conds=2
+Cleave cue (Fury HUD)                  icon         parent=Fury HUD - Ability Lane    x=0 y=0 w=52 h=52 subs=2 conds=1
+Cleave cue (Prot HUD)                  icon         parent=Prot HUD - Ability Lane    x=0 y=0 w=52 h=52 subs=2 conds=1
+Current Stance (Fury HUD)              icon         parent=Fury HUD - Stance          x=-160 y=-53 w=44 h=44 subs=1 conds=1
+Current Stance (Prot HUD)              icon         parent=Prot HUD - Stance          x=-160 y=-77 w=44 h=44 subs=1 conds=1
+Damage Procs (Fury HUD)                icon         parent=Fury HUD - Procs           x=0 y=116 w=32 h=32 subs=1 conds=0
+Damage Procs (Prot HUD)                icon         parent=Prot HUD - Procs           x=0 y=116 w=32 h=32 subs=1 conds=0
+Death Wish (Fury HUD)                  icon         parent=Fury HUD - Cooldown Lane   x=0 y=0 w=44 h=44 subs=1 conds=2
+Death Wish Enrage glow (Fury HUD)      icon         parent=Fury HUD - Cooldowns       x=-104 y=0 w=44 h=44 subs=2 conds=1
+Demoralizing Shout (Prot HUD)          icon         parent=Prot HUD - Debuffs         x=256 y=4 w=44 h=44 subs=2 conds=1
+Demoralizing Shout missing cue (Prot HUD) icon         parent=Prot HUD - Debuffs         x=256 y=4 w=44 h=44 subs=1 conds=0
+Execute (Fury HUD)                     icon         parent=Fury HUD - Ability Lane    x=0 y=0 w=52 h=52 subs=2 conds=4
+Fury HUD - Ability Lane                group        parent=Fury HUD - Rotation        x=0 y=68 w=nil h=nil subs=0 conds=0
+Fury HUD - Bloodrage                   group        parent=Fury Warrior HUD           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury HUD - Cooldown Lane               dynamicgroup parent=Fury HUD - Cooldowns       x=0 y=-53 w=nil h=nil subs=0 conds=0
+Fury HUD - Cooldowns                   group        parent=Fury Warrior HUD           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury HUD - Guide                       group        parent=Fury Warrior HUD           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury HUD - Next                        group        parent=Fury HUD - Guide           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury HUD - Procs                       group        parent=Fury Warrior HUD           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury HUD - Rotation                    group        parent=Fury Warrior HUD           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury HUD - Stance                      group        parent=Fury Warrior HUD           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury HUD - Sunder                      group        parent=Fury Warrior HUD           x=0 y=0 w=nil h=nil subs=0 conds=0
+Fury Warrior HUD                       group        parent=Warrior HUD                x=0 y=0 w=nil h=nil subs=0 conds=0
+Heroic Strike cue (Fury HUD)           icon         parent=Fury HUD - Ability Lane    x=0 y=0 w=52 h=52 subs=2 conds=1
+Heroic Strike cue (Prot HUD)           icon         parent=Prot HUD - Ability Lane    x=0 y=0 w=52 h=52 subs=2 conds=1
+Heroic Strike cue (raid) (Fury HUD)    icon         parent=Fury HUD - Ability Lane    x=0 y=0 w=52 h=52 subs=2 conds=1
+Next: Berserker Rage (Fury HUD)        icon         parent=Fury HUD - Next            x=-80 y=178 w=64 h=64 subs=2 conds=1
+Next: Berserker Stance (Fury HUD)      icon         parent=Fury HUD - Guide           x=80 y=178 w=64 h=64 subs=2 conds=0
+Next: Bloodrage (Fury HUD)             icon         parent=Fury HUD - Next            x=-80 y=178 w=64 h=64 subs=2 conds=1
+Next: Bloodthirst (Fury HUD)           icon         parent=Fury HUD - Next            x=0 y=178 w=64 h=64 subs=2 conds=0
+Next: Cleave (Fury HUD)                icon         parent=Fury HUD - Guide           x=80 y=178 w=64 h=64 subs=2 conds=1
+Next: Execute (Fury HUD)               icon         parent=Fury HUD - Next            x=0 y=178 w=64 h=64 subs=2 conds=0
+Next: Heroic Strike (Fury HUD)         icon         parent=Fury HUD - Guide           x=80 y=178 w=64 h=64 subs=2 conds=1
+Next: Heroic Strike (raid) (Fury HUD)  icon         parent=Fury HUD - Guide           x=80 y=178 w=64 h=64 subs=2 conds=1
+Next: Reckless Swings (Fury HUD)       icon         parent=Fury HUD - Next            x=-80 y=178 w=64 h=64 subs=2 conds=0
+Next: Whirlwind (Fury HUD)             icon         parent=Fury HUD - Next            x=0 y=178 w=64 h=64 subs=2 conds=1
+Prot HUD - Ability Lane                group        parent=Prot HUD - Rotation        x=0 y=68 w=nil h=nil subs=0 conds=0
+Prot HUD - Cooldowns                   group        parent=Protection Warrior HUD     x=0 y=0 w=nil h=nil subs=0 conds=0
+Prot HUD - Debuffs                     group        parent=Protection Warrior HUD     x=0 y=0 w=nil h=nil subs=0 conds=0
+Prot HUD - Defensive Lane              dynamicgroup parent=Prot HUD - Cooldowns       x=0 y=-101 w=nil h=nil subs=0 conds=0
+Prot HUD - Offensive Lane              group        parent=Prot HUD - Cooldowns       x=0 y=-53 w=nil h=nil subs=0 conds=0
+Prot HUD - Procs                       group        parent=Protection Warrior HUD     x=0 y=0 w=nil h=nil subs=0 conds=0
+Prot HUD - Rotation                    group        parent=Protection Warrior HUD     x=0 y=0 w=nil h=nil subs=0 conds=0
+Prot HUD - Shield Block & Bloodrage    group        parent=Protection Warrior HUD     x=0 y=0 w=nil h=nil subs=0 conds=0
+Prot HUD - Stance                      group        parent=Protection Warrior HUD     x=0 y=0 w=nil h=nil subs=0 conds=0
+Protection Warrior HUD                 group        parent=Warrior HUD                x=0 y=0 w=nil h=nil subs=0 conds=0
+Reckless Swings (Fury HUD)             icon         parent=Fury HUD - Ability Lane    x=-112 y=0 w=52 h=52 subs=2 conds=5
+Recklessness (Fury HUD)                icon         parent=Fury HUD - Cooldown Lane   x=0 y=0 w=44 h=44 subs=1 conds=3
+Recklessness (Prot HUD)                icon         parent=Prot HUD - Offensive Lane  x=48 y=0 w=44 h=44 subs=1 conds=3
+Retaliation (Fury HUD)                 icon         parent=Fury HUD - Cooldown Lane   x=0 y=0 w=44 h=44 subs=1 conds=3
+Retaliation (Prot HUD)                 icon         parent=Prot HUD - Offensive Lane  x=0 y=0 w=44 h=44 subs=1 conds=3
+Revenge (Prot HUD)                     icon         parent=Prot HUD - Ability Lane    x=-56 y=0 w=52 h=52 subs=2 conds=7
+Shield Block (Prot HUD)                icon         parent=Prot HUD - Shield Block & Bloodrage x=-160 y=4 w=44 h=44 subs=1 conds=5
+Shield Block cue (Prot HUD)            icon         parent=Prot HUD - Shield Block & Bloodrage x=-160 y=4 w=44 h=44 subs=2 conds=1
+Shield Block Revenge cue (Prot HUD)    icon         parent=Prot HUD - Shield Block & Bloodrage x=-160 y=4 w=44 h=44 subs=2 conds=0
+Shield Slam (Prot HUD)                 icon         parent=Prot HUD - Ability Lane    x=56 y=0 w=52 h=52 subs=2 conds=5
+Shield Wall (Prot HUD)                 icon         parent=Prot HUD - Defensive Lane  x=0 y=0 w=44 h=44 subs=1 conds=3
+Shield Wall boss enrage glow (Prot HUD) icon         parent=Prot HUD - Cooldowns       x=0 y=0 w=44 h=44 subs=2 conds=1
+Shield Wall low health cue (Prot HUD)  icon         parent=Prot HUD - Cooldowns       x=0 y=0 w=44 h=44 subs=2 conds=1
+Sunder Armor (Fury HUD)                icon         parent=Fury HUD - Sunder          x=160 y=4 w=44 h=44 subs=1 conds=0
+Sunder Armor (Prot HUD)                icon         parent=Prot HUD - Debuffs         x=160 y=4 w=44 h=44 subs=2 conds=1
+Sunder Armor low stacks cue (Fury HUD) icon         parent=Fury HUD - Sunder          x=160 y=4 w=44 h=44 subs=1 conds=0
+Sunder Armor low stacks cue (Prot HUD) icon         parent=Prot HUD - Debuffs         x=160 y=4 w=44 h=44 subs=1 conds=0
+Sunder Armor missing cue (Fury HUD)    icon         parent=Fury HUD - Sunder          x=160 y=4 w=44 h=44 subs=1 conds=0
+Sunder Armor missing cue (Prot HUD)    icon         parent=Prot HUD - Debuffs         x=160 y=4 w=44 h=44 subs=1 conds=0
+Taunt (Prot HUD)                       icon         parent=Prot HUD - Defensive Lane  x=0 y=0 w=44 h=44 subs=1 conds=4
+Thunder Clap (Prot HUD)                icon         parent=Prot HUD - Debuffs         x=208 y=4 w=44 h=44 subs=2 conds=1
+Thunder Clap AoE cue (Prot HUD)        icon         parent=Prot HUD - Debuffs         x=208 y=4 w=44 h=44 subs=2 conds=0
+Thunder Clap missing cue (Prot HUD)    icon         parent=Prot HUD - Debuffs         x=208 y=4 w=44 h=44 subs=1 conds=0
+Trinket 1 (Prot HUD)                   icon         parent=Prot HUD - Defensive Lane  x=0 y=0 w=44 h=44 subs=1 conds=2
+Trinket 2 (Prot HUD)                   icon         parent=Prot HUD - Defensive Lane  x=0 y=0 w=44 h=44 subs=1 conds=2
+Warrior HUD                            group        parent=nil                        x=0 y=-240 w=nil h=nil subs=0 conds=0
+Warrior HUD - Health                   aurabar      parent=Warrior HUD - Resource Bars x=0 y=15 w=264 h=24 subs=3 conds=1
+Warrior HUD - Rage                     aurabar      parent=Warrior HUD - Resource Bars x=0 y=-10 w=264 h=20 subs=3 conds=1
+Warrior HUD - Resource Bars            group        parent=Warrior HUD                x=0 y=0 w=nil h=nil subs=0 conds=0
+Whirlwind (Fury HUD)                   icon         parent=Fury HUD - Ability Lane    x=-56 y=0 w=52 h=52 subs=2 conds=6
