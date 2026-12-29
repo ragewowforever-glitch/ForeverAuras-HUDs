@@ -1,0 +1,141 @@
+# ForeverAuras HUDs knowledge base
+
+What was learned building the warrior HUDs (Dec 2026, WoW Forever client 1.60, ForeverAuras 1.4.78, game
+version 16001). Each claim is marked:
+**[game]** seen in the live game by the owner, **[source]** read in the ForeverAuras source, **[assumed]** not
+verified.
+
+## Status
+
+- Both HUDs import and display in game. Layout, sizes, colours and the Sunder stack icon were tuned from the
+  owner's in-game feedback. **[game]**
+- Not yet confirmed in game: the priority glows, the off-GCD fade rule, trinket fading in combat, and the latest
+  duration-text fix on target debuffs.
+- Public, MIT licensed.
+
+## How the HUDs are built
+
+- `warrior/import.txt` is the string players import: a "Warrior HUD" group holding the "Fury Warrior HUD" and
+  "Protection Warrior HUD" groups. `tools/merge.lua` builds it from the spec strings. Nested groups import fine:
+  each child keeps its `parent` with transmit version 2000 **[source]**. Spec groups sit at offset 0 inside it;
+  the top group carries Y = -240 and a fixed uid (`WarriorHUD01`) so re-importing updates it.
+- The spec strings in `warrior/fury/import.txt` and `warrior/protection/import.txt` are the source of truth. The original generator script was lost
+  with a temporary folder, so every change since then decodes a string, edits the table and re-encodes it with
+  the scripts in `warrior/tools/`. Keep it that way, and keep any new script in this repo, not in a temporary
+  folder.
+- Format **[source]**: `"!WA:2!" .. LibDeflate:EncodeForPrint(LibDeflate:CompressDeflate(
+  LibSerialize:SerializeEx({errorOnUnserializableType = false}, transmit), {level = 9}))`, where `transmit =
+  {m = "d", d = root, c = children (depth first), v = 2000, s = "1.4.78"}`, with `internalVersion = 94` and
+  `tocversion = 16001` on each aura. Every script asserts a decode round trip before writing.
+- The scripts run under LuaJIT with LibStub, LibDeflate and LibSerialize in one folder, plus shims for the
+  WoW globals they use (`strmatch`, `strsub`, `strbyte`, `strchar`, `tinsert`, `tremove`, `wipe`).
+- Re-encoding gives a different string each time, but the content is the same.
+
+## Layout
+
+| Part | Region | Notes |
+|---|---|---|
+| Warrior HUD | group, Y = -240 | Holds both spec groups. Loads for any warrior |
+| Spec group | group, offset 0 | Plain group: children sit at fixed offsets from its origin. Loads for its spec only |
+| Proc lane | Modern aura, Y = 116 | 32px icons, centered, damage buffs on the player |
+| Ability lane | group, Y = 68 | Fixed slots 56px apart, 52px icons, nothing shifts. The middle slot (x = 0) stacks Execute over Heroic Strike / Cleave |
+| Health bar | aurabar, Y = 15, 264 x 24 | Text `%percenthealth%%`, Number format, 0 decimals, rounded up |
+| Rage bar | aurabar, Y = -10, 264 x 20 | Text `%p`, 0 decimals |
+| Side icons | icons, 44px, Y = 4 | Left: x = -160, -208. Right: x = 160, 208, 256 |
+| Cooldown lane | dynamic group, Y = -53 | 36px icons, centered, closes gaps when an icon hides |
+
+Gaps: 3px between the bars, 15px between each lane and the bars, 4px between icons.
+
+## ForeverAuras behaviour on this client
+
+| Need | How | Source |
+|---|---|---|
+| Spell cooldown icon | Trigger `Cooldown Progress (Spell)`, show always, `use_showgcd = false`. Condition `onCooldown = 1` sets alpha 0.3 | [source] |
+| Fade for off-GCD spells (Bloodrage, Blood Fury, Shield Block, Taunt) | In combat, `onCooldown` can stay unknown, because the addon partly works it out from the GCD. Extra condition `expirationTime > 0` sets alpha 0.3; the addon evaluates remaining-time alpha conditions natively in combat | [game] problem, [source] fix, fix [assumed] |
+| Ability usable | Trigger `Action Usable`: handles secret cooldowns, counts the GCD as ready, includes rage. `use_targetRequired` adds a range check | [source] |
+| Execute only when usable | `Action Usable` on Execute | [source], in-combat behaviour [assumed] |
+| Heroic Strike / Cleave queued | Trigger `Queued Action` | [source] |
+| Target debuffs in combat | The classic aura trigger can't see debuffs in combat. Use `type = "secretAura"` ("Aura (Modern)"), unit target, HARMFUL, `secretUseRankSpellIDs = true`, `auraRankSpellIDs = {name}`, `secretShowOn = "showOnActive"` | [source], works [game] |
+| One debuff icon, not a list | `blizzardAuraDisplay = {maxIcons = 1}`. The default list shows up to 10 | [game] |
+| No timer text on Modern auras | `blizzardAuraDisplay.duration = false`. `cooldownTextDisabled` alone only covers the `%p` subtext path, and the timer still showed | [game] problem, fix [assumed] |
+| Modern aura limits | No custom conditions, only simple text codes | [source] |
+| Fade the HUD out of combat | Trigger 2 `{type = "unit", event = "Conditions", use_incombat = true}`, `disjunctive = "custom"`, `customTriggerLogic = "function(t) return t[1] end"`, `activeTriggerMode = 1`, condition trigger 2 `show = 0` sets alpha 0.4. Trigger 1 alone decides visibility | [source], works [game] |
+| Load per spec | Load option `forever_spec` with `WARRIOR_FURY` / `WARRIOR_PROTECTION`. The spec is the tree with 21+ points | [source] |
+| Trinkets | Trigger `Cooldown Progress (Equipment Slot)` for slots 13 and 14, plus a custom status trigger that is true when `C_Item.GetItemSpell(GetInventoryItemID("player", slot))` exists. Logic `t[1] and t[3]` | [source]. The slot cooldown code has no secret-value handling, so in-combat fading is [assumed] |
+| Glow | `subglow` subregion (`buttonOverlay`), condition property `sub.<index>.glow = true` | [source] |
+| Combined conditions | `check = {variable = "AND", checks = {...}}` | [source] |
+| Hide Heroic Strike / Cleave under Execute | Trigger 3 = Execute usable, condition trigger 3 `show = 1` sets alpha 0. Execute has `frameStrata = 5` | [source] |
+| Rage-based cue | Rage is secret in combat, and a rage test can't be mixed with a trigger-active check (`show` has a test function, so it can't join a power curve). Make the cue visible through trigger logic (`t[1] and not t[2] ...`, trigger 1 = Power), and use one condition on `power` that sets alpha 0. Power conditions may only change alpha and colour in combat | [source] |
+| Enemies in melee | Custom status trigger (`check = "update"`, throttled to 0.2 s in `aura_env`): count nameplates 1-40 that are hostile, in combat and in Sunder Armor range (`C_Spell.IsSpellInRange`), skipping any value where `issecretvalue` is true. Heroic Strike cues add `not t[n]`, the Cleave cue adds `t[n]` | [assumed] |
+| Glow on a cooldown during a proc | A Modern aura for the proc (Enrage, player, HELPFUL, `maxIcons = 1`) placed over the cooldown icon, texture colour alpha 0, `cooldown = false`, `activeTriggerMode = 1`. Trigger 2 is Action Usable for the cooldown. Condition: All of (trigger 1 `faAuraActive` = 1, trigger 2 `show` = 1) sets `sub.1.glow`. All of may hold one Aura Active check plus plain checks. One aura sees one buff, so "Enrage and Crusader both up" isn't possible | [source] |
+| Glow condition on a Modern aura | On import ForeverAuras rebuilds a Modern aura's elements from `blizzardAuraDisplay` (`Display.MigrateAppearance`, unless `sharedDisplay` is set) and drops the saved `subRegions`. A hand-added glow vanishes and its condition shows "Incompatible condition" in game. Fix: `blizzardAuraDisplay.elements = {"border", "glow"[, "stack"]}`, `glow = false`, then the rebuilt list is background, Glow, stack text, so conditions use `sub.2.glow` (`tools/modernglow.lua`) | [game] warning, [source] fix |
+| Glow before a debuff falls off | Condition on the Modern aura itself: trigger 1 `faAuraRemaining` `<` seconds sets `sub.N.glow` on a `subglow`. Only `<` and `>=` are allowed | [source] |
+| Cue over an icon in a self-centering lane | Put the cue outside the lane and anchor it to the icon: `anchorFrameType = "SELECTFRAME"`, `anchorFrameFrame = "WeakAuras:<icon id>"`, CENTER/CENTER, offset 0. It then follows the icon as the lane re-centers | [source] |
+| Low-health cue | Same as a rage cue, but trigger 1 is `Health` on the player and the condition is `percenthealth >= 35` setting alpha 0 | [source] |
+| Glow on a Modern aura | `blizzardAuraDisplay.glow = true`, `glowType = "proc"` | [source] |
+| Sunder missing / low | Modern aura copies with `secretShowOn = "showOnMissing"`, and with `secretUseStacks = true, secretStacksOperator = "<", secretStacks = 5`. Load `use_combat = true` because Modern auras can't take conditions | [source] |
+| Proc lane | One Modern aura on the player, HELPFUL, `auraRankSpellIDs` = list of buff names, `maxIcons` = list length, `growth = "CENTER_HORIZONTAL"` | [source] |
+| Bar look | Texture `Clean` (flat) for both bars. Health pure green {0, 1, 0}, rage pure red {1, 0, 0}, as the owner asked. The default `Blizzard` texture has a dark gradient | [game] for "too dim" |
+
+## Priority glows
+
+The order comes from simulated priorities (WoWSims Forever), using only the abilities in the lane:
+
+- Fury: Whirlwind, Execute, Bloodthirst, Reckless Swings, Berserker Rage.
+- Protection: Revenge, Shield Slam (WoWSims' default Protection rotation).
+
+Each icon glows when it is usable and every higher one is not. Each icon has its own `Action Usable` trigger plus
+one per higher ability, combined with AND. Rage thresholds and target count are secret in combat and can't be
+branched on, so the full priority's extra conditions are left out. The per-spec READMEs list each difference.
+
+## Owner's preferences
+
+- No tooltips on any icon.
+- Fixed slots in the ability lane: nothing may push other icons aside.
+- When an import string changes, copy it to the clipboard on request (`pbcopy < file`), and remind them to
+  delete the old group in `/fa` before importing.
+- Don't add new abilities to the HUD unless asked.
+
+## Mistakes worth not repeating
+
+- Adding a `subglow` to an Aura (Modern) display by hand. The import rebuilds its elements and drops it. Use
+  `tools/modernglow.lua`.
+
+- The owner first said "1.6 client". It is a modern client with Midnight-style secret values (game version
+  16001), not vanilla 1.6. Advice for 1.12 (`/script`, no `/castsequence`, no `#showtooltip`) was wrong.
+- Short names are ambiguous: "sstrikes" meant Reckless Swings, not Sweeping Strikes. Ask when unsure.
+- Building in a temporary folder lost the generator script. Keep scripts here.
+- The Fury and Protection strings were generated with the same uid sequence, so 18 auras shared a uid across
+  the two specs (Sunder Armor (Prot HUD) had the Fury group's uid). The addon matches auras by uid on import,
+  and Sunder ended up outside its group **[game]**. `merge.lua` now derives each uid from the aura id and
+  asserts there are no collisions. Never reuse a uid across auras that can be installed together.
+- Saying a string was copied to the clipboard before running the copy. Verify with `pbpaste | wc -c`.
+- The ForeverAuras repository asks AI agents not to use it as a reference. It is GPL-2.0, and only its import
+  format and settings were read. None of its code is in this repo.
+
+## Open problems
+
+- Priority glows haven't been seen in game.
+- Off-GCD fade on Bloodrage, Blood Fury, Shield Block and Taunt is unconfirmed.
+- Trinket fading in combat is unconfirmed.
+- Whether `blizzardAuraDisplay.duration = false` removes the timer on Sunder, Thunder Clap and Demoralizing
+  Shout is unconfirmed.
+- Spells are matched by name, not ID, because Forever's spell IDs are unknown (Reckless Swings is custom). A
+  name that doesn't match shows a question mark.
+- The Enrage glows on Death Wish and Blood Fury haven't been seen in game. Their positions assume the
+  cooldown lane keeps all four icons (centered, 36px, 4px gaps).
+- The Protection cues (Shield Wall, Shield Block, Blood Fury, debuff refresh, Thunder Clap AoE) and the two
+  cooldown lanes haven't been seen in game. The boss enrage glow matches by buff name only.
+- None of the cues (Heroic Strike, Bloodrage, Sunder, Execute) or the proc lane have been seen in game.
+- Unknown whether a Sunder "missing" cue shows with no target or a friendly target.
+- Buff names in the proc lane are assumed: Enrage, Flurry, Holy Strength (Crusader), Death Wish,
+  Recklessness, Blood Fury, Mighty Rage.
+- The 2+ enemies check hasn't been seen in game. It needs enemy nameplates on.
+- The Fury ability lane (276px) is now wider than the bars (264px).
+
+## Next steps
+
+1. Get in-game feedback on the open problems above (cues and proc lane first), and confirm that switching spec switches the HUD inside
+   the combined group.
+2. Validate the Protection cues against a Protection sim with a real character.
+3. Add other classes as folders next to `warrior/`.

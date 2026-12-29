@@ -1,0 +1,99 @@
+# Warrior HUDs for ForeverAuras
+
+Combat HUDs for Fury and Protection warriors on WoW Forever, made for the
+[ForeverAuras](https://github.com/neroxrw/foreverauras) addon (1.4.78 or later).
+
+**Import string: [import.txt](import.txt).** It holds both HUDs in one "Warrior HUD"
+group, and only the HUD for your current spec shows.
+
+| Spec | Details | Spec-only string |
+|---|---|---|
+| Fury | [fury/README.md](fury/README.md) | [fury/import.txt](fury/import.txt) |
+| Protection | [protection/README.md](protection/README.md) | [protection/import.txt](protection/import.txt) |
+
+The spec-only strings are what the tools edit. `import.txt` is built from them.
+
+## Installing
+
+1. Open the import string file and copy its whole contents. On GitHub, use the
+   "Copy raw file" button.
+2. In game, type `/fa`, click **Import** and paste.
+3. If you're updating, delete the old "Warrior HUD" group first, so you don't
+   end up with two copies. Also delete any separate "Fury Warrior HUD" or
+   "Protection Warrior HUD" group from earlier versions.
+
+Each spec's HUD only loads when that spec is your main talent tree (the tree
+with 21 or more points). Switching talents switches the HUD.
+
+## Shared layout
+
+Both HUDs sit at Y = -240, centered left to right:
+
+```
+              [ proc lane: damage buffs on you, 32px      ]
+              [ ability lane: 52px icons, priority glow ]
+[side icons]  [ health bar: percent                      ]  [target debuffs]
+              [ rage bar: number                         ]
+              [ cooldown lane: 36px icons, centered      ]
+```
+
+- **Fading:** icons fade to 30% while on cooldown. The GCD alone doesn't fade
+  them. The whole HUD fades to 40% out of combat.
+- **Priority glow:** the highest-priority ability in the ability lane that you
+  can use right now glows. Only one glows at a time. The order comes
+  from simulated priorities (WoWSims Forever), using only the abilities in the lane.
+- **Target debuffs:** shown only while on your target, with a stack count and a
+  radial swipe, and no timer text. They use the "Aura (Modern)" type so they
+  keep working in combat.
+- **Cues:** extra glows for things you should do now. Heroic Strike glows over
+  the middle slot when you have the rage to queue it and fewer than 2 enemies are in
+  melee. With 2 or more, Cleave glows in its own slot at the right end of the
+  lane instead. Enemies are counted from enemy nameplates, so keep those on. Bloodrage glows when it's
+  ready and you're below 90 rage. Sunder Armor glows when it's missing from your
+  target or below 5 stacks. All cues are in combat only.
+- **Proc lane:** Enrage, Flurry, Holy Strength (Crusader), Death Wish,
+  Recklessness, Blood Fury and Mighty Rage while active on you, centered above
+  the ability lane.
+- **No tooltips.**
+
+To move a HUD, select its group in `/fa` and drag it, or set its Y offset.
+
+## Known limits
+
+WoW Forever hides target health, exact rage, target count and most cooldown
+times from addons during combat. Because of that:
+
+- The priority glow can't branch on rage thresholds, so it is a simplified
+  version of the full priority. Each spec's README lists the differences.
+- Abilities that don't trigger the GCD (Bloodrage, Blood Fury, Shield Block,
+  Taunt) get an extra fade rule based on remaining time.
+- Trinket cooldowns haven't been checked in combat.
+
+None of this has been tested in game yet. Please open an issue if something
+doesn't show, fade or glow as described.
+
+## Tools
+
+The `tools/` folder has the LuaJIT scripts used to edit the import strings. Each
+one decodes a string, changes it and re-encodes it, the same way the addon
+does. They need [LibStub](https://github.com/lua-wow/LibStub),
+[LibDeflate](https://github.com/SafeteeWoW/LibDeflate) and
+[LibSerialize](https://github.com/rossnichols/LibSerialize) in one folder.
+
+| Script | What it does |
+|---|---|
+| `hud.lua` | Sets the health and rage bar colours and texture, and turns off duration text on target debuffs |
+| `lane.lua` | Resizes the ability lane icons and keeps their spacing |
+| `glow.lua` | Adds the priority glows to the ability lane |
+| `swap.lua` | Swaps the positions of two auras, such as two ability lane slots |
+| `prot.lua` | Protection only: two cooldown lanes and the WoWSims-based cues (Shield Block, Shield Wall, Blood Fury, debuff refresh, Thunder Clap AoE). Run after `cues.lua`: `luajit prot.lua <libdir> protection/import.txt fury/import.txt` |
+| `cues.lua` | Adds the rage cues (Heroic Strike, Cleave, Bloodrage), the Sunder cues, the Execute glow and the proc lane |
+| `modernglow.lua` | Makes glow conditions on Aura (Modern) icons survive import. Run on each spec string after `cues.lua` and `prot.lua` |
+| `merge.lua` | Builds `import.txt` from the two spec strings |
+
+Edit the spec strings, then rebuild the combined one:
+
+```
+luajit tools/lane.lua <libdir> fury/import.txt 44 > new.txt
+luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt
+```

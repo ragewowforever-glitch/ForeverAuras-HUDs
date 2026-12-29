@@ -1,0 +1,124 @@
+# Warrior HUD: Fury & Protection
+
+A compact combat HUD for warriors on **WoW Forever**, built for
+[ForeverAuras](https://github.com/neroxrw/foreverauras). One import gives you
+both specs, and it switches by itself to match your main talent tree (Fury or
+Protection).
+
+It centers on your character: health and rage bars, your rotation abilities
+above them, cooldowns below. Glows tell you what to press next. Nothing jumps
+around, because every ability has a fixed slot.
+
+## Requirements
+
+- **[ForeverAuras](https://github.com/neroxrw/foreverauras)** 1.4.78 or newer.
+- **Enemy nameplates turned on.** The Heroic Strike / Cleave and Thunder Clap
+  cues count enemies in melee from nameplates. With nameplates off, only
+  Heroic Strike is ever cued.
+
+## Install
+
+1. If you imported an older version, delete the old **Warrior HUD** group in `/fa` first.
+2. Type `/fa`, click **Import**, paste the string, and confirm.
+3. To move it, drag the **Warrior HUD** group. Both specs move together.
+
+## What it shows
+
+### Both specs
+
+- **Health bar** with percent in the middle, and **rage bar**, both bright and
+  thick enough to read at a glance.
+- **Fixed ability slots:** queued Heroic Strike / Cleave and Execute share the
+  middle slot, so they never push other icons aside.
+- **Cooldown fade:** abilities and cooldowns drop to 30% opacity while on
+  cooldown. Off-GCD spells like Bloodrage fade too.
+- **Out of combat:** the whole HUD fades to 40%. It stays visible, just quiet.
+- **Debuffs on your target:** Sunder Armor with its stack count and a radial
+  timer swipe, no clutter text.
+- **Proc lane** above the abilities: Enrage, Flurry, Holy Strength (Crusader),
+  Death Wish, Recklessness, Blood Fury and Mighty Rage while they're active.
+- **Trinkets** with a Use effect (Protection), using the trinket's own icon.
+- **No tooltips** on mouseover.
+
+### Fury
+
+| Where | What |
+|---|---|
+| Proc lane (top) | Damage buffs while active |
+| Ability lane | Reckless Swings, Whirlwind, Execute / Heroic Strike / Cleave, Bloodthirst, Berserker Rage, Cleave cue |
+| Left of the bars | Bloodrage |
+| Right of the bars | Sunder Armor (stacks) |
+| Cooldown lane (bottom) | Blood Fury, Death Wish, Recklessness, Retaliation |
+
+### Protection
+
+| Where | What |
+|---|---|
+| Proc lane (top) | Damage buffs while active |
+| Ability lane | Revenge, Heroic Strike / Cleave, Shield Slam, Cleave cue |
+| Left of the bars | Bloodrage, Shield Block |
+| Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout |
+| Offensive lane | Blood Fury, Retaliation, Recklessness |
+| Defensive lane (bottom) | Taunt, trinkets, Challenging Shout, Shield Wall |
+
+Cooldown lanes run from shortest to longest cooldown. The defensive lane
+closes up when a trinket has no Use effect.
+
+## Glows: what to press next
+
+### Priority glow (ability lane)
+
+The best usable ability glows, and only one at a time:
+
+- **Fury:** Whirlwind, then Execute, Bloodthirst, Reckless Swings, Berserker Rage.
+- **Protection:** Revenge, then Shield Slam.
+
+### Cues (in combat only)
+
+| Cue | Fury | Protection |
+|---|---|---|
+| **Heroic Strike** | 50+ rage in raids, 65+ elsewhere, fewer than 2 enemies in melee, not during Execute | 20+ rage, fewer than 2 enemies in melee |
+| **Cleave** | 25+ rage, 2+ enemies in melee | 40+ rage, 2+ enemies in melee |
+| **Execute** | Whenever usable | n/a |
+| **Bloodrage** | Ready and below 90 rage | Ready and below 90 rage |
+| **Sunder Armor** | Missing or below 5 stacks | Missing, below 5 stacks, or under 10 s left |
+| **Death Wish, Blood Fury** | Ready while Enrage is on you | n/a |
+| **Blood Fury** | n/a | Ready |
+| **Shield Block** | n/a | Ready and 40+ rage |
+| **Shield Wall** | n/a | Ready and under 35% health, or ready while your target is enraged (Enrage, Frenzy, Berserk) |
+| **Thunder Clap** | n/a | Missing or under 6 s left, or ready with 3+ enemies in melee |
+| **Demoralizing Shout** | n/a | Missing or under 6 s left |
+
+Heroic Strike and Cleave cues stop as soon as you queue them.
+
+## What it's based on
+
+- **Fury priorities** were tuned with the [WoWSims Forever](https://github.com/wowsims/forever)
+  simulator against real Fury combat logs. For example, Heroic Strike waits for
+  50 rage in raids and 65 in dungeons, which simmed better than WoWSims' default of 35.
+- **Protection priorities and cues** follow WoWSims Forever's default
+  Protection rotation
+  ([`ui/specs/warrior/protection/apls/default.apl.json`](https://github.com/wowsims/forever/blob/master/ui/specs/warrior/protection/apls/default.apl.json)):
+  Revenge before Shield Slam, Shield Block at 40 rage, Shield Wall under 35%
+  health, Thunder Clap and Demoralizing Shout refreshed at 6 seconds, Sunder
+  refreshed at 10 seconds, and Heroic Strike at 20 / Cleave at 40 rage.
+- **Built for WoW Forever's client.** It hides rage, health, cooldown times and
+  buffs from addons in combat, and the HUD works within that: rage and health
+  cues use opacity curves, and buff and debuff tracking uses ForeverAuras'
+  game-drawn Modern auras.
+
+## Known limits
+
+- **Buff checks:** cues can only check one hidden buff at a time. Death Wish
+  and Blood Fury glow on Enrage alone, not on Enrage and Crusader together.
+- **Boss enrage:** detection is by buff name (Enrage, Frenzy, Berserk), so an
+  enrage with another name won't light Shield Wall.
+- **Shield Block:** it doesn't wait for Revenge coming off cooldown, because
+  cooldown times are hidden in combat.
+- **Not in the Protection HUD:** Last Stand, Execute, Battle Shout, Reckless
+  Swings and Death Wish are not cued there.
+
+Free to use, copy, modify and share ([MIT license](https://github.com/ragewowforever-glitch/ForeverAuras-HUDs/blob/main/LICENSE)).
+Source and build scripts: [ForeverAuras-HUDs on GitHub](https://github.com/ragewowforever-glitch/ForeverAuras-HUDs).
+
+Feedback and bug reports are welcome in the comments.
