@@ -15,7 +15,7 @@ local function copy(v) if type(v) ~= "table" then return v end local r = {} for 
 local LAYOUT = {
   ["Fury Warrior HUD"] = {
     { "Fury HUD - Guide", { "Fury HUD - Next", "Next: Berserker Stance (Fury HUD)",
-      "Next: Heroic Strike (raid) (Fury HUD)", "Next: Heroic Strike (Fury HUD)", "Next: Cleave (Fury HUD)", "Burst alert (Fury HUD)", "Burst alert debug (Fury HUD)" } },
+      "Next: Heroic Strike (raid) (Fury HUD)", "Next: Heroic Strike (Fury HUD)", "Next: Cleave (Fury HUD)" } },
     { "Fury HUD - Rotation", { "Fury HUD - Ability Lane" } },
     { "Fury HUD - Cooldowns", { "Fury HUD - Cooldown Lane", "Death Wish Enrage glow (Fury HUD)", "Blood Fury Enrage glow (Fury HUD)" } },
     { "Fury HUD - Bloodrage", { "Bloodrage (Fury HUD)", "Bloodrage cue (Fury HUD)" } },

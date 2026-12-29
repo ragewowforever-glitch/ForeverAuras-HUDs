@@ -53,8 +53,8 @@ around, because every ability has a fixed slot.
   Heroic Strike / Cleave queue reminder.
 - **Groups:** every part (bars, guide, rotation, cooldowns, debuffs) is its own
   group, so you can hide parts in `/fa` and play with less.
-- **Burst alert (Fury):** BURST text above your character when Death Wish is
-  ready and your damage multiplier or attack power is up (Enrage, Crusader).
+- **BURST banner (Fury):** while Enrage or Crusader is up, a glowing BURST
+  strip above the ability lane: time for Death Wish and Blood Fury.
 - **Cooldown fade:** abilities and cooldowns drop to 30% opacity and turn
   grayscale while on cooldown. Off-GCD spells like Bloodrage fade too.
 - **Usable only:** rotation abilities (Bloodthirst, Whirlwind, Revenge, Shield

@@ -54,6 +54,13 @@ for _, src in ipairs(t.c) do
 end
 assert(#fillers == 3, "expected Fury, Fury raid and Protection Heroic Strike cues")
 
+-- Modern displays draw their own glow (blizzardAuraDisplay.glow): off in Lite too.
+for _, d in ipairs(t.c) do
+  if d.blizzardAuraDisplay and d.blizzardAuraDisplay.glow then
+    d.blizzardAuraDisplay.glow = false
+    for _, sr in ipairs(d.subRegions or {}) do if sr.type == "subglow" then sr.glow = false end end
+  end
+end
 local dropped, kept = {}, {}
 for _, d in ipairs(t.c) do
   if isGlowAura(d.id) then dropped[d.id] = true else kept[#kept + 1] = d end

@@ -66,27 +66,17 @@ is your press.
 2. **Heroic Strike** (orange glow, one enemy in melee) or **Cleave** (green
    glow, two or more) when it's time to queue: the same rules as the queue cue
    in the ability lane.
-## Burst alert
+## BURST banner
 
-Orange **BURST** text above your character while Death Wish is ready and a
-damage or power buff is up. Instead of looking for buffs, it reads the same
-numbers as your character sheet:
+The proc lane above the ability lane is a **BURST** banner: while Enrage or
+Crusader (Holy Strength) is up, a strip of that proc's icon with BURST in big
+orange letters and a glow. That's the moment for Death Wish, Blood Fury and
+trinkets.
 
-- **Damage multiplier**, the value that raises your main-hand DPS: Enrage and
-  other "+% damage" buffs. It fires when it's 4% or more above normal.
-- **Attack power**: Crusader, Blood Fury, trinkets and potions. It fires at
-  150 or more above normal.
-
-"Normal" is learned out of combat, so it follows your gear and raid buffs. If
-the client hides these numbers in combat, the alert simply never shows.
-
-### BURST debug readout
-
-A text block right of the Next icon shows what the alert reads, four times a
-second: damage multiplier and attack power (or HIDDEN if the client hides
-them), the normal values learned out of combat, the thresholds, and whether
-each condition passes (Death Wish usable, buff check, in combat). Hide it with
-its eye icon in `/fa` (Fury HUD - Guide > Burst alert debug) once you're done.
+It's built as an Aura (Modern) display, the only kind that can see your buffs
+in combat. An earlier version read the character sheet's damage multiplier and
+attack power, but the client hides those in combat (the debug readout showed
+HIDDEN), so it never fired.
 
 ## Cues
 
