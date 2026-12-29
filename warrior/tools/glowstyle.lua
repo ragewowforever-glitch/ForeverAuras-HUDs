@@ -20,7 +20,7 @@ local function encode(t) return "!WA:2!" .. LD:EncodeForPrint(LD:CompressDeflate
 local function copy(v) if type(v) ~= "table" then return v end local r = {} for k, x in pairs(v) do r[k] = copy(x) end return r end
 
 local RED = { 1, 0.15, 0.1, 1 }
-local GLOW_ALPHA = 0.6
+local GLOW_ALPHA = 0.4
 local ORANGE = { 1, 0.5, 0, 1 }
 local GREEN = { 0.3, 1, 0.2, 1 }
 local HS_ICON = "Interface\\Icons\\Ability_Rogue_Ambush"
@@ -63,7 +63,7 @@ for _, bad in ipairs({ "pcall", "xpcall", "loadstring", "getfenv", "setfenv" }) 
 end
 assert(loadstring("return function() " .. SPLIT_ART .. "\n end"), "split art code doesn't compile")
 
--- Action button glow sized from a frame 10% bigger than the icon on each side, so its ring sits
+-- Action button glow sized from a frame 18% bigger than the icon on each side, so its ring sits
 -- outside the border and the whole icon stays visible, and without its intro flash. ForeverAuras sizes the glow from the frame
 -- the glow element is anchored to and has no offset setting for this glow, so this re-anchors the
 -- element (its OnSizeChanged restarts the glow at the new size). No blocked functions.
@@ -73,7 +73,7 @@ do
   local r = aura_env.region
   local w = r and r.GetWidth and r:GetWidth()
   if w and not (issecretvalue and issecretvalue(w)) and w > 1 and r.subRegions then
-    local k = math.floor(w * 0.1 + 0.5)
+    local k = math.floor(w * 0.18 + 0.5)
     for _, s in ipairs(r.subRegions) do
       if s.type == "subglow" and s.ClearAllPoints then
         s:ClearAllPoints()

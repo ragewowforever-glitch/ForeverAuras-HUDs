@@ -104,7 +104,7 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
 
 The action button glow (`buttonOverlay`) has no offset setting: LibCustomGlow sizes it at 1.4x the
 frame the glow element is anchored to, and ForeverAuras anchors that element to the whole region.
-`glowstyle.lua` adds init code (`EXPAND`) that re-anchors each glow element 10% of the icon size
+`glowstyle.lua` adds init code (`EXPAND`) that re-anchors each glow element 18% of the icon size
 outside the region; the element's OnSizeChanged restarts the glow at the new size. The split
 Heroic Strike / Cleave art shares those cues' actions, guarded by `aura_env.id:find("^Filler")` so
 only the Lite filler draws it.
