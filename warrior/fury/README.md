@@ -7,7 +7,7 @@ talent tree.
 ## Screenshots
 
 **In combat.** Glows show what to press next. The small icon above the
-ability lane is an active damage proc, and the large icon at the bottom left
+ability lane is an active damage proc, and the icon at the bottom left
 is the current stance.
 
 ![Fury HUD in combat](../screenshots/fury-in-combat.png)
@@ -25,7 +25,7 @@ because Execute isn't usable and no Heroic Strike or Cleave is queued.
 | Ability lane | Reckless Swings, Whirlwind, Execute or the split Heroic Strike / Cleave queue cue, Bloodthirst, Berserker Rage |
 | Left of the bars | Bloodrage |
 | Bars (shared) | Health (percent), Rage (number) |
-| Left of the cooldown lane | Current stance (large icon) |
+| Left of the cooldown lane | Current stance (icon, cooldown size) |
 | Right of the bars | Sunder Armor (stack count) |
 | Cooldown lane (bottom) | Blood Fury, Death Wish, Recklessness, Retaliation |
 

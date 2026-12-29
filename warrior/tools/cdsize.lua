@@ -2,7 +2,7 @@
 -- Sets the cooldown lane icon size (Fury cooldown lane, Protection offensive and defensive lanes)
 -- and keeps everything around them in step: the overlay glows are anchored to their icons
 -- (anchor to "WeakAuras:<id>"), the plain offensive lane is respaced, the defensive lane sits one
--- row lower, and the stance icon stays centered on the lanes. Safe to re-run with any size.
+-- row lower, and the stance icon matches their size and stays centered on the lanes. Safe to re-run with any size.
 local libdir, infile, size = arg[1], arg[2], tonumber(arg[3])
 assert(size, "usage: cdsize.lua <libdir> <in.txt> <size>")
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
@@ -46,7 +46,10 @@ end
 local def = byId["Prot HUD - Defensive Lane"]
 if def then def.yOffset = FIRST - (size + GAP) end
 for _, d in ipairs(t.c) do
-  if d.id:match("^Current Stance") then d.yOffset = def and FIRST - (size + GAP) / 2 or FIRST end
+  if d.id:match("^Current Stance") then
+    d.yOffset = def and FIRST - (size + GAP) / 2 or FIRST
+    d.width, d.height = size, size -- same size as the cooldown icons
+  end
 end
 local out = encode(t)
 assert(#decode(out).c == #t.c, "round trip failed")

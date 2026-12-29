@@ -53,7 +53,7 @@ around, because every ability has a fixed slot.
 - **Proc lane** above the abilities: Enrage, Flurry, Holy Strength (Crusader),
   Death Wish, Recklessness, Blood Fury and Mighty Rage while they're active.
 - **Trinkets** with a Use effect (Protection), using the trinket's own icon.
-- **Current stance:** a large icon left of the cooldown lanes, and any ability
+- **Current stance:** an icon left of the cooldown lanes, and any ability
   your stance can't use is greyed out (Revenge, Shield Block, Shield Wall and
   Taunt need Defensive; Retaliation needs Battle; Whirlwind, Berserker Rage and
   Recklessness need Berserker; Execute needs Battle or Berserker).

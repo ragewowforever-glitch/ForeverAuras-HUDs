@@ -85,7 +85,7 @@ Both HUDs sit at Y = -240, centered left to right:
 - **Proc lane:** Enrage, Flurry, Holy Strength (Crusader), Death Wish,
   Recklessness, Blood Fury and Mighty Rage while active on you, centered above
   the ability lane.
-- **Stance:** a large icon of your current stance left of the cooldown lane(s).
+- **Stance:** an icon of your current stance left of the cooldown lane(s), the same size as the cooldown icons.
   Abilities your stance can't use are greyed out.
 - **Shared bars:** one health and rage bar pair for both specs, in the Warrior HUD
   group itself. It fades to 40% out of combat like the icons.
@@ -124,7 +124,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `prot.lua` | Protection only: two cooldown lanes and the WoWSims-based cues (Shield Block, Shield Wall, Blood Fury, debuff refresh, Thunder Clap AoE). Run after `cues.lua`: `luajit prot.lua <libdir> protection/import.txt fury/import.txt` |
 | `cues.lua` | Adds the rage cues (Heroic Strike, Cleave, Bloodrage), the Sunder cues, the Execute glow and the proc lane |
 | `modernglow.lua` | Makes glow conditions on Aura (Modern) icons survive import. Run on each spec string after `cues.lua` and `prot.lua` |
-| `stance.lua` | Greys out abilities you can't use in your current stance, and adds the large current-stance icon |
+| `stance.lua` | Greys out abilities you can't use in your current stance, and adds the current-stance icon |
 | `stacktext.lua` | Big (24px), centered stack number on the Sunder Armor icons |
 | `usable.lua` | Rotation icons (and Bloodrage, Shield Block) fade to 30% whenever they aren't usable, such as when you lack rage, not only on cooldown |
 | `combatglow.lua` | No glows out of combat, and the current-stance icon fades to 40% out of combat like the rest |
