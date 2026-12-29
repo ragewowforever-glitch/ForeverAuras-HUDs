@@ -83,7 +83,7 @@ assert(loadstring("return " .. TEXT), "debug text doesn't compile")
 local d = copy(burst)
 d.id, d.parent = ID, ROOT
 d.displayText, d.customText, d.customTextUpdate = "%c", TEXT, "update"
-d.fontSize, d.outline, d.justify, d.color = 13, "OUTLINE", "LEFT", { 1, 1, 1, 1 }
+d.fontSize, d.outline, d.justify, d.color = 20, "OUTLINE", "LEFT", { 1, 1, 1, 1 }
 d.shadowXOffset, d.shadowYOffset = 1, -1
 d.anchorPoint, d.selfPoint, d.xOffset, d.yOffset = "CENTER", "LEFT", 130, 178
 -- Always on (out of combat too, to learn the baseline).

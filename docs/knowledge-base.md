@@ -105,7 +105,9 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
 Sub-element order is draw order: elements listed before the "background" element draw under the
 icon. `glowstyle.lua` moves each plain icon's glow element in front of the background (renumbering
 every `sub.N.*` condition change), uses a Proc glow with X/Y offset -12.5 on a 64px icon (scaled:
--10 at 52px, -8.5 at 44px) and no start animation. Run it again after `stancehint.lua`, whose 64px
+-10 at 52px, -8.5 at 44px) and no start animation. It still needs the EXPAND init code (glow element
+anchored 18% outside the icon): without it the pulled-in Proc glow is exactly icon-sized and the icon
+hides it completely (seen in game: no glow at all). Run it again after `stancehint.lua`, whose 64px
 copies inherit smaller icons' offsets. Aura (Modern) displays rebuild with the background first, so
 they keep the button glow below.
 

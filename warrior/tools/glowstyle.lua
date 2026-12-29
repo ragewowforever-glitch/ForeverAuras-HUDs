@@ -218,19 +218,16 @@ for _, d in ipairs(t.c) do
         end
       end
     end
-    -- EXPAND (outside the icon, no flash) only where the glow can't go behind the icon.
+    -- EXPAND on every glow: it anchors the glow element 18% of the icon size outside the icon. For
+    -- the Proc glow behind the icon that is what keeps a ring visible around the edge (without it,
+    -- the -12.5 offset shrinks the glow to the icon's size and the icon hides it all).
     d.actions = d.actions or {}
     d.actions.init = d.actions.init or {}
     local init = d.actions.init
     local rest = stripExpand(init.custom)
     if not init.do_custom then rest = (rest == SPLIT_GUARDED) and rest or "" end
-    if isModern(d) then
-      init.custom, init.do_custom = EXPAND .. rest, true
-      modern = modern + 1
-    else
-      init.custom, init.do_custom = rest, rest ~= ""
-      behind = behind + 1
-    end
+    init.custom, init.do_custom = EXPAND .. rest, true
+    if isModern(d) then modern = modern + 1 else behind = behind + 1 end
   end
 end
 io.stderr:write(("  ~ %d icons: Proc glow behind the icon; %d Modern displays: button glow outside\n"):format(behind, modern))
