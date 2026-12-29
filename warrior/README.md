@@ -21,6 +21,11 @@ The spec-only strings are what the tools edit. `import.txt` is built from them.
 
 More in [fury](fury/README.md#screenshots) and [protection](protection/README.md#screenshots).
 
+## Lite version
+
+Want the HUD without glows or cues? Import [`lite/import.txt`](lite/README.md)
+instead.
+
 ## Installing
 
 1. Open the import string file and copy its whole contents. On GitHub, use the
@@ -109,6 +114,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `usable.lua` | Rotation icons (and Bloodrage, Shield Block) fade to 30% whenever they aren't usable, such as when you lack rage, not only on cooldown |
 | `combatglow.lua` | No glows out of combat, and the current-stance icon fades to 40% out of combat like the rest |
 | `cdsize.lua` | Cooldown lane icon size (now 44px), with the lanes, the glows on them and the stance icon kept in step: `luajit cdsize.lua <libdir> <in.txt> 44` |
+| `lite.lua` | Builds the glow-free, cue-free [Lite version](lite/README.md) from `import.txt` |
 | `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
 
 The spec strings already contain every step, and each script is safe to re-run.
