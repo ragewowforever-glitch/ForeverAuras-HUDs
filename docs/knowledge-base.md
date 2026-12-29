@@ -102,6 +102,10 @@ branched on, so the full priority's extra conditions are left out. The per-spec 
 
 ## Mistakes worth not repeating
 
+- Adding `desaturate` to the `expirationTime > 0` fade on off-GCD spells. A remaining-time condition is evaluated
+  in combat only when every change is alpha or a colour (`Private.TimerConditionHandled`, DurationText.lua);
+  anything else makes the editor warn "conditions on cooldown times cannot be evaluated" and the fade stops
+  working in combat. Grayscale goes on the `onCooldown` condition only (`tools/cdgray.lua`). **[source]**
 - Judging an import before `/reload`. Right after importing, Reckless Swings, Bloodthirst and Death Wish stayed
   hidden although known; they showed after a reload. **[game]**
 - Adding a `subglow` to an Aura (Modern) display by hand. The import rebuilds its elements and drops it. Use

@@ -58,7 +58,8 @@ Both HUDs sit at Y = -240, centered left to right:
   (Heroic Strike top-left, Cleave bottom-right) appears in the middle slot and
   glows turquoise. It goes away once you queue either one. The icon is drawn in
   game from the two spell icons, so it needs no image files.
-- **Fading:** icons fade to 30% and turn grayscale while on cooldown. Rotation abilities,
+- **Fading:** icons fade to 30% and turn grayscale while on cooldown. (Bloodrage,
+  Blood Fury, Shield Block and Taunt may only fade, not gray, in combat.) Rotation abilities,
   Bloodrage and Shield Block also fade whenever they aren't usable, such as when
   you lack the rage. The GCD alone doesn't fade them. The whole HUD, stance icon included, fades to 40% out of combat, and nothing
   glows out of combat.
