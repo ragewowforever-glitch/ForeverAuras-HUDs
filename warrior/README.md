@@ -90,8 +90,9 @@ Both HUDs sit at Y = -240, centered left to right:
   the ability lane.
 - **Stance:** an icon of your current stance left of the cooldown lane(s), the same size as the cooldown icons.
   Abilities your stance can't use are greyed out.
-- **Shared bars:** one health and rage bar pair for both specs, in the Warrior HUD
-  group itself. It fades to 40% out of combat like the icons.
+- **Health and rage bars:** one pair per spec, each in its spec's Resource Bars
+  group (Fury's sits 20px lower with the Overview). They fade to 40% out of
+  combat like the icons.
 - **No tooltips.**
 
 To move a HUD, select its group in `/fa` and drag it, or set its Y offset.
@@ -101,32 +102,41 @@ To move a HUD, select its group in `/fa` and drag it, or set its Y offset.
 Every part of the HUD is its own group in `/fa`, so you can hide a part with
 its eye icon and see if you play fine without it:
 
-The HUD is split in two halves, with 20px between them:
+The Fury HUD is split in two halves, with 20px between them:
 
 ```
-Warrior HUD
-  Warrior HUD - Guide          what to press now
-    Fury HUD - Guide           Next Steps, Procs & Burst
-    Prot HUD - Guide           Procs
-  Warrior HUD - Overview       everything else, 20px lower
-    Warrior HUD - Abilities
-      Fury / Prot HUD - Abilities
-        Ability Lane, Cooldowns, Self Lane, Debuff Lane, Stance
-    Warrior HUD - Resource Bars  Health, Rage
+Fury Warrior HUD
+  Fury HUD - Guide           what to press now: Next Steps, Procs & Burst
+  Fury HUD - Overview        everything else, 20px lower
+    Fury HUD - Abilities     Ability Lane, Cooldowns, Self Lane, Debuff Lane, Stance
+    Fury HUD - Resource Bars Health, Rage
 ```
 
-| Group | Holds |
+| Group (Fury) | Holds |
 | --- | --- |
 | Fury HUD - Next Steps | Next press icon, the left slot (Reckless Swings, Bloodrage, Berserker Rage), the right slot (Berserker Stance hint or queue reminder) |
-| ... - Procs & Burst, ... - Procs | Buffs that come to you (Fury: Enrage, Flurry, Crusader, plus BURST) |
-| ... - Ability Lane | The ability lane |
-| ... - Cooldowns | Cooldown lanes and their glows |
-| ... - Self Lane | Left side, things on you: Bloodrage (Protection also Shield Block), with cues |
-| ... - Debuff Lane | Right side, things on the target: Sunder (Protection also Thunder Clap, Demoralizing Shout), with cues |
-| ... - Stance | Current stance |
-| Warrior HUD - Resource Bars | Health and rage bars (both specs) |
+| Fury HUD - Procs & Burst | Enrage, Flurry and Crusader icons, plus BURST |
+| Fury HUD - Ability Lane | The ability lane |
+| Fury HUD - Cooldowns | Cooldown lane and its glows |
+| Fury HUD - Self Lane | Left side, things on you: Bloodrage, with its cue |
+| Fury HUD - Debuff Lane | Right side, things on the target: Sunder, with its cues |
+| Fury HUD - Stance | Current stance |
+| Fury HUD - Resource Bars | Health and rage bars |
 
-A minimal setup to try: hide Warrior HUD - Abilities and keep the Guide and the Resource Bars.
+Protection keeps one level of groups:
+
+| Group (Protection) | Holds |
+| --- | --- |
+| Prot HUD - Rotation | The ability lane |
+| Prot HUD - Cooldowns | Offensive and defensive lanes and their glows |
+| Prot HUD - Shield Block & Bloodrage | Those icons and their cues |
+| Prot HUD - Debuffs | Sunder, Thunder Clap, Demoralizing Shout with their cues |
+| Prot HUD - Procs, Prot HUD - Stance | Damage procs, current stance |
+| Prot HUD - Resource Bars | Health and rage bars |
+
+Each spec has its own copy of the bars, loaded only for that spec.
+
+A minimal Fury setup to try: hide Fury HUD - Abilities and keep the Guide and the Resource Bars.
 
 ## Known limits
 
@@ -173,8 +183,8 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `groups.lua` | Sorts every aura of a spec into named groups (Guide, Rotation, Cooldowns, ...). Fails if any aura would stay loose |
 | `proclane.lua` | Fury only: the proc lane shows Enrage, Flurry and Crusader. Takes the previous Fury string to restore the lane's look |
 | `burstcheck.lua` | Fury only: BURST text and the Death Wish / Blood Fury glows, shown only while Crusader and Enrage are both up |
-| `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
-| `layout.lua` | Regroups the merged string into Guide and Overview (above), the Overview 20px lower. Run right after `merge.lua` |
+| `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string (`layout.lua` then gives each spec a copy) |
+| `layout.lua` | Regroups Fury into Guide and Overview (above), the Overview 20px lower, and gives each spec its own bars. Run right after `merge.lua` |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with `merge.lua`, then `layout.lua`.

@@ -1,16 +1,14 @@
 -- Usage: luajit layout.lua <libdir> <merged warrior/import.txt> > out
--- Regroups the combined Warrior HUD (after merge.lua, before lite.lua) into two halves:
---   Warrior HUD - Guide      (stays where it was)
---     Fury HUD - Guide:  Fury HUD - Next Steps, Fury HUD - Procs & Burst
---     Prot HUD - Guide:  Prot HUD - Procs
---   Warrior HUD - Overview   (20px lower than before, to set it apart from the Guide)
---     Warrior HUD - Abilities
---       Fury HUD - Abilities / Prot HUD - Abilities: Ability Lane, Cooldowns, Self Lane (left: buffs on
---       you, Bloodrage / Shield Block), Debuff Lane (right: on the target, Sunder / Thunder Clap /
---       Demoralizing Shout), Stance
---     Warrior HUD - Resource Bars: Health, Rage
--- The spec groups (Fury Warrior HUD, Protection Warrior HUD) and the Rotation wrappers go; every
--- aura keeps its own spec load. Fails if anything would be left out.
+-- Regroups the Fury half of the combined Warrior HUD (after merge.lua, before lite.lua):
+--   Fury Warrior HUD
+--     Fury HUD - Guide:     Fury HUD - Next Steps, Fury HUD - Procs & Burst   (stays where it was)
+--     Fury HUD - Overview   (20px lower than before, to set it apart from the Guide)
+--       Fury HUD - Abilities: Ability Lane, Cooldowns, Self Lane (left: Bloodrage), Debuff Lane
+--       (right: Sunder), Stance
+--       Fury HUD - Resource Bars: Fury HUD - Health, Fury HUD - Rage
+-- Protection keeps its groups and positions. The shared bars are split into one copy per spec
+-- (each loads only for its spec), so Fury's move with the Overview while Protection's stay.
+-- Fails if anything would be left out.
 local libdir, infile = arg[1], arg[2]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -22,87 +20,93 @@ local function copy(v) if type(v) ~= "table" then return v end local r = {} for 
 local OVERVIEW_DROP = -20
 local t = decode(io.open(infile):read("*a"))
 assert(t.d.id == "Warrior HUD", "expected the combined Warrior HUD")
-assert(not t.d.controlledChildren[1]:match("Guide$") and not t.d.controlledChildren[2]:match("Overview$"), "already regrouped")
 local byId = {}
 for _, d in ipairs(t.c) do byId[d.id] = d end
+assert(byId["Warrior HUD - Resource Bars"], "already regrouped (no shared bars)")
 local template = assert(byId["Fury HUD - Sunder"], "no group template")
 
 local RENAME = {
   ["Fury HUD - Guide"] = "Fury HUD - Next Steps", ["Fury HUD - Procs"] = "Fury HUD - Procs & Burst",
   ["Fury HUD - Bloodrage"] = "Fury HUD - Self Lane", ["Fury HUD - Sunder"] = "Fury HUD - Debuff Lane",
-  ["Prot HUD - Shield Block & Bloodrage"] = "Prot HUD - Self Lane", ["Prot HUD - Debuffs"] = "Prot HUD - Debuff Lane",
 }
-local DROP = { ["Fury Warrior HUD"] = true, ["Protection Warrior HUD"] = true, ["Fury HUD - Rotation"] = true, ["Prot HUD - Rotation"] = true }
+local DROP = { ["Fury HUD - Rotation"] = true, ["Warrior HUD - Resource Bars"] = true,
+  ["Warrior HUD - Health"] = true, ["Warrior HUD - Rage"] = true }
 for old, new in pairs(RENAME) do
   local d = assert(byId[old], "missing " .. old)
   for _, c in ipairs(d.controlledChildren) do byId[c].parent = new end
   d.id, byId[old], byId[new] = new, nil, d
 end
 
--- parent id -> ordered children; groups made here are added to byId.
-local TREE = {
-  { "Warrior HUD - Guide", "Warrior HUD", { "Fury HUD - Guide", "Prot HUD - Guide" } },
-  { "Fury HUD - Guide", "Warrior HUD - Guide", { "Fury HUD - Next Steps", "Fury HUD - Procs & Burst" } },
-  { "Prot HUD - Guide", "Warrior HUD - Guide", { "Prot HUD - Procs" } },
-  { "Warrior HUD - Overview", "Warrior HUD", { "Warrior HUD - Abilities", "Warrior HUD - Resource Bars" }, OVERVIEW_DROP },
-  { "Warrior HUD - Abilities", "Warrior HUD - Overview", { "Fury HUD - Abilities", "Prot HUD - Abilities" } },
-  { "Fury HUD - Abilities", "Warrior HUD - Abilities", { "Fury HUD - Ability Lane", "Fury HUD - Cooldowns",
-    "Fury HUD - Self Lane", "Fury HUD - Debuff Lane", "Fury HUD - Stance" } },
-  { "Prot HUD - Abilities", "Warrior HUD - Abilities", { "Prot HUD - Ability Lane", "Prot HUD - Cooldowns",
-    "Prot HUD - Self Lane", "Prot HUD - Debuff Lane", "Prot HUD - Stance" } },
-}
 local ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()"
 local function stableUid(id)
   local h1, h2 = 5381, 52711
   for i = 1, #id do local c = id:byte(i); h1 = (h1 * 33 + c) % 4294967296; h2 = (h2 * 31 + c * 7) % 4294967296 end
   local out = {}
   for i = 1, 11 do local h = i <= 6 and h1 or h2; local n = math.floor(h / 64 ^ ((i - 1) % 6)) % 64; out[i] = ALPHABET:sub(n + 1, n + 1) end
-  return table.concat(out)
+  return "HUD" .. table.concat(out):sub(1, 8)
 end
+
+-- One copy of the bars per spec, each loading only for that spec.
 local made = {}
+for _, e in ipairs({ { "Fury", "WARRIOR_FURY" }, { "Prot", "WARRIOR_PROTECTION" } }) do
+  for _, kind in ipairs({ "Health", "Rage" }) do
+    local d = copy(assert(byId["Warrior HUD - " .. kind], "no shared " .. kind .. " bar"))
+    d.id = e[1] .. " HUD - " .. kind
+    d.uid = stableUid(d.id)
+    d.load.use_forever_spec, d.load.forever_spec = false, { multi = { [e[2]] = true } }
+    byId[d.id] = d
+    made[#made + 1] = d
+  end
+end
+
+-- group id, parent, ordered children, y offset
+local TREE = {
+  { "Fury HUD - Guide", "Fury Warrior HUD", { "Fury HUD - Next Steps", "Fury HUD - Procs & Burst" } },
+  { "Fury HUD - Overview", "Fury Warrior HUD", { "Fury HUD - Abilities", "Fury HUD - Resource Bars" }, OVERVIEW_DROP },
+  { "Fury HUD - Abilities", "Fury HUD - Overview", { "Fury HUD - Ability Lane", "Fury HUD - Cooldowns",
+    "Fury HUD - Self Lane", "Fury HUD - Debuff Lane", "Fury HUD - Stance" } },
+  { "Fury HUD - Resource Bars", "Fury HUD - Overview", { "Fury HUD - Health", "Fury HUD - Rage" } },
+  { "Prot HUD - Resource Bars", "Protection Warrior HUD", { "Prot HUD - Health", "Prot HUD - Rage" } },
+}
 for _, e in ipairs(TREE) do
-  local id = e[1]
-  if not byId[id] then
+  if not byId[e[1]] then
     local g = copy(template)
-    g.id, g.uid, g.conditions = id, "HUD" .. stableUid(id):sub(1, 8), {}
+    g.id, g.uid, g.conditions = e[1], stableUid(e[1]), {}
     g.actions = { init = {}, start = {}, finish = {} }
-    byId[id] = g
+    byId[g.id] = g
     made[#made + 1] = g
   end
 end
 for _, e in ipairs(TREE) do
-  local id, parent, kids, y = e[1], e[2], e[3], e[4]
-  local g = byId[id]
-  if false then
-    g = copy(template)
-    g.id, g.uid, g.conditions = id, "HUD" .. stableUid(id):sub(1, 8), {}
-    g.actions = { init = {}, start = {}, finish = {} }
-    byId[id] = g
-    made[#made + 1] = g
-  end
-  g.parent, g.xOffset, g.yOffset, g.controlledChildren = parent, 0, y or 0, {}
-  for _, k in ipairs(kids) do
-    local c = assert(byId[k], id .. ": missing child " .. k)
-    c.parent = id
+  local g = byId[e[1]]
+  g.parent, g.xOffset, g.yOffset, g.controlledChildren = e[2], 0, e[4] or 0, {}
+  for _, k in ipairs(e[3]) do
+    assert(byId[k], e[1] .. ": missing child " .. k).parent = e[1]
     g.controlledChildren[#g.controlledChildren + 1] = k
   end
 end
-t.d.controlledChildren = { "Warrior HUD - Guide", "Warrior HUD - Overview" }
+byId["Fury Warrior HUD"].controlledChildren = { "Fury HUD - Guide", "Fury HUD - Overview" }
+local prot = assert(byId["Protection Warrior HUD"])
+table.insert(prot.controlledChildren, "Prot HUD - Resource Bars")
+t.d.controlledChildren = { "Fury Warrior HUD", "Protection Warrior HUD" }
 
 local out = {}
 for _, d in ipairs(t.c) do if not DROP[d.id] then out[#out + 1] = d end end
-for _, g in ipairs(made) do out[#out + 1] = g end
+for _, d in ipairs(made) do out[#out + 1] = d end
 t.c = out
--- Every aura must sit in a group that exists and lists it.
+-- Every aura must sit in a group that exists and lists it, and every group must list only real auras.
 local ids, uids = { [t.d.id] = t.d }, { [t.d.uid] = true }
 for _, d in ipairs(t.c) do assert(not ids[d.id], "duplicate " .. d.id); ids[d.id] = d; assert(not uids[d.uid], "uid clash " .. d.id); uids[d.uid] = true end
-for _, d in ipairs(t.c) do
-  local p = assert(ids[d.parent], d.id .. ": parent " .. tostring(d.parent) .. " missing")
-  local listed = false
-  for _, c in ipairs(p.controlledChildren) do if c == d.id then listed = true end end
-  assert(listed, d.id .. " is not listed by " .. d.parent)
+for _, d in ipairs({ t.d, unpack(t.c) }) do
+  for _, c in ipairs(d.controlledChildren or {}) do assert(ids[c] and ids[c].parent == d.id, d.id .. " lists " .. c .. " wrongly") end
+  if d ~= t.d then
+    local p = assert(ids[d.parent], d.id .. ": parent " .. tostring(d.parent) .. " missing")
+    local listed = false
+    for _, c in ipairs(p.controlledChildren) do if c == d.id then listed = true end end
+    assert(listed, d.id .. " is not listed by " .. d.parent)
+  end
 end
 local s = encode(t)
 assert(#decode(s).c == #t.c, "round trip failed")
-io.stderr:write(("ok: %s regrouped, %d auras (%d groups made, Overview %dpx), %d chars\n"):format(t.d.id, #t.c, #made, OVERVIEW_DROP, #s))
+io.stderr:write(("ok: %s, Fury regrouped (Overview %dpx), bars per spec, %d auras, %d chars\n"):format(t.d.id, OVERVIEW_DROP, #t.c, #s))
 io.write(s)
