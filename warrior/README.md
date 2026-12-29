@@ -150,7 +150,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `cdgray.lua` | Icons on cooldown also turn grayscale (opacity unchanged) |
 | `glowstyle.lua` | Glow colours by kind, and the Heroic Strike / Cleave queue cues in the middle slot (split icon code kept switched off for Lite) |
 | `glowdemo.lua` | Builds the [glow demo](glow-demo/README.md): labeled samples of every glow style, thickness and speed |
-| `nextpress.lua` | Fury only: the big "next press" icon above the ability lane. Rebuilt from scratch on each run |
+| `nextpress.lua` | Fury only: the big "next press" icon above the ability lane; Berserker-only picks show greyed without glow until you're in Berserker Stance. Rebuilt from scratch on each run; run `glowstyle.lua` and `stancehint.lua` after it |
 | `stancehint.lua` | Fury only: the side slot beside the Next icon (Berserker Stance hint, else Bloodrage, else the Heroic Strike / Cleave queue reminder). Run after `glowstyle.lua`. Rebuilt on each run |
 | `groups.lua` | Sorts every aura of a spec into named groups (Guide, Rotation, Cooldowns, ...). Fails if any aura would stay loose |
 | `burst.lua` | Fury only: the BURST text (Death Wish ready plus a damage multiplier or attack power rise). Rebuilt on each run |

@@ -42,6 +42,9 @@ around, because every ability has a fixed slot.
   pops up in the middle slot when it's time to queue, and goes away once you do.
 - **Next press (Fury):** a big icon above the ability lane with the single top
   priority usable right now.
+- **Stance first (Fury):** if the next press needs Berserker Stance, Next
+  shows it greyed with no glow and the Berserker Stance icon glows; it lights
+  up once you switch.
 - **Side slot (Fury):** beside Next, a Berserker Stance icon when a
   Berserker-only press is ready but you're in another stance; otherwise
   Bloodrage when it's ready; otherwise the Heroic Strike / Cleave queue reminder.

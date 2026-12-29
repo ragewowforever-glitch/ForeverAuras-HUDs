@@ -3,6 +3,10 @@
 -- icon above the ability lane showing the top priority that's usable right now, in the same order as
 -- the lane glows (Whirlwind > Execute > Bloodthirst > Reckless Swings > Berserker Rage). Five icons in
 -- one spot whose rules exclude each other; each keeps its lane icon's glow colour. Combat only.
+-- Whirlwind and Berserker Rage need Berserker Stance. When one is off cooldown but you're in another
+-- stance it still takes its place in Next, greyed out and without its glow (the side slot's Berserker
+-- Stance icon glows instead); lower priorities wait. Once it's usable it shows in colour with its glow.
+-- Run glowstyle.lua and stancehint.lua after this.
 local libdir, infile = arg[1], arg[2]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -77,6 +81,22 @@ local usable = {
 -- Bloodthirst and Execute need a target, as on their lane icons.
 assert(usable.Bloodthirst.trigger.use_targetRequired and usable.Execute.trigger.use_targetRequired)
 local ORDER = { { "Whirlwind", ww }, { "Execute", ex }, { "Bloodthirst", bt }, { "Reckless Swings", rs }, { "Berserker Rage", br } }
+-- Berserker-only spells: "ready but wrong stance" counts as their turn.
+local function cdReady(lane, spell)
+  for _, tr in ipairs(lane.triggers) do
+    if tr.trigger.event == "Cooldown Progress (Spell)" and tr.trigger.spellName == spell then
+      local c = copy(tr); c.trigger.genericShowOn, c.trigger.use_genericShowOn = "showOnReady", true; return c
+    end
+  end
+  error(lane.id .. ": no cooldown trigger")
+end
+local WRONG_STANCE
+for _, tr in ipairs(ww.triggers) do
+  local c = tr.trigger.custom or ""
+  if tr.trigger.type == "custom" and c:match("wrong stance") and c:match("%[19%] = true }") then WRONG_STANCE = copy(tr) end
+end
+assert(WRONG_STANCE, "Whirlwind has no wrong-stance trigger; run stance.lua first")
+local LOCKED = { Whirlwind = cdReady(ww, "Whirlwind"), ["Berserker Rage"] = cdReady(br, "Berserker Rage") }
 local NEXT_SIZE, NEXT_Y = 64, 178
 for i, entry in ipairs(ORDER) do
   local name, lane = entry[1], entry[2]
@@ -84,19 +104,40 @@ for i, entry in ipairs(ORDER) do
   d.id = ("Next: %s (Fury HUD)"):format(name)
   -- Trigger 1 is the spell itself (the icon comes from it); then every higher priority, which must
   -- not be usable.
-  local trs, parts = { copy(usable[name]) }, { "t[1]" }
+  local trs = { copy(usable[name]) }
+  local ws
+  local function wrongStance() if not ws then trs[#trs + 1] = copy(WRONG_STANCE); ws = #trs end return ws end
+  -- "Its turn": usable, or (Berserker-only) ready while in another stance.
+  local function turn(spell, u)
+    if not LOCKED[spell] then return ("t[%d]"):format(u) end
+    local w = wrongStance()
+    trs[#trs + 1] = copy(LOCKED[spell])
+    return ("(t[%d] or (t[%d] and t[%d]))"):format(u, w, #trs), #trs
+  end
+  local own, cdIndex = turn(name, 1)
+  local parts = { own }
   for j = 1, i - 1 do
     trs[#trs + 1] = copy(usable[ORDER[j][1]])
-    parts[#parts + 1] = ("not t[%d]"):format(#trs)
+    parts[#parts + 1] = "not " .. turn(ORDER[j][1], #trs)
   end
   setTriggers(d, trs, "function(t) return " .. table.concat(parts, " and ") .. " end")
+  -- The cooldown trigger is active whenever the spell is ready, so it always has the icon.
+  d.iconSource = cdIndex or -1
   d.xOffset, d.yOffset, d.width, d.height = 0, NEXT_Y, NEXT_SIZE, NEXT_SIZE
   d.conditions, d.actions = {}, { init = {}, start = {}, finish = {} }
   d.load = copy(LOAD)
   d.alpha, d.desaturate = 1, false
   d.anchorFrameType, d.anchorPoint, d.selfPoint, d.anchorFrameFrame = "SCREEN", "CENTER", "CENTER", nil
   -- Keep the lane icon's glow, always on, so the colour still says what kind of press it is.
-  for _, sr in ipairs(d.subRegions or {}) do if sr.type == "subglow" then sr.glow = true end end
+  local glowIndex
+  for k, sr in ipairs(d.subRegions or {}) do if sr.type == "subglow" then sr.glow = true; glowIndex = k end end
+  -- Not usable yet (only for the Berserker-only ones: waiting on the stance): grey, no glow.
+  if LOCKED[name] then
+    local changes = { { property = "desaturate", value = true } }
+    if glowIndex then changes[2] = { property = ("sub.%d.glow"):format(glowIndex), value = false } end
+    d.conditions[1] = { check = { trigger = 1, variable = "show", value = 0 }, changes = changes }
+  end
+  io.stderr:write(("  ~ %s: %s\n"):format(d.id, d.triggers.customTriggerLogic))
   add(d)
 end
 

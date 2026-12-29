@@ -40,6 +40,12 @@ usable right now, in the same order as the lane glows: Whirlwind > Execute >
 Bloodthirst > Reckless Swings > Berserker Rage. It keeps that ability's glow
 colour, and shows only in combat.
 
+
+**Stance first.** Whirlwind and Berserker Rage need Berserker Stance. If one
+is off cooldown while you're in another stance, Next still shows it, but
+greyed out and without its glow, and the Berserker Stance icon beside it
+glows. Switch stance and Next lights up in colour with its glow. Lower
+priorities such as Bloodthirst wait until then.
 ## Side slot: stance, Bloodrage, then queue
 
 The slot to the right of the Next icon (same 64px size) shows one of these,
