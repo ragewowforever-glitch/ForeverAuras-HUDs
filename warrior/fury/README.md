@@ -66,17 +66,14 @@ is your press.
 2. **Heroic Strike** (orange glow, one enemy in melee) or **Cleave** (green
    glow, two or more) when it's time to queue: the same rules as the queue cue
    in the ability lane.
-## BURST banner
+## Proc lane
 
-The proc lane above the ability lane is a **BURST** banner: while Enrage or
-Crusader (Holy Strength) is up, a strip of that proc's icon with BURST in big
-orange letters and a glow. That's the moment for Death Wish, Blood Fury and
-trinkets.
+Above the ability lane, one small icon per buff that comes to you: **Enrage**,
+**Flurry** and **Crusader** (Holy Strength), centred. It's an Aura (Modern)
+display, the only kind that can see your buffs in combat.
 
-It's built as an Aura (Modern) display, the only kind that can see your buffs
-in combat. An earlier version read the character sheet's damage multiplier and
-attack power, but the client hides those in combat (the debug readout showed
-HIDDEN), so it never fired.
+An earlier BURST alert read the character sheet's damage multiplier and attack
+power, but the client hides those in combat, so it never fired and was removed.
 
 ## Cues
 
