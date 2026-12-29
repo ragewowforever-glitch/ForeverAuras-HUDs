@@ -47,11 +47,11 @@ for _, d in ipairs(out) do if d.parent == "Fury HUD - Guide" then d.parent = nex
 group("Fury HUD - Procs & Burst", { "Damage Procs (Fury HUD)", "Burst (Fury HUD)", "Burst setup (Fury HUD)" })
 for _, id in ipairs({ "Damage Procs (Fury HUD)", "Burst (Fury HUD)", "Burst setup (Fury HUD)" }) do take(id, "Fury HUD - Procs & Burst") end
 
--- Resource bars under the proc lane (its bottom edge is at 116 - 16 = 100): 8px gap.
+-- Resource bars under the proc lane (its bottom edge is at 116 - 16 = 100), PROC_GAP below it.
 local procs = get("Damage Procs (Fury HUD)")
-local GAP = 8
+local GAP, PROC_GAP = 8, 14
 local health, rage = get("Fury HUD - Health"), get("Fury HUD - Rage")
-local hTop = procs.yOffset - procs.height / 2 - GAP
+local hTop = procs.yOffset - procs.height / 2 - PROC_GAP
 local hY = hTop - health.height / 2
 local rY = hY - (health.yOffset - rage.yOffset)
 group("Fury HUD - Resource Bars", { "Fury HUD - Health", "Fury HUD - Rage" })
