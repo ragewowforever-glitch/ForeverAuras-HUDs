@@ -12,9 +12,9 @@ local function encode(t)
 end
 local t = decode(io.open(infile):read("*a"):gsub("%s+$", ""))
 local function c4(c) return c and ("{%.2f, %.2f, %.2f, %.2f}"):format(c[1], c[2], c[3], c[4] or 1) or "nil" end
--- Green health and red rage (80% of pure) on a flat white texture.
--- Toned down 20% from pure (0, 1, 0) / (1, 0, 0).
-local BRIGHT = { Health = { 0, 0.8, 0, 1 }, Rage = { 0.8, 0, 0, 1 } }
+-- Green health and red rage (60% of pure) on a flat white texture.
+-- Toned down 40% from pure (0, 1, 0) / (1, 0, 0).
+local BRIGHT = { Health = { 0, 0.6, 0, 1 }, Rage = { 0.6, 0, 0, 1 } }
 local TEXTURE = { Health = "Clean", Rage = "Clean" }
 for _, d in ipairs(t.c) do
   if d.triggers and d.triggers[1] and d.triggers[1].trigger.type == "secretAura" then
