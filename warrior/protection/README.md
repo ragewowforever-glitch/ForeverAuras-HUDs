@@ -11,7 +11,8 @@ main talent tree.
 | Proc lane (top) | Holy Strength, Blood Fury, Death Wish, Recklessness, Mighty Rage and other damage buffs while active |
 | Ability lane | Revenge, Heroic Strike / Cleave, Shield Slam |
 | Left of the bars | Bloodrage, Shield Block |
-| Bars | Health (percent), Rage (number) |
+| Bars (shared) | Health (percent), Rage (number) |
+| Left of the cooldown lanes | Current stance (large icon) |
 | Right of the bars | Sunder Armor (stack count), Thunder Clap, Demoralizing Shout |
 | Offensive lane (under the bars) | Blood Fury, Retaliation, Recklessness (shortest to longest cooldown) |
 | Defensive lane (bottom) | Taunt, Trinket 1, Trinket 2, Challenging Shout, Shield Wall (shortest to longest cooldown) |

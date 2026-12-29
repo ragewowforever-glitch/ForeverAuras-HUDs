@@ -1,6 +1,8 @@
 -- Usage: luajit merge.lua <libdir> <fury.txt> <protection.txt> > warrior.txt
 -- Puts both spec HUDs under one "Warrior HUD" group. Each spec group keeps its own
 -- specialization load option, so only the matching HUD shows.
+-- The health and rage bars are shared: the Fury string's bars move up into "Warrior HUD" as
+-- "Warrior HUD - Health" / "Warrior HUD - Rage", and the Protection copies are dropped.
 local libdir, furyFile, protFile = arg[1], arg[2], arg[3]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -20,7 +22,39 @@ top.load = { use_class = true, class = { single = "WARRIOR", multi = {} }, size 
 top.xOffset, top.yOffset = specs[1].d.xOffset, specs[1].d.yOffset
 top.controlledChildren = {}
 
+-- Shared bars: taken from the Fury string, dropped from both spec groups.
+local SHARED = { Health = true, Rage = true }
+local shared = {}
+for si, s in ipairs(specs) do
+  local prefix = si == 1 and "Fury HUD - " or "Prot HUD - "
+  local kept = {}
+  for _, d in ipairs(s.c) do
+    local kind = d.id:sub(1, #prefix) == prefix and d.id:sub(#prefix + 1)
+    if kind and SHARED[kind] and d.parent == s.d.id then
+      if si == 1 then
+        d.id, d.parent = ID .. " - " .. kind, ID
+        local load = d.load or {}
+        load.use_forever_spec, load.forever_spec = nil, nil
+        d.load = load
+        shared[#shared + 1] = d
+      end
+      for i, n in ipairs(s.d.controlledChildren) do
+        if n == prefix .. kind then table.remove(s.d.controlledChildren, i); break end
+      end
+    else
+      kept[#kept + 1] = d
+    end
+  end
+  s.c = kept
+end
+assert(#shared == 2, "expected the Fury health and rage bars")
+
 local children, seen = {}, { [ID] = true }
+for _, d in ipairs(shared) do
+  top.controlledChildren[#top.controlledChildren + 1] = d.id
+  seen[d.id] = true
+  children[#children + 1] = d
+end
 for _, s in ipairs(specs) do
   assert(s.d.xOffset == top.xOffset and s.d.yOffset == top.yOffset, "spec HUDs must share a position")
   s.d.parent = ID

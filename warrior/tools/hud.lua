@@ -27,14 +27,18 @@ for _, d in ipairs(t.c) do
       -- Pure white texture so the colour shows at full strength ("Clean" is a grey gradient, about 75% bright).
       d.barColor, d.texture = BRIGHT[kind], TEXTURE[kind]
       d.textureSource, d.textureInput = "Picker", "Interface\\AddOns\\ForeverAuras\\Media\\Textures\\Square_FullWhite"
-      -- No out-of-combat fade on the bars: with secret health and rage in combat it kept them at 40%.
-      local kept = {}
+      -- Out-of-combat fade (40%), like the icons: trigger 2 is the in-combat check.
+      local combat
+      for k, tr in ipairs(d.triggers) do if tr.trigger.event == "Conditions" and tr.trigger.use_incombat then combat = k end end
+      local has = false
       for _, c in ipairs(d.conditions or {}) do
-        local fade = c.check and c.check.variable == "show" and c.check.value == 0
-          and c.changes and c.changes[1] and c.changes[1].property == "alpha"
-        if not fade then kept[#kept + 1] = c end
+        if c.check and c.check.variable == "show" and c.check.value == 0 then has = true end
       end
-      d.conditions = kept
+      if combat and not has then
+        d.conditions = d.conditions or {}
+        d.conditions[#d.conditions + 1] = { check = { trigger = combat, variable = "show", value = 0 },
+          changes = { { property = "alpha", value = 0.4 } } }
+      end
     end
     io.stderr:write(("%s: bar %s, background %s, texture %s\n"):format(d.id, c4(d.barColor), c4(d.backgroundColor), tostring(d.texture)))
   end

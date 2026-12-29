@@ -54,6 +54,10 @@ Both HUDs sit at Y = -240, centered left to right:
 - **Proc lane:** Enrage, Flurry, Holy Strength (Crusader), Death Wish,
   Recklessness, Blood Fury and Mighty Rage while active on you, centered above
   the ability lane.
+- **Stance:** a large icon of your current stance left of the cooldown lane(s).
+  Abilities your stance can't use are greyed out.
+- **Shared bars:** one health and rage bar pair for both specs, in the Warrior HUD
+  group itself. It fades to 40% out of combat like the icons.
 - **No tooltips.**
 
 To move a HUD, select its group in `/fa` and drag it, or set its Y offset.
@@ -89,7 +93,14 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `prot.lua` | Protection only: two cooldown lanes and the WoWSims-based cues (Shield Block, Shield Wall, Blood Fury, debuff refresh, Thunder Clap AoE). Run after `cues.lua`: `luajit prot.lua <libdir> protection/import.txt fury/import.txt` |
 | `cues.lua` | Adds the rage cues (Heroic Strike, Cleave, Bloodrage), the Sunder cues, the Execute glow and the proc lane |
 | `modernglow.lua` | Makes glow conditions on Aura (Modern) icons survive import. Run on each spec string after `cues.lua` and `prot.lua` |
-| `merge.lua` | Builds `import.txt` from the two spec strings |
+| `stance.lua` | Greys out abilities you can't use in your current stance, and adds the large current-stance icon |
+| `merge.lua` | Builds `import.txt` from the two spec strings. The health and rage bars come from the Fury string and are shared |
+
+The spec strings already contain every step, and each script is safe to re-run.
+After editing a spec string, rebuild the combined string with
+`luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > import.txt`.
+For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, then `merge.lua`.
 
 Edit the spec strings, then rebuild the combined one:
 

@@ -11,7 +11,8 @@ talent tree.
 | Proc lane (top) | Enrage, Flurry, Holy Strength, Death Wish, Recklessness, Blood Fury, Mighty Rage while active |
 | Ability lane | Reckless Swings, Whirlwind, Execute / Heroic Strike / Cleave, Bloodthirst, Berserker Rage, then the Cleave cue slot |
 | Left of the bars | Bloodrage |
-| Bars | Health (percent), Rage (number) |
+| Bars (shared) | Health (percent), Rage (number) |
+| Left of the cooldown lane | Current stance (large icon) |
 | Right of the bars | Sunder Armor (stack count) |
 | Cooldown lane (bottom) | Blood Fury, Death Wish, Recklessness, Retaliation |
 
