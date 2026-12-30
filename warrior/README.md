@@ -130,7 +130,7 @@ Protection is grouped the same way (nothing moved):
 
 | Group (Protection) | Holds |
 | --- | --- |
-| Prot HUD - Abilities | Ability Lane; Cooldowns (offensive and defensive lanes and their glows); Self Lane (Shield Block, Bloodrage and their cues); Debuff Lane (Sunder, Thunder Clap, Demoralizing Shout with their cues); Stance |
+| Prot HUD - Abilities | Ability Lane; Cooldowns (offensive and defensive lanes and their glows); Self Lane (Shield Block, Bloodrage and their cues); Debuff Lane (Sunder, Thunder Clap, Demoralizing Shout, shown while applied); Stance |
 | Prot HUD - Procs | Enrage, Flurry, Crusader, Shield Block |
 | Prot HUD - Resource Bars | Health and rage bars |
 
@@ -168,7 +168,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `swap.lua` | Swaps the positions of two auras, such as two ability lane slots |
 | `prot.lua` | Protection only: two cooldown lanes and the WoWSims-based cues (Shield Block, Shield Wall, Blood Fury, debuff refresh, Thunder Clap AoE). Run after `cues.lua`: `luajit prot.lua <libdir> protection/import.txt fury/import.txt` |
 | `cues.lua` | Adds the rage cues (Heroic Strike, Cleave, Bloodrage), the Sunder cues, the Execute glow and the proc lane |
-| `prottune.lua` | Protection only: Shield Block cue on the buff, Shield Slam stand-in until learned, proc lane, glow colors by role. Run after `glowstyle.lua`: `luajit tools/prottune.lua <libdir> protection/import.txt` |
+| `prottune.lua` | Protection only: Shield Block cue on the buff, Shield Slam stand-in until learned, proc lane, debuffs shown only while applied, glow colors by role. Run after `glowstyle.lua`: `luajit tools/prottune.lua <libdir> protection/import.txt` |
 | `modernglow.lua` | Makes glow conditions on Aura (Modern) icons survive import. Run on each spec string after `cues.lua` and `prot.lua` |
 | `stance.lua` | Greys out abilities you can't use in your current stance, and adds the current-stance icon |
 | `stacktext.lua` | Big (24px), centered stack number on the Sunder Armor icons |

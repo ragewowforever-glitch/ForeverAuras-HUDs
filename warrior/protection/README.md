@@ -23,7 +23,7 @@ lanes, with the current stance on the left.
 | Left of the bars | Bloodrage, Shield Block |
 | Bars | Health (percent), Rage (number) |
 | Left of the cooldown lanes | Current stance (icon, cooldown size) |
-| Right of the bars | Sunder Armor (stack count), Thunder Clap, Demoralizing Shout |
+| Right of the bars | Sunder Armor (stack count), Thunder Clap, Demoralizing Shout, each shown only while on your target (no glow: a missing icon means apply it) |
 | Offensive lane (under the bars) | Blood Fury, Retaliation, Recklessness (shortest to longest cooldown) |
 | Defensive lane (bottom) | Taunt, Trinket 1, Trinket 2, Challenging Shout, Shield Wall (shortest to longest cooldown) |
 
@@ -44,12 +44,12 @@ lanes, with the current stance on the left.
 | Heroic Strike (middle slot, orange) | Rage is 20+, fewer than 2 enemies are in melee, and nothing is queued |
 | Cleave (middle slot, green) | Rage is 40+, 2 or more enemies are in melee, and nothing is queued |
 | Bloodrage | Ready and rage is below 90 |
-| Sunder Armor | Missing from your target, below 5 stacks, or under 10 s left |
-| Thunder Clap | Missing from your target or under 6 s left, or ready with 3+ enemies in melee |
-| Demoralizing Shout | Missing from your target or under 6 s left |
 | Shield Block | Your Shield Block buff is missing and Shield Block is usable |
 | Blood Fury | Ready |
 | Shield Wall | Ready and your health is under 35%, or ready while your target has Enrage, Frenzy or Berserk |
+
+Sunder Armor, Thunder Clap and Demoralizing Shout have no cue: their icon is
+missing when they aren't on your target.
 
 Cues only run in combat. Enemies are counted from nameplates: hostile,
 in-combat enemy nameplates within Sunder Armor range. **Enemy nameplates must be
@@ -84,7 +84,7 @@ is what those rules aim for.
 | Color | For |
 |---|---|
 | Yellow | Offensive: Revenge, Shield Slam, Blood Fury |
-| Orange | Heroic Strike; threat: Sunder Armor, Thunder Clap, Demoralizing Shout |
+| Orange | Heroic Strike |
 | Green | Cleave |
 | Red | Rage: Bloodrage |
 | Turquoise | Defensive: Shield Block, Shield Wall |

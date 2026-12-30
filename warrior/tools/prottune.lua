@@ -8,6 +8,7 @@
 -- * Glow colours by role: offensive yellow (Revenge, Shield Slam, Blood Fury), Heroic Strike orange,
 --   Cleave green, rage red (Bloodrage), threat orange (Sunder, Thunder Clap, Demoralizing Shout),
 --   defensive turquoise (Shield Block, Shield Wall). Each glow keeps its own opacity.
+-- * Debuff lane: Sunder Armor, Thunder Clap, Demoralizing Shout only while applied, no glows or cues.
 local libdir, infile = arg[1], arg[2]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -78,6 +79,18 @@ end]], debuffType = "HELPFUL", names = {}, unit = "player" }, untrigger = {} } }
   byId[STAND] = d
   table.insert(get(slam.parent).controlledChildren, STAND)
   io.stderr:write("  + " .. STAND .. "\n")
+end
+
+-- Debuff lane: Sunder Armor, Thunder Clap and Demoralizing Shout show only while on the target, with
+-- no glow; a missing icon is the hint to apply it. Their missing, low-stacks and AoE cues go.
+for _, id in ipairs({ "Sunder Armor missing cue", "Sunder Armor low stacks cue", "Thunder Clap missing cue",
+  "Demoralizing Shout missing cue", "Thunder Clap AoE cue" }) do remove(id .. " (Prot HUD)") end
+for _, id in ipairs({ "Sunder Armor", "Thunder Clap", "Demoralizing Shout" }) do
+  local d = get(id .. " (Prot HUD)")
+  d.conditions = {}
+  for i = #d.subRegions, 1, -1 do if d.subRegions[i].type == "subglow" then table.remove(d.subRegions, i) end end
+  if d.blizzardAuraDisplay then d.blizzardAuraDisplay.glow = false end
+  assert(d.triggers[1].trigger.secretShowOn == "showOnActive", id .. ": expected show while active")
 end
 
 for _, id in ipairs({ NEW, "Shield Wall boss enrage glow (Prot HUD)" }) do get(id).icon = false end

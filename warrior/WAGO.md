@@ -115,13 +115,13 @@ The best usable ability glows, and only one at a time:
 | **Cleave** | 25+ rage, 2+ enemies in melee | 40+ rage, 2+ enemies in melee |
 | **Execute** | Whenever usable | n/a |
 | **Bloodrage** | Ready and below 90 rage | Ready and below 90 rage |
-| **Sunder Armor** | Missing or below 5 stacks | Missing, below 5 stacks, or under 10 s left |
+| **Sunder Armor** | Missing or below 5 stacks | No cue: shown only while on the target |
 | **Death Wish, Blood Fury** | Ready while Enrage is on you | n/a |
 | **Blood Fury** | n/a | Ready |
 | **Shield Block** | n/a | Your Shield Block buff is missing and Shield Block is usable |
 | **Shield Wall** | n/a | Ready and under 35% health, or ready while your target is enraged (Enrage, Frenzy, Berserk) |
-| **Thunder Clap** | n/a | Missing or under 6 s left, or ready with 3+ enemies in melee |
-| **Demoralizing Shout** | n/a | Missing or under 6 s left |
+| **Thunder Clap** | n/a | No cue: shown only while on the target |
+| **Demoralizing Shout** | n/a | No cue: shown only while on the target |
 
 Heroic Strike and Cleave cues stop as soon as you queue them.
 
@@ -133,9 +133,8 @@ Heroic Strike and Cleave cues stop as soon as you queue them.
 - **Protection priorities and cues** follow WoWSims Forever's default
   Protection rotation
   ([`ui/specs/warrior/protection/apls/default.apl.json`](https://github.com/wowsims/forever/blob/master/ui/specs/warrior/protection/apls/default.apl.json)):
-  Revenge before Shield Slam, Shield Block at 40 rage, Shield Wall under 35%
-  health, Thunder Clap and Demoralizing Shout refreshed at 6 seconds, Sunder
-  refreshed at 10 seconds, and Heroic Strike at 20 / Cleave at 40 rage.
+  Revenge before Shield Slam, Shield Wall under 35% health, and Heroic Strike
+  at 20 / Cleave at 40 rage.
 - **Built for WoW Forever's client.** It hides rage, health, cooldown times and
   buffs from addons in combat, and the HUD works within that: rage and health
   cues use opacity curves, and buff and debuff tracking uses ForeverAuras'
