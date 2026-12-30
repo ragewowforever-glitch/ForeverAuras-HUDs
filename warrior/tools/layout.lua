@@ -9,7 +9,7 @@
 --     Fury HUD - Resource Bars: Fury HUD - Health, Fury HUD - Rage
 -- Then the top group holds three parts, each switched on and off by hand in /fa:
 --   Fury Guide HUD (from guide.lua), Fury Overview HUD, Protection Overview HUD.
--- Protection gets the same grouping (Abilities, Procs, Resource Bars); nothing moves. The shared bars become one copy per spec (each
+-- Protection gets the same grouping (Abilities, Resource Bars); nothing moves. The shared bars become one copy per spec (each
 -- loads only for its spec). Fails if anything would be left out.
 local libdir, infile, guidefile = arg[1], arg[2], arg[3]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
@@ -94,7 +94,7 @@ for _, e in ipairs(TREE) do
   end
 end
 byId["Fury Warrior HUD"].controlledChildren = { "Fury HUD - Abilities", "Fury HUD - Procs & Burst", "Fury HUD - Resource Bars" }
-byId["Protection Warrior HUD"].controlledChildren = { "Prot HUD - Abilities", "Prot HUD - Procs", "Prot HUD - Resource Bars" }
+byId["Protection Warrior HUD"].controlledChildren = { "Prot HUD - Abilities", "Prot HUD - Resource Bars" }
 
 local out = {}
 for _, d in ipairs(t.c) do if not DROP[d.id] then out[#out + 1] = d end end

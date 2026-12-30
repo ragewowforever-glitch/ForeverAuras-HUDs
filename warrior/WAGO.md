@@ -65,8 +65,8 @@ around, because every ability has a fixed slot.
   visible, just quiet.
 - **Debuffs on your target:** Sunder Armor with a big, centered stack count and a
   radial timer swipe, no clutter text.
-- **Proc lane** above the abilities: Enrage, Flurry, Holy Strength (Crusader),
-  Death Wish, Recklessness, Blood Fury and Mighty Rage while they're active.
+- **Proc lane** (Fury) above the abilities: Enrage, Flurry, Holy Strength
+  (Crusader) while they're active.
 - **Trinkets** with a Use effect (Protection), using the trinket's own icon.
 - **Current stance:** an icon left of the cooldown lanes, and any ability
   your stance can't use is greyed out (Revenge, Shield Block, Shield Wall and
@@ -88,10 +88,9 @@ around, because every ability has a fixed slot.
 
 | Where | What |
 |---|---|
-| Proc lane (top) | Damage buffs while active |
 | Ability lane | Shield Block, Revenge, Heroic Strike / Cleave, Shield Slam, Thunder Clap |
-| Left of the bars | Current stance (glows in combat outside Defensive Stance) |
-| Right of the bars | Sunder Armor (stacks); Thunder Clap and Demoralizing Shout debuffs, small and stacked |
+| Left of the bars | Current stance, only while not in Defensive Stance |
+| Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout: green check when on the target, dimmed with a red X when missing |
 | Offensive lane | Bloodrage, Blood Fury, Retaliation, Recklessness |
 | Utility lane | Shield Bash, Berserker Rage, Concussion Blow, Disarm |
 | Defensive lane (bottom) | Taunt, Mocking Blow, Last Stand, Shatter Curse (Orc), trinkets, Challenging Shout, Shield Wall |

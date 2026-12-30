@@ -4,7 +4,7 @@
 --   while the buff is MISSING (like the Sunder missing cue, on you), glowing while Shield Block is
 --   usable. Replaces the two older cues (rage 40+ / Revenge not usable), which guessed.
 -- * Shield Wall boss enrage glow: its own icon off (it drew the boss's Enrage icon over Shield Wall).
--- * Proc lane: buffs that come to you, plus Shield Block: Enrage, Flurry, Holy Strength, Shield Block.
+-- * No proc lane.
 -- * Glow colours by role: offensive yellow (Revenge, Shield Slam, Blood Fury), Heroic Strike orange,
 --   Cleave green, rage red (Bloodrage), threat orange (Sunder, Thunder Clap, Demoralizing Shout),
 --   defensive turquoise (Shield Block, Shield Wall). Each glow keeps its own opacity.
@@ -210,9 +210,51 @@ at("Thunder Clap (Prot HUD)", LANE, 2 * AB, 0, AB_SIZE)
 -- small to its right, together as tall as Sunder.
 local BAR_Y, SIDE_X, SMALL = 4, 160, 20
 at("Current Stance (Prot HUD)", "Prot HUD - Stance", -SIDE_X, BAR_Y, ICON)
-local smallX = SIDE_X + ICON / 2 + 4 + SMALL / 2
-at("Thunder Clap debuff (Prot HUD)", "Prot HUD - Debuffs", smallX, BAR_Y + (ICON - SMALL) / 2, SMALL)
-at("Demoralizing Shout debuff (Prot HUD)", "Prot HUD - Debuffs", smallX, BAR_Y - (ICON - SMALL) / 2, SMALL)
+-- Right of the bars, one row: Sunder Armor, Thunder Clap, Demoralizing Shout, each as its own icon
+-- so you know which is which. On the target: full colour, Sunder with its stack count, the other two
+-- with a green check in the corner. Missing: the same icon dimmed, with a red X. Each spell is two
+-- Modern displays in the same spot, one shown while the debuff is active, one while it's missing.
+local DEB, BADGE = 34, 18
+local CHECK = "|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t"
+local CROSS = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:0|t"
+local function badge(d, text, dim)
+  d.icon, d.cooldown = true, false
+  d.color = dim and { 1, 1, 1, 0.4 } or { 1, 1, 1, 1 }
+  d.desaturate = dim and true or false
+  d.conditions = {}
+  for n = #(d.subRegions or {}), 1, -1 do if d.subRegions[n].type == "subglow" then table.remove(d.subRegions, n) end end
+  local b = d.blizzardAuraDisplay
+  b.glow, b.duration, b.maxIcons = false, false, 1
+  if text then
+    b.label, b.labelSize, b.labelOutline, b.labelColor = text, BADGE, "NONE", { 1, 1, 1, 1 }
+    b.labelAnchor, b.labelSelfPoint, b.labelX, b.labelY = "BOTTOMRIGHT", "CENTER", -3, 3
+    b.labelShadowColor, b.labelShadowX, b.labelShadowY = { 0, 0, 0, 1 }, 1, -1
+    b.elements, b.stacks = { "border", "label" }, false
+  else
+    b.label = nil
+    b.elements, b.stacks = { "border", "stack" }, true
+  end
+end
+for k, n in ipairs({ "Sunder Armor", "Thunder Clap", "Demoralizing Shout" }) do
+  local onId = k == 1 and "Sunder Armor (Prot HUD)" or (n .. " debuff (Prot HUD)")
+  local offId = n .. " missing (Prot HUD)"
+  local on = get(onId)
+  if not byId[offId] then
+    local d = copy(on)
+    d.id, d.uid = offId, ({ "PrSAmissing", "PrTCmissing", "PrDSmissing" })[k]
+    d.triggers[1].trigger.secretShowOn = "showOnMissing"
+    t.c[#t.c + 1] = d
+    byId[offId] = d
+    table.insert(get(on.parent).controlledChildren, offId)
+    io.stderr:write("  + " .. offId .. "\n")
+  end
+  get(offId).triggers[1].trigger.secretShowOn = "showOnMissing"
+  badge(on, k > 1 and CHECK or nil, false)
+  badge(get(offId), CROSS, true)
+  local x = 132 + 6 + DEB / 2 + (k - 1) * (DEB + 4)
+  at(onId, "Prot HUD - Debuffs", x, BAR_Y, DEB)
+  at(offId, "Prot HUD - Debuffs", x, BAR_Y, DEB)
+end
 -- Offensive and utility lanes side by side, 16px apart, under the bars.
 -- Their top edge stays at -31 (11px under the rage bar).
 local LANE_Y = -31 - CD_SIZE / 2
@@ -276,6 +318,8 @@ do
       changes = { { property = "sub.1.glow", value = true } } })
     io.stderr:write("  ~ Current Stance (Prot HUD): glow outside Defensive Stance\n")
   end
+  -- Shown only while you're not in Defensive Stance (trigger 3 is "wrong stance").
+  d.triggers.disjunctive, d.triggers.customTriggerLogic = "custom", "function(t) return t[1] and t[3] end"
   for _, sr in ipairs(d.subRegions) do
     if sr.type == "subglow" then
       sr.glowXOffset, sr.glowYOffset = -8.5, -8.5
@@ -304,8 +348,9 @@ for _, id in ipairs({ "Sunder Armor", "Thunder Clap debuff", "Demoralizing Shout
 end
 
 for _, id in ipairs({ NEW, "Shield Wall boss enrage glow (Prot HUD)" }) do get(id).icon = false end
-get("Damage Procs (Prot HUD)").triggers[1].trigger.auraRankSpellIDs = { "Enrage", "Flurry", "Holy Strength", "Shield Block" }
-get("Damage Procs (Prot HUD)").blizzardAuraDisplay.maxIcons = 4
+-- No proc lane on Protection.
+remove("Damage Procs (Prot HUD)")
+remove("Prot HUD - Procs")
 
 local YELLOW, ORANGE, GREEN, RED, TURQUOISE = { 1, 0.82, 0 }, { 1, 0.5, 0 }, { 0.3, 1, 0.2 }, { 1, 0.15, 0.1 }, { 0.2, 0.85, 1 }
 local ROLE = {
