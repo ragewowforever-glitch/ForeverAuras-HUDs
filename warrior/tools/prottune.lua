@@ -169,20 +169,40 @@ for n, c in ipairs(cds) do if c == OFF then table.insert(cds, n + 1, UTIL); brea
 --            [==== rage ====]
 --   [Bloodrage, Blood Fury, Retaliation, Recklessness] [Shield Bash, Berserker Rage, Concussion Blow, Disarm]  y -53
 --            [Taunt, trinkets, Challenging Shout, Last Stand, Shield Wall]  y -101 (centred, closes up)
-local ROW, ICON = 48, 44
+-- Sizes: ability lane 44px, cooldown lanes 37px (both 15% under the earlier 52 / 44); beside the
+-- bars 44px. Resizing scales glow offsets with the icon.
+local AB_SIZE, CD_SIZE, ICON = 44, 37, 44
+local ROW = CD_SIZE + 4
+local function resize(d, size)
+  if d.width and d.width ~= size then
+    local f = size / d.width
+    for _, sr in ipairs(d.subRegions or {}) do
+      if sr.type == "subglow" and sr.glowType == "Proc" then
+        sr.glowXOffset = math.floor((sr.glowXOffset or 0) * f * 2 + 0.5) / 2
+        sr.glowYOffset = math.floor((sr.glowYOffset or 0) * f * 2 + 0.5) / 2
+      end
+    end
+  end
+  d.width, d.height = size, size
+end
 local function at(id, parent, x, y, size, after)
   local d = move(id, parent, after)
   d.xOffset, d.yOffset = x, y
-  if size then d.width, d.height = size, size end
+  if size then resize(d, size) end
   return d
 end
 -- Ability lane.
 cd("Thunder Clap", { 17, 18 }, "PrAbilTClap")
-local AB = 56
-at("Shield Block (Prot HUD)", LANE, -2 * AB, 0, 52)
-at("Shield Block missing cue (Prot HUD)", LANE, -2 * AB, 0, 52)
-at("Thunder Clap (Prot HUD)", LANE, 2 * AB, 0, 52)
-for _, id in ipairs({ "Thunder Clap (Prot HUD)" }) do get(id).width, get(id).height = 52, 52 end
+-- The lane keeps its bottom edge (42) as the icons shrink.
+local AB = AB_SIZE + 4
+get(LANE).yOffset = 42 + AB_SIZE / 2
+at("Shield Block (Prot HUD)", LANE, -2 * AB, 0, AB_SIZE)
+at("Shield Block missing cue (Prot HUD)", LANE, -2 * AB, 0, AB_SIZE)
+at("Revenge (Prot HUD)", LANE, -AB, 0, AB_SIZE)
+at("Heroic Strike cue (Prot HUD)", LANE, 0, 0, AB_SIZE)
+at("Cleave cue (Prot HUD)", LANE, 0, 0, AB_SIZE)
+at("Shield Slam (Prot HUD)", LANE, AB, 0, AB_SIZE)
+at("Thunder Clap (Prot HUD)", LANE, 2 * AB, 0, AB_SIZE)
 -- Beside the bars: stance left, Sunder right, Thunder Clap and Demoralizing Shout debuffs stacked
 -- small to its right, together as tall as Sunder.
 local BAR_Y, SIDE_X, SMALL = 4, 160, 20
@@ -191,21 +211,26 @@ local smallX = SIDE_X + ICON / 2 + 4 + SMALL / 2
 at("Thunder Clap debuff (Prot HUD)", "Prot HUD - Debuffs", smallX, BAR_Y + (ICON - SMALL) / 2, SMALL)
 at("Demoralizing Shout debuff (Prot HUD)", "Prot HUD - Debuffs", smallX, BAR_Y - (ICON - SMALL) / 2, SMALL)
 -- Offensive and utility lanes side by side, 16px apart, under the bars.
-get(OFF).yOffset, get(UTIL).yOffset = -53, -53
-local HALF = 8 + ICON / 2
+-- Their top edge stays at -31 (11px under the rage bar).
+local LANE_Y = -31 - CD_SIZE / 2
+get(OFF).yOffset, get(UTIL).yOffset = LANE_Y, LANE_Y
+local HALF = 8 + CD_SIZE / 2
 for n, id in ipairs({ "Bloodrage", "Blood Fury", "Retaliation", "Recklessness" }) do
-  at(id .. " (Prot HUD)", OFF, -(HALF + (4 - n) * ROW), 0, ICON)
+  at(id .. " (Prot HUD)", OFF, -(HALF + (4 - n) * ROW), 0, CD_SIZE)
 end
-at("Bloodrage cue (Prot HUD)", OFF, get("Bloodrage (Prot HUD)").xOffset, 0, ICON)
+at("Bloodrage cue (Prot HUD)", OFF, get("Bloodrage (Prot HUD)").xOffset, 0, CD_SIZE)
 cd("Berserker Rage", { 19 }, "PrUtilBRage")
 for n, u in ipairs({ { "Shield Bash", { 17, 18 }, "PrUtilBash1" }, { "Berserker Rage" }, { "Concussion Blow", nil, "PrUtilConc1" }, { "Disarm", { 18 }, "PrUtilDisa1" } }) do
   cd(u[1], u[2], u[3])
-  at(u[1] .. " (Prot HUD)", UTIL, HALF + (n - 1) * ROW, 0, ICON)
+  at(u[1] .. " (Prot HUD)", UTIL, HALF + (n - 1) * ROW, 0, CD_SIZE)
 end
 -- Defensive lane, under both, centred (a dynamic group: it closes up around missing trinkets).
-get(DEF).yOffset = -53 - ROW
+-- 10px of extra space above the defensive lane.
+get(DEF).yOffset = LANE_Y - ROW - 10
 cd("Last Stand", nil, "PrDefLStand")
-at("Last Stand (Prot HUD)", DEF, 0, 0, ICON, "Challenging Shout (Prot HUD)")
+at("Last Stand (Prot HUD)", DEF, 0, 0, CD_SIZE, "Challenging Shout (Prot HUD)")
+for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), CD_SIZE) end end
+for _, id in ipairs({ "Shield Wall low health cue (Prot HUD)", "Shield Wall boss enrage glow (Prot HUD)" }) do resize(get(id), CD_SIZE) end
 -- Stand-ins sit right after their spell, in the same place.
 for _, s in ipairs({
   { "Shield Slam", "Interface\\Icons\\INV_Shield_05", { 23922, 23923, 23924, 23925 }, "PrSSlearn01" },
@@ -217,6 +242,34 @@ for _, s in ipairs({
   d.width, d.height, d.xOffset, d.yOffset = slot.width, slot.height, slot.xOffset, slot.yOffset
   d.anchorFrameType, d.anchorPoint, d.selfPoint, d.zoom = slot.anchorFrameType, slot.anchorPoint, slot.selfPoint, slot.zoom
 end
+-- Stance icon: a small turquoise glow, in combat, while you're not in Defensive Stance. Same glow
+-- as the ability lane (behind the icon, outside its edge), pulled in further so it stays small.
+do
+  local d, rev = get("Current Stance (Prot HUD)"), get("Revenge (Prot HUD)")
+  local has = false
+  for _, sr in ipairs(d.subRegions) do if sr.type == "subglow" then has = true end end
+  if not has then
+    local g
+    for _, sr in ipairs(rev.subRegions) do if sr.type == "subglow" then g = copy(sr) end end
+    g.glow = false -- turquoise from the role colours below
+    table.insert(d.subRegions, 1, g)
+    d.actions = d.actions or {}
+    d.actions.init = copy(rev.actions.init)
+    local tr = copy(stanceTpl)
+    local function fix(code) return (code:gsub("local allowed = { [^}]* }", "local allowed = { [18] = true }")) end
+    tr.trigger.custom = fix(tr.trigger.custom)
+    if tr.untrigger and tr.untrigger.custom then tr.untrigger.custom = fix(tr.untrigger.custom) end
+    d.triggers[3] = tr
+    table.insert(d.conditions, { check = { variable = "AND", checks = {
+      { trigger = 3, variable = "show", value = 1 }, { trigger = 2, variable = "show", value = 1 } } },
+      changes = { { property = "sub.1.glow", value = true } } })
+    io.stderr:write("  ~ Current Stance (Prot HUD): glow outside Defensive Stance\n")
+  end
+  for _, sr in ipairs(d.subRegions) do
+    if sr.type == "subglow" then sr.glowXOffset, sr.glowYOffset = -11, -11 end
+  end
+end
+
 -- The old Shield Block & Bloodrage group is empty now.
 local self = byId["Prot HUD - Shield Block & Bloodrage"]
 if self then
@@ -248,7 +301,7 @@ local ROLE = {
   ["Thunder Clap"] = ORANGE, ["Thunder Clap missing cue"] = ORANGE, ["Thunder Clap AoE cue"] = ORANGE,
   ["Demoralizing Shout"] = ORANGE, ["Demoralizing Shout missing cue"] = ORANGE,
   ["Shield Block missing cue"] = TURQUOISE, ["Shield Wall low health cue"] = TURQUOISE,
-  ["Shield Wall boss enrage glow"] = TURQUOISE,
+  ["Shield Wall boss enrage glow"] = TURQUOISE, ["Current Stance"] = TURQUOISE,
 }
 local function paint(c, rgb) local a = c and c[4] or 1; return { rgb[1], rgb[2], rgb[3], a } end
 local coloured, uncoloured = 0, {}

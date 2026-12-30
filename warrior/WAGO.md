@@ -90,7 +90,7 @@ around, because every ability has a fixed slot.
 |---|---|
 | Proc lane (top) | Damage buffs while active |
 | Ability lane | Shield Block, Revenge, Heroic Strike / Cleave, Shield Slam, Thunder Clap |
-| Left of the bars | Current stance |
+| Left of the bars | Current stance (glows in combat outside Defensive Stance) |
 | Right of the bars | Sunder Armor (stacks); Thunder Clap and Demoralizing Shout debuffs, small and stacked |
 | Offensive lane | Bloodrage, Blood Fury, Retaliation, Recklessness |
 | Utility lane | Shield Bash, Berserker Rage, Concussion Blow, Disarm |

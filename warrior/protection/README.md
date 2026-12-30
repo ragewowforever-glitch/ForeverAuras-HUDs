@@ -20,7 +20,7 @@ lanes, with the current stance on the left.
 |---|---|
 | Proc lane (top) | Enrage, Flurry, Holy Strength (Crusader) and Shield Block while active |
 | Ability lane | Shield Block, Revenge, the Heroic Strike or Cleave cue (middle), Shield Slam, Thunder Clap |
-| Left of the bars | Current stance |
+| Left of the bars | Current stance (a small turquoise glow in combat while you're not in Defensive Stance) |
 | Bars | Health (percent), Rage (number) |
 | Right of the bars | Sunder Armor (stack count); beside it, small and stacked, the Thunder Clap and Demoralizing Shout debuffs. Each shows only while on your target (no glow: a missing icon means apply it) |
 | Offensive lane (under the bars, left) | Bloodrage, Blood Fury, Retaliation, Recklessness |
@@ -35,7 +35,8 @@ lanes, with the current stance on the left.
           [defensive lane]
 ```
 
-Lanes run from shortest to longest cooldown.
+Lanes run from shortest to longest cooldown. Ability icons are 44px, cooldown
+icons 37px, with a little extra space above the defensive lane.
 
 - **Middle slot:** shows Heroic Strike or Cleave when it's time to queue it, and
   hides once either is queued.
@@ -101,7 +102,7 @@ is what those rules aim for.
 | Orange | Heroic Strike |
 | Green | Cleave |
 | Red | Rage: Bloodrage |
-| Turquoise | Defensive: Shield Block, Shield Wall |
+| Turquoise | Defensive: Shield Block, Shield Wall, stance (not in Defensive Stance) |
 
 ## Priority glow
 
