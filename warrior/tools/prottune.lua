@@ -245,6 +245,7 @@ do
     io.stderr:write("  + " .. cue.id .. "\n")
   end
   at("Bloodrage cue (Prot HUD)", SELF, brX, BAR_Y, ICON, "Bloodrage (Prot HUD)")
+  get("Bloodrage cue (Prot HUD)").load.use_combat = true -- like every cue: in combat only
 end
 -- Right of the bars, one row: Sunder Armor, Thunder Clap, Demoralizing Shout, each as its own icon
 -- so you know which is which. On the target: full colour, Sunder with its stack count, the other two
