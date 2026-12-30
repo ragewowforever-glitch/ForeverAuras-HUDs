@@ -226,7 +226,7 @@ local function badge(d, text, dim)
   local b = d.blizzardAuraDisplay
   b.glow, b.duration, b.maxIcons = false, false, 1
   if text then
-    b.label, b.labelSize, b.labelOutline, b.labelColor = text, BADGE, "NONE", { 1, 1, 1, 1 }
+    b.label, b.labelSize, b.labelOutline, b.labelColor = text, BADGE, "OUTLINE", { 1, 1, 1, 1 }
     b.labelAnchor, b.labelSelfPoint, b.labelX, b.labelY = "BOTTOMRIGHT", "CENTER", -3, 3
     b.labelShadowColor, b.labelShadowX, b.labelShadowY = { 0, 0, 0, 1 }, 1, -1
     b.elements, b.stacks = { "border", "label" }, false

@@ -200,3 +200,5 @@ A bar's elements draw in list order. If the Background element comes after the
 Foreground (the fill), its colour (here 60% black) is drawn over the fill and
 the bar looks dim whatever its colour. Keep Background first, then Foreground,
 then texts. `hud.lua recolor` swaps them when needed.
+
+- **Font outline flags:** a Modern display's `labelOutline` (and any text outline) must be a real flag: `OUTLINE`, `THICKOUTLINE`, `MONOCHROME` (or empty). `"NONE"` makes `SetFont` error on import.
