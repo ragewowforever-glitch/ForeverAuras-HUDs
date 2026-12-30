@@ -243,8 +243,8 @@ for _, s in ipairs({
   d.width, d.height, d.xOffset, d.yOffset = slot.width, slot.height, slot.xOffset, slot.yOffset
   d.anchorFrameType, d.anchorPoint, d.selfPoint, d.zoom = slot.anchorFrameType, slot.anchorPoint, slot.selfPoint, slot.zoom
 end
--- Stance icon: a small turquoise glow, in combat, while you're not in Defensive Stance. Same glow
--- as the ability lane (behind the icon, outside its edge), pulled in further so it stays small.
+-- Stance icon: a yellow glow, in combat, while you're not in Defensive Stance. Same glow as the
+-- ability lane (behind the icon, outside its edge), a little stronger (60% instead of 40%).
 do
   local d, rev = get("Current Stance (Prot HUD)"), get("Revenge (Prot HUD)")
   local has = false
@@ -267,7 +267,10 @@ do
     io.stderr:write("  ~ Current Stance (Prot HUD): glow outside Defensive Stance\n")
   end
   for _, sr in ipairs(d.subRegions) do
-    if sr.type == "subglow" then sr.glowXOffset, sr.glowYOffset = -11, -11 end
+    if sr.type == "subglow" then
+      sr.glowXOffset, sr.glowYOffset = -8.5, -8.5
+      sr.glowColor = { 1, 0.82, 0, 0.6 }
+    end
   end
 end
 
@@ -302,7 +305,7 @@ local ROLE = {
   ["Thunder Clap"] = ORANGE, ["Thunder Clap missing cue"] = ORANGE, ["Thunder Clap AoE cue"] = ORANGE,
   ["Demoralizing Shout"] = ORANGE, ["Demoralizing Shout missing cue"] = ORANGE,
   ["Shield Block missing cue"] = TURQUOISE, ["Shield Wall low health cue"] = TURQUOISE,
-  ["Shield Wall boss enrage glow"] = TURQUOISE, ["Current Stance"] = TURQUOISE,
+  ["Shield Wall boss enrage glow"] = TURQUOISE, ["Current Stance"] = YELLOW,
 }
 local function paint(c, rgb) local a = c and c[4] or 1; return { rgb[1], rgb[2], rgb[3], a } end
 local coloured, uncoloured = 0, {}
