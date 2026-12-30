@@ -5,14 +5,10 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 
 ## 2026-12-31
 
-### Fury Guide
-
-- Victory Rush and Bloodrage left of the bars, beside the stance. Victory Rush shows only while usable
-  (after a kill) with a yellow glow in combat; Bloodrage keeps its red cue.
-
 ### Protection Overview
 
-- Victory Rush and Bloodrage left of the bars, beside the stance (same behaviour as in the Fury Guide).
+- Victory Rush and Bloodrage left of the bars, beside the stance. Victory Rush shows only while usable
+  (after a kill) with a yellow glow in combat; Bloodrage glows red when ready under 90 rage.
 
 ## 2026-12-30
 
