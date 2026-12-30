@@ -1,6 +1,6 @@
 # ForeverAuras HUDs knowledge base
 
-What was learned building the warrior HUDs (Dec 2026, WoW Forever client 1.60, ForeverAuras 1.4.78, game
+What was learned building the warrior HUDs (Dec 2026, WoW Forever client 1.60, ForeverAuras 1.4.85, game
 version 16001). Each claim is marked:
 **[game]** seen in the live game by the owner, **[source]** read in the ForeverAuras source, **[assumed]** not
 verified.
@@ -42,9 +42,21 @@ verified.
 | Health bar | aurabar, Y = 15, 264 x 24 | Text `%percenthealth%%`, Number format, 0 decimals, rounded up |
 | Rage bar | aurabar, Y = -10, 264 x 20 | Text `%p`, 0 decimals |
 | Side icons | icons, 44px, Y = 4 | Left: x = -160, -208. Right: x = 160, 208, 256 |
-| Cooldown lane | dynamic group, Y = -53 | 44px icons, centered, closes gaps when an icon hides. Protection: offensive lane Y = -53, defensive lane Y = -101 |
+| Cooldown lane | dynamic group, Y = -53 | 44px icons, centered, closes gaps when an icon hides (Fury Overview) |
 
 Gaps: 3px between the bars, 15px between each lane and the bars, 4px between icons.
+
+The Protection Overview has its own layout, set by `tools/prottune.lua` (positions relative to the HUD
+centre, 8px between icons):
+
+| Part | Where | Notes |
+|---|---|---|
+| Ability lane | Y = 64, 44px | Shield Block, Revenge, Heroic Strike / Cleave (middle), Shield Slam, Thunder Clap; x = -104 to 104 |
+| Stance | x = -160, Y = 4, 44px | Shown only outside Defensive Stance; yellow glow (60%) in combat |
+| Debuff row | x = 155, 193, 231, Y = 4, 34px | Sunder, Thunder Clap, Demoralizing Shout: an "active" and a "missing" Modern display per spell |
+| Cooldown lane | dynamic group, Y = -51.5, 41px | Taunt, Mocking Blow, Last Stand, Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
+
+No proc lane on Protection.
 
 ## ForeverAuras behaviour on this client
 
@@ -162,8 +174,13 @@ wrapper stops `animIn` and runs its own OnFinished handler, leaving just the ste
   name that doesn't match shows a question mark.
 - The Enrage glows on Death Wish and Blood Fury haven't been seen in game. Their positions assume the
   cooldown lane keeps all four icons (centered, 44px, 4px gaps).
-- The Protection cues (Shield Wall, Shield Block, Blood Fury, debuff refresh, Thunder Clap AoE) and the two
-  cooldown lanes haven't been seen in game. The boss enrage glow matches by buff name only.
+- The Protection cues (Shield Wall, the Shield Block missing-buff cue) haven't been seen in game. The boss
+  enrage glow matches by buff name only.
+- The Protection debuff row's check / X badges are ready-check textures inside a Modern display label
+  (`|TInterface\\RaidFrame\\ReadyCheck-Ready:0|t`). Labels with plain text work (BURST) **[game]**; a texture
+  escape inside one is **[assumed]**. A dimmed missing icon relies on the display's `color` alpha and
+  `desaturate`, also **[assumed]**.
+- The talent stand-ins (Shield Slam, Last Stand) use `IsPlayerSpell` on all ranks; not seen in game.
 - None of the cues (Heroic Strike, Bloodrage, Sunder, Execute) or the proc lane have been seen in game.
 - Unknown whether a Sunder "missing" cue shows with no target or a friendly target.
 - Buff names in the proc lane are assumed: Enrage, Flurry, Holy Strength (Crusader), Death Wish,
@@ -202,3 +219,21 @@ the bar looks dim whatever its colour. Keep Background first, then Foreground,
 then texts. `hud.lua recolor` swaps them when needed.
 
 - **Font outline flags:** a Modern display's `labelOutline` (and any text outline) must be a real flag: `OUTLINE`, `THICKOUTLINE`, `MONOCHROME` (or empty). `"NONE"` makes `SetFont` error on import.
+
+## Talent stand-ins
+
+A Cooldown Progress icon for a spell you don't know shows nothing, so a talent slot looks empty. For
+Shield Slam and Last Stand a greyed copy of the icon (30%, desaturated) sits in the same slot, shown by a
+custom trigger that returns true while `IsPlayerSpell` is false for every rank. In a dynamic group it is
+placed right after its spell. Racials (Shatter Curse, when it was there) get no stand-in: other races just
+close up the slot.
+
+## Recovering from a broken import
+
+An import that errors half way (the `"NONE"` outline above) leaves loose auras saved, and `/fa` may not open.
+Edit `WTF/Account/<account>/SavedVariables/ForeverAuras.lua` only while WoW is fully closed (it rewrites the
+file on logout and reload). What worked: a background watcher that waits for the game process to end, backs
+the file up, then either patches the bad value or loads the file with LuaJIT, removes the HUD's auras from
+`ForeverAurasSaved.displays`, writes it back and checks that everything else is unchanged. ForeverAuras has no
+bulk delete in its UI.
+

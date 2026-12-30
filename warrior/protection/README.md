@@ -6,6 +6,8 @@ main talent tree.
 
 ## Screenshots
 
+*These show the earlier layout (before 2026-12-30); see Layout below for the current one.*
+
 **In combat, Defensive Stance.** Glows show what to press next and which
 debuffs to refresh. Under the bars is the defensive cooldown
 lanes, with the current stance on the left.

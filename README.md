@@ -34,3 +34,5 @@ on this client, what is confirmed and what is still open.
 ## License
 
 [MIT](LICENSE): free to use, copy, modify, fork and share.
+
+What changed: [CHANGELOG.md](CHANGELOG.md). How it's built and what was learned: [docs/knowledge-base.md](docs/knowledge-base.md).
