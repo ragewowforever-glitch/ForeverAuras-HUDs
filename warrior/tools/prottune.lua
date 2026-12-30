@@ -173,7 +173,9 @@ for n, c in ipairs(cds) do if c == OFF then table.insert(cds, n + 1, UTIL); brea
 -- over the earlier 37, so the defensives stand out); beside the bars 44px. Resizing scales glow
 -- offsets with the icon.
 local AB_SIZE, CD_SIZE, DEF_SIZE, ICON = 44, 35, 41, 44
-local ROW = CD_SIZE + 4
+-- 8px between icons; 24px between the offensive and utility lanes.
+local GAP, SPLIT = 8, 24
+local ROW = CD_SIZE + GAP
 local function resize(d, size)
   if d.width and d.width ~= size then
     local f = size / d.width
@@ -195,7 +197,7 @@ end
 -- Ability lane.
 cd("Thunder Clap", { 17, 18 }, "PrAbilTClap")
 -- The lane keeps its bottom edge (42) as the icons shrink.
-local AB = AB_SIZE + 4
+local AB = AB_SIZE + GAP
 get(LANE).yOffset = 42 + AB_SIZE / 2
 at("Shield Block (Prot HUD)", LANE, -2 * AB, 0, AB_SIZE)
 at("Shield Block missing cue (Prot HUD)", LANE, -2 * AB, 0, AB_SIZE)
@@ -215,7 +217,7 @@ at("Demoralizing Shout debuff (Prot HUD)", "Prot HUD - Debuffs", smallX, BAR_Y -
 -- Their top edge stays at -31 (11px under the rage bar).
 local LANE_Y = -31 - CD_SIZE / 2
 get(OFF).yOffset, get(UTIL).yOffset = LANE_Y, LANE_Y
-local HALF = 8 + CD_SIZE / 2
+local HALF = SPLIT / 2 + CD_SIZE / 2
 for n, id in ipairs({ "Bloodrage", "Blood Fury", "Retaliation", "Recklessness" }) do
   at(id .. " (Prot HUD)", OFF, -(HALF + (4 - n) * ROW), 0, CD_SIZE)
 end
@@ -228,6 +230,7 @@ end
 -- Defensive lane, under both, centred (a dynamic group: it closes up around missing trinkets).
 -- 14px between the offensive / utility row and the defensive lane.
 get(DEF).yOffset = LANE_Y - CD_SIZE / 2 - 14 - DEF_SIZE / 2
+get(DEF).space = GAP
 cd("Last Stand", nil, "PrDefLStand")
 at("Last Stand (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Taunt (Prot HUD)")
 for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), DEF_SIZE) end end
