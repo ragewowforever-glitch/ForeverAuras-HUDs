@@ -3,6 +3,13 @@
 Dates are when the change was pushed. Strings to import: `warrior/import.txt` (Warrior HUD) and
 `warrior/lite/import.txt` (Lite).
 
+## 2026-12-31
+
+### Fury Guide
+
+- Victory Rush and Bloodrage left of the bars, beside the stance. Victory Rush shows only while usable
+  (after a kill) with a yellow glow in combat; Bloodrage keeps its red cue.
+
 ## 2026-12-30
 
 ### Protection Overview

@@ -3,7 +3,7 @@
 --   Fury Guide - Next Steps      the Next press row (left slot, Next, right slot)
 --   Fury Guide - Procs & Burst   Enrage / Flurry / Crusader icons and BURST
 --   Fury Guide - Resource Bars   health and rage, under the proc lane
---   Fury Guide - Cooldowns       beside the bars: Current Stance (left), Sunder Armor (right); under
+--   Fury Guide - Cooldowns       beside the bars: Bloodrage, Victory Rush, Current Stance (left), Sunder Armor (right); under
 --                                the bars, a centred 36px row: Blood Fury, Death Wish, Retaliation,
 --                                Recklessness (BURST glows on Death Wish and Blood Fury)
 -- Every name says "Fury Guide" (not "Fury HUD"), with its own uids, so it can be imported next to
@@ -106,6 +106,31 @@ local barsBottom = rY - rage.height / 2
 local barsMid = math.floor((hTop + barsBottom) / 2)
 local sideX = health.width / 2 + SIDE_GAP + SIDE / 2
 place("Current Stance (Fury HUD)", -sideX, barsMid, SIDE)
+-- Further left: Victory Rush (shown only while usable, after a kill; yellow glow in combat), then
+-- Bloodrage (with its red cue: ready and rage under 90). Same 44px, 4px apart.
+local VR_X, BR_X = -(sideX + SIDE + 4), -(sideX + 2 * (SIDE + 4))
+for _, id in ipairs({ "Bloodrage (Fury HUD)", "Bloodrage cue (Fury HUD)" }) do place(id, BR_X, barsMid, SIDE) end
+do
+  local vr = copy(get("Bloodrage (Fury HUD)"))
+  vr.id, vr.parent = "Victory Rush (Fury HUD)", "Fury HUD - Cooldowns"
+  for _, n in ipairs({ 1, 3 }) do vr.triggers[n].trigger.spellName = "Victory Rush" end
+  vr.triggers.disjunctive, vr.triggers.customTriggerLogic = "custom", "function(t) return t[3] end"
+  vr.width, vr.height, vr.anchorFrameType, vr.xOffset, vr.yOffset = SIDE, SIDE, "SCREEN", VR_X, barsMid
+  vr.anchorPoint, vr.selfPoint = "CENTER", "CENTER"
+  local cue = get("Bloodrage cue (Fury HUD)")
+  vr.subRegions = copy(cue.subRegions)
+  for _, sr in ipairs(vr.subRegions) do
+    if sr.type == "subglow" then sr.glow, sr.useGlowColor, sr.glowColor = false, true, { 1, 0.82, 0, 0.4 } end
+  end
+  vr.actions = copy(cue.actions)
+  -- Out of combat it fades like the rest (trigger 2 is the in-combat check); glows only in combat.
+  vr.conditions = {
+    { check = { trigger = 2, variable = "show", value = 0 }, changes = { { property = "alpha", value = 0.4 } } },
+    { check = { trigger = 2, variable = "show", value = 1 }, changes = { { property = "sub.1.glow", value = true } } },
+  }
+  out[#out + 1] = vr
+  kids[#kids + 1] = vr.id
+end
 for _, id in ipairs({ "Sunder Armor (Fury HUD)", "Sunder Armor missing cue (Fury HUD)", "Sunder Armor low stacks cue (Fury HUD)" }) do
   place(id, sideX, barsMid, SIDE)
 end
