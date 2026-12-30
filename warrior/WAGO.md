@@ -94,7 +94,7 @@ around, because every ability has a fixed slot.
 | Right of the bars | Sunder Armor (stacks); Thunder Clap and Demoralizing Shout debuffs, small and stacked |
 | Offensive lane | Bloodrage, Blood Fury, Retaliation, Recklessness |
 | Utility lane | Shield Bash, Berserker Rage, Concussion Blow, Disarm |
-| Defensive lane (bottom) | Taunt, Mocking Blow, Last Stand, trinkets, Challenging Shout, Shield Wall |
+| Defensive lane (bottom) | Taunt, Mocking Blow, Last Stand, Shatter Curse (Orc), trinkets, Challenging Shout, Shield Wall |
 
 Cooldown lanes run from shortest to longest cooldown. The defensive lane
 closes up when a trinket has no Use effect.

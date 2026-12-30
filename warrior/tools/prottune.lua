@@ -236,6 +236,10 @@ cd("Last Stand", nil, "PrDefLStand")
 cd("Mocking Blow", { 17 }, "PrDefMBlow1")
 at("Mocking Blow (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Taunt (Prot HUD)")
 at("Last Stand (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Mocking Blow (Prot HUD)")
+-- Shatter Curse (Orc racial, 3 min, any stance) after Last Stand. Other races don't have it, so its
+-- slot closes up (no stand-in).
+cd("Shatter Curse", nil, "PrDefShatCu")
+at("Shatter Curse (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Last Stand (Prot HUD)")
 for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), DEF_SIZE) end end
 for _, id in ipairs({ "Shield Wall low health cue (Prot HUD)", "Shield Wall boss enrage glow (Prot HUD)" }) do resize(get(id), DEF_SIZE) end
 -- Stand-ins sit right after their spell, in the same place.
