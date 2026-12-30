@@ -130,7 +130,7 @@ Protection is grouped the same way (nothing moved):
 
 | Group (Protection) | Holds |
 | --- | --- |
-| Prot HUD - Abilities | Ability Lane (with Shield Block and Thunder Clap); Cooldowns (the defensive lane and the Shield Wall glows); Debuff Lane (Sunder, Thunder Clap, Demoralizing Shout, shown while applied); Stance; Self Lane (Victory Rush, Bloodrage and its cue) |
+| Prot HUD - Abilities | Ability Lane (with Shield Block and Thunder Clap); Cooldowns (the defensive lane and the Shield Wall glows); Debuff Lane (Sunder, Thunder Clap, Demoralizing Shout, shown while applied); Stance; Self Lane (Bloodrage and its cue) |
 | Prot HUD - Resource Bars | Health and rage bars |
 
 Each spec has its own copy of the bars, loaded only for that spec.

@@ -7,8 +7,10 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 
 ### Protection Overview
 
-- Victory Rush and Bloodrage left of the bars, beside the stance. Victory Rush shows only while usable
-  (after a kill) with a yellow glow in combat; Bloodrage glows red when ready under 90 rage.
+- Bloodrage next to the bars on the left (red glow in combat when ready under 90 rage); the stance icon
+  one slot further out.
+- Victory Rush in the ability lane's middle slot while usable (after a kill), yellow glow in combat;
+  Heroic Strike and Cleave step aside meanwhile.
 
 ## 2026-12-30
 

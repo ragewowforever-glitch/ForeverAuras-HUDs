@@ -195,9 +195,11 @@ at("Thunder Clap (Prot HUD)", LANE, 2 * AB, 0, AB_SIZE)
 -- Beside the bars: stance left, Sunder right, Thunder Clap and Demoralizing Shout debuffs stacked
 -- small to its right, together as tall as Sunder.
 local BAR_Y, SIDE_X, SMALL = 4, 160, 20
-at("Current Stance (Prot HUD)", "Prot HUD - Stance", -SIDE_X, BAR_Y, ICON)
--- Self lane, further left: Victory Rush (only while usable, after a kill; yellow glow in combat),
--- then Bloodrage (fades on cooldown) with its red cue (ready and rage under 90). 44px, 4px apart.
+-- Next to the bars: Bloodrage (below); the stance icon one slot further out.
+at("Current Stance (Prot HUD)", "Prot HUD - Stance", -(SIDE_X + ICON + 4), BAR_Y, ICON)
+-- Self lane, next to the bars: Bloodrage (fades on cooldown) with its red cue (ready and rage under
+-- 90). Victory Rush (only while usable, after a kill; yellow glow in combat) sits in the ability
+-- lane's middle slot; Heroic Strike and Cleave step aside while it's usable.
 do
   local SELF = "Prot HUD - Self Lane"
   if not byId[SELF] then
@@ -216,7 +218,7 @@ do
     end
     d.actions = copy(rev.actions)
   end
-  local vrX, brX = -(SIDE_X + ICON + 4), -(SIDE_X + 2 * (ICON + 4))
+  local brX = -SIDE_X
   local vr = byId["Victory Rush (Prot HUD)"]
   if not vr then
     vr = cd("Victory Rush", nil, "PrSelfVRush")
@@ -224,7 +226,20 @@ do
     glowOf(vr, { 1, 0.82, 0 })
     table.insert(vr.conditions, { check = { trigger = 2, variable = "show", value = 1 }, changes = { { property = "sub.1.glow", value = true } } })
   end
-  at("Victory Rush (Prot HUD)", SELF, vrX, BAR_Y, ICON)
+  at("Victory Rush (Prot HUD)", LANE, 0, 0, AB_SIZE)
+  for _, sr in ipairs(vr.subRegions) do if sr.type == "subglow" then sr.glowXOffset, sr.glowYOffset = -8.5, -8.5 end end
+  local usableVR = copy(vr.triggers[3])
+  for _, id in ipairs({ "Heroic Strike cue (Prot HUD)", "Cleave cue (Prot HUD)" }) do
+    local d, have = get(id), false
+    for _, tr in ipairs(d.triggers) do if tr.trigger.event == "Action Usable" and tr.trigger.spellName == "Victory Rush" then have = true end end
+    if not have then
+      local k = #d.triggers + 1
+      d.triggers[k] = copy(usableVR)
+      local body = assert(d.triggers.customTriggerLogic:match("^function%(t%) return (.+) end$"), id .. ": unexpected logic")
+      d.triggers.customTriggerLogic = ("function(t) return %s and not t[%d] end"):format(body, k)
+      io.stderr:write("  ~ " .. id .. ": hidden while Victory Rush is usable\n")
+    end
+  end
   cd("Bloodrage", nil, "PrSelfBRage")
   at("Bloodrage (Prot HUD)", SELF, brX, BAR_Y, ICON)
   if not byId["Bloodrage cue (Prot HUD)"] then

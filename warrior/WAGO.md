@@ -88,8 +88,8 @@ around, because every ability has a fixed slot.
 
 | Where | What |
 |---|---|
-| Ability lane | Shield Block, Revenge, Heroic Strike / Cleave, Shield Slam, Thunder Clap |
-| Left of the bars | Current stance (only while not in Defensive Stance), Victory Rush (while usable), Bloodrage |
+| Ability lane | Shield Block, Revenge, Victory Rush or Heroic Strike / Cleave, Shield Slam, Thunder Clap |
+| Left of the bars | Bloodrage, then current stance (only while not in Defensive Stance) |
 | Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout: green check when on the target, dimmed with a red X when missing |
 | Cooldown lane (under the bars) | Taunt, Mocking Blow, Last Stand, trinkets, Challenging Shout, Shield Wall |
 

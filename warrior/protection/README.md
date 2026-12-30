@@ -20,15 +20,15 @@ lanes, with the current stance on the left.
 
 | Where | What |
 |---|---|
-| Ability lane | Shield Block, Revenge, the Heroic Strike or Cleave cue (middle), Shield Slam, Thunder Clap |
-| Left of the bars | From the bars out: current stance (only while you're not in Defensive Stance, yellow glow in combat), Victory Rush (only while usable, yellow glow in combat), Bloodrage (red glow when ready under 90 rage) |
+| Ability lane | Shield Block, Revenge, the middle slot (Victory Rush while usable, otherwise the Heroic Strike or Cleave cue), Shield Slam, Thunder Clap |
+| Left of the bars | From the bars out: Bloodrage (red glow in combat when ready under 90 rage), current stance (only while you're not in Defensive Stance, yellow glow in combat) |
 | Bars | Health (percent), Rage (number) |
 | Right of the bars | Sunder Armor, Thunder Clap, Demoralizing Shout in a row. On your target: full colour (Sunder with its stack count, the other two with a green check). Missing: dimmed, with a red X |
 | Cooldown lane (under the bars) | Taunt, Mocking Blow, Last Stand, Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
 
 ```
       Shield Block, Revenge, HS / Cleave, Shield Slam, Thunder Clap
-[Bloodrage][Victory Rush][Stance] [===== health =====] [Sunder][Clap][Demo]
+[Stance][Bloodrage] [======= health =======] [Sunder][Clap][Demo]
          [=========== rage =============]
           [cooldown lane]
 ```
@@ -36,8 +36,9 @@ lanes, with the current stance on the left.
 The cooldown lane runs from shortest to longest cooldown. Ability icons are
 44px, cooldown icons 41px.
 
-- **Middle slot:** shows Heroic Strike or Cleave when it's time to queue it, and
-  hides once either is queued.
+- **Middle slot:** Victory Rush while it's usable (after a kill, yellow glow in
+  combat). Otherwise Heroic Strike or Cleave when it's time to queue it, hidden
+  once either is queued.
 - **Shield Slam, Last Stand:** talents. Until you learn one, a greyed icon
   holds its slot.
 - **Thunder Clap and Mocking Blow:** no glows. They fade on cooldown and while
