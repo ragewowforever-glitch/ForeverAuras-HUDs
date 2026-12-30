@@ -196,6 +196,56 @@ at("Thunder Clap (Prot HUD)", LANE, 2 * AB, 0, AB_SIZE)
 -- small to its right, together as tall as Sunder.
 local BAR_Y, SIDE_X, SMALL = 4, 160, 20
 at("Current Stance (Prot HUD)", "Prot HUD - Stance", -SIDE_X, BAR_Y, ICON)
+-- Self lane, further left: Victory Rush (only while usable, after a kill; yellow glow in combat),
+-- then Bloodrage (fades on cooldown) with its red cue (ready and rage under 90). 44px, 4px apart.
+do
+  local SELF = "Prot HUD - Self Lane"
+  if not byId[SELF] then
+    local g = copy(get("Prot HUD - Stance"))
+    g.id, g.uid, g.controlledChildren = SELF, "PrSelfLane1", {}
+    t.c[#t.c + 1] = g
+    byId[SELF] = g
+    local p = byId[g.parent] or t.d
+    table.insert(p.controlledChildren, SELF)
+  end
+  local rev = get("Revenge (Prot HUD)")
+  local function glowOf(d, rgb)
+    d.subRegions = copy(rev.subRegions)
+    for _, sr in ipairs(d.subRegions) do
+      if sr.type == "subglow" then sr.glow, sr.useGlowColor, sr.glowColor = false, true, { rgb[1], rgb[2], rgb[3], 0.4 } end
+    end
+    d.actions = copy(rev.actions)
+  end
+  local vrX, brX = -(SIDE_X + ICON + 4), -(SIDE_X + 2 * (ICON + 4))
+  local vr = byId["Victory Rush (Prot HUD)"]
+  if not vr then
+    vr = cd("Victory Rush", nil, "PrSelfVRush")
+    vr.triggers.customTriggerLogic = "function(t) return t[3] end"
+    glowOf(vr, { 1, 0.82, 0 })
+    table.insert(vr.conditions, { check = { trigger = 2, variable = "show", value = 1 }, changes = { { property = "sub.1.glow", value = true } } })
+  end
+  at("Victory Rush (Prot HUD)", SELF, vrX, BAR_Y, ICON)
+  cd("Bloodrage", nil, "PrSelfBRage")
+  at("Bloodrage (Prot HUD)", SELF, brX, BAR_Y, ICON)
+  if not byId["Bloodrage cue (Prot HUD)"] then
+    local cue = copy(get("Bloodrage (Prot HUD)"))
+    cue.id, cue.uid = "Bloodrage cue (Prot HUD)", "PrSelfBRcue"
+    local hs = get("Heroic Strike cue (Prot HUD)")
+    local power
+    for _, tr in ipairs(hs.triggers) do if tr.trigger.event == "Power" then power = copy(tr) end end
+    assert(power, "no Power trigger on the Heroic Strike cue")
+    cue.triggers = { power, copy(get("Bloodrage (Prot HUD)").triggers[3]) }
+    cue.triggers.disjunctive, cue.triggers.customTriggerLogic, cue.triggers.activeTriggerMode = "custom", "function(t) return t[1] and t[2] end", 2
+    cue.conditions = { { check = { trigger = 1, variable = "power", op = ">=", value = 90 }, changes = { { property = "alpha", value = 0 } } } }
+    cue.cooldown = false
+    glowOf(cue, { 1, 0.15, 0.1 })
+    for _, sr in ipairs(cue.subRegions) do if sr.type == "subglow" then sr.glow = true end end
+    t.c[#t.c + 1] = cue
+    byId[cue.id] = cue
+    io.stderr:write("  + " .. cue.id .. "\n")
+  end
+  at("Bloodrage cue (Prot HUD)", SELF, brX, BAR_Y, ICON, "Bloodrage (Prot HUD)")
+end
 -- Right of the bars, one row: Sunder Armor, Thunder Clap, Demoralizing Shout, each as its own icon
 -- so you know which is which. On the target: full colour, Sunder with its stack count, the other two
 -- with a green check in the corner. Missing: the same icon dimmed, with a red X. Each spell is two
@@ -317,7 +367,7 @@ end
 for _, id in ipairs({ NEW, "Shield Wall boss enrage glow (Prot HUD)" }) do get(id).icon = false end
 -- Cooldowns: only the defensive lane stays (Taunt, Mocking Blow, Last Stand, trinkets, Challenging
 -- Shout, Shield Wall), right under the bars. The offensive and utility lanes and Shatter Curse go.
-for _, id in ipairs({ "Bloodrage", "Bloodrage cue", "Blood Fury", "Retaliation", "Recklessness",
+for _, id in ipairs({ "Blood Fury", "Retaliation", "Recklessness",
   "Shield Bash", "Berserker Rage", "Concussion Blow", "Concussion Blow not learned", "Disarm", "Shatter Curse" }) do
   remove(id .. " (Prot HUD)")
 end
@@ -337,7 +387,7 @@ local ROLE = {
   ["Thunder Clap"] = ORANGE, ["Thunder Clap missing cue"] = ORANGE, ["Thunder Clap AoE cue"] = ORANGE,
   ["Demoralizing Shout"] = ORANGE, ["Demoralizing Shout missing cue"] = ORANGE,
   ["Shield Block missing cue"] = TURQUOISE, ["Shield Wall low health cue"] = TURQUOISE,
-  ["Shield Wall boss enrage glow"] = TURQUOISE, ["Current Stance"] = YELLOW,
+  ["Shield Wall boss enrage glow"] = TURQUOISE, ["Current Stance"] = YELLOW, ["Victory Rush"] = YELLOW,
 }
 local function paint(c, rgb) local a = c and c[4] or 1; return { rgb[1], rgb[2], rgb[3], a } end
 local coloured, uncoloured = 0, {}

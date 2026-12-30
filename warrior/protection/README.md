@@ -21,14 +21,14 @@ lanes, with the current stance on the left.
 | Where | What |
 |---|---|
 | Ability lane | Shield Block, Revenge, the Heroic Strike or Cleave cue (middle), Shield Slam, Thunder Clap |
-| Left of the bars | Current stance, shown only while you're not in Defensive Stance (with a yellow glow in combat) |
+| Left of the bars | From the bars out: current stance (only while you're not in Defensive Stance, yellow glow in combat), Victory Rush (only while usable, yellow glow in combat), Bloodrage (red glow when ready under 90 rage) |
 | Bars | Health (percent), Rage (number) |
 | Right of the bars | Sunder Armor, Thunder Clap, Demoralizing Shout in a row. On your target: full colour (Sunder with its stack count, the other two with a green check). Missing: dimmed, with a red X |
 | Cooldown lane (under the bars) | Taunt, Mocking Blow, Last Stand, Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
 
 ```
       Shield Block, Revenge, HS / Cleave, Shield Slam, Thunder Clap
-[Stance] [=========== health ===========] [Sunder][Clap][Demo]
+[Bloodrage][Victory Rush][Stance] [===== health =====] [Sunder][Clap][Demo]
          [=========== rage =============]
           [cooldown lane]
 ```
@@ -96,6 +96,7 @@ is what those rules aim for.
 | Yellow | Offensive: Revenge, Shield Slam; stance (not in Defensive Stance, a little stronger) |
 | Orange | Heroic Strike |
 | Green | Cleave |
+| Red | Rage: Bloodrage |
 | Turquoise | Defensive: Shield Block, Shield Wall |
 
 ## Priority glow

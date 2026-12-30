@@ -73,7 +73,7 @@ local TREE = {
     "Fury HUD - Self Lane", "Fury HUD - Debuff Lane", "Fury HUD - Stance" } },
   { "Fury HUD - Resource Bars", "Fury Warrior HUD", { "Fury HUD - Health", "Fury HUD - Rage" } },
   { "Prot HUD - Abilities", "Protection Warrior HUD", { "Prot HUD - Ability Lane", "Prot HUD - Cooldowns",
-    "Prot HUD - Debuff Lane", "Prot HUD - Stance" } },
+    "Prot HUD - Debuff Lane", "Prot HUD - Stance", "Prot HUD - Self Lane" } },
   { "Prot HUD - Resource Bars", "Protection Warrior HUD", { "Prot HUD - Health", "Prot HUD - Rage" } },
 }
 for _, e in ipairs(TREE) do
