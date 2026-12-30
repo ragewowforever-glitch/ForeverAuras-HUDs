@@ -118,7 +118,7 @@ The best usable ability glows, and only one at a time:
 | **Sunder Armor** | Missing or below 5 stacks | Missing, below 5 stacks, or under 10 s left |
 | **Death Wish, Blood Fury** | Ready while Enrage is on you | n/a |
 | **Blood Fury** | n/a | Ready |
-| **Shield Block** | n/a | Ready and 40+ rage, or ready while Revenge isn't usable |
+| **Shield Block** | n/a | Your Shield Block buff is missing and Shield Block is usable |
 | **Shield Wall** | n/a | Ready and under 35% health, or ready while your target is enraged (Enrage, Frenzy, Berserk) |
 | **Thunder Clap** | n/a | Missing or under 6 s left, or ready with 3+ enemies in melee |
 | **Demoralizing Shout** | n/a | Missing or under 6 s left |
