@@ -35,8 +35,9 @@ lanes, with the current stance on the left.
           [defensive lane]
 ```
 
-Lanes run from shortest to longest cooldown. Ability icons are 44px, cooldown
-icons 37px, with a little extra space above the defensive lane.
+Lanes run from shortest to longest cooldown. Ability icons are 44px. Offensive and
+utility icons are 35px; defensive icons are bigger (41px) so they stand out,
+with a little extra space above them.
 
 - **Middle slot:** shows Heroic Strike or Cleave when it's time to queue it, and
   hides once either is queued.

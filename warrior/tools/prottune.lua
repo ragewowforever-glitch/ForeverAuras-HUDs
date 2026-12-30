@@ -169,9 +169,10 @@ for n, c in ipairs(cds) do if c == OFF then table.insert(cds, n + 1, UTIL); brea
 --            [==== rage ====]
 --   [Bloodrage, Blood Fury, Retaliation, Recklessness] [Shield Bash, Berserker Rage, Concussion Blow, Disarm]  y -53
 --            [Taunt, trinkets, Challenging Shout, Last Stand, Shield Wall]  y -101 (centred, closes up)
--- Sizes: ability lane 44px, cooldown lanes 37px (both 15% under the earlier 52 / 44); beside the
--- bars 44px. Resizing scales glow offsets with the icon.
-local AB_SIZE, CD_SIZE, ICON = 44, 37, 44
+-- Sizes: ability lane 44px; offensive and utility lanes 35px, defensive lane 41px (5% under and 10%
+-- over the earlier 37, so the defensives stand out); beside the bars 44px. Resizing scales glow
+-- offsets with the icon.
+local AB_SIZE, CD_SIZE, DEF_SIZE, ICON = 44, 35, 41, 44
 local ROW = CD_SIZE + 4
 local function resize(d, size)
   if d.width and d.width ~= size then
@@ -225,12 +226,12 @@ for n, u in ipairs({ { "Shield Bash", { 17, 18 }, "PrUtilBash1" }, { "Berserker 
   at(u[1] .. " (Prot HUD)", UTIL, HALF + (n - 1) * ROW, 0, CD_SIZE)
 end
 -- Defensive lane, under both, centred (a dynamic group: it closes up around missing trinkets).
--- 10px of extra space above the defensive lane.
-get(DEF).yOffset = LANE_Y - ROW - 10
+-- 14px between the offensive / utility row and the defensive lane.
+get(DEF).yOffset = LANE_Y - CD_SIZE / 2 - 14 - DEF_SIZE / 2
 cd("Last Stand", nil, "PrDefLStand")
-at("Last Stand (Prot HUD)", DEF, 0, 0, CD_SIZE, "Taunt (Prot HUD)")
-for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), CD_SIZE) end end
-for _, id in ipairs({ "Shield Wall low health cue (Prot HUD)", "Shield Wall boss enrage glow (Prot HUD)" }) do resize(get(id), CD_SIZE) end
+at("Last Stand (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Taunt (Prot HUD)")
+for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), DEF_SIZE) end end
+for _, id in ipairs({ "Shield Wall low health cue (Prot HUD)", "Shield Wall boss enrage glow (Prot HUD)" }) do resize(get(id), DEF_SIZE) end
 -- Stand-ins sit right after their spell, in the same place.
 for _, s in ipairs({
   { "Shield Slam", "Interface\\Icons\\INV_Shield_05", { 23922, 23923, 23924, 23925 }, "PrSSlearn01" },
