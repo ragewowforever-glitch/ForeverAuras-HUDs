@@ -232,7 +232,10 @@ end
 get(DEF).yOffset = LANE_Y - CD_SIZE / 2 - 14 - DEF_SIZE / 2
 get(DEF).space = GAP
 cd("Last Stand", nil, "PrDefLStand")
-at("Last Stand (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Taunt (Prot HUD)")
+-- Mocking Blow (2 min, Battle Stance) after Taunt, then Last Stand: shortest to longest cooldown.
+cd("Mocking Blow", { 17 }, "PrDefMBlow1")
+at("Mocking Blow (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Taunt (Prot HUD)")
+at("Last Stand (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Mocking Blow (Prot HUD)")
 for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), DEF_SIZE) end end
 for _, id in ipairs({ "Shield Wall low health cue (Prot HUD)", "Shield Wall boss enrage glow (Prot HUD)" }) do resize(get(id), DEF_SIZE) end
 -- Stand-ins sit right after their spell, in the same place.

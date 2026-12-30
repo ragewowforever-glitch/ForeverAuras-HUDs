@@ -25,7 +25,7 @@ lanes, with the current stance on the left.
 | Right of the bars | Sunder Armor (stack count); beside it, small and stacked, the Thunder Clap and Demoralizing Shout debuffs. Each shows only while on your target (no glow: a missing icon means apply it) |
 | Offensive lane (under the bars, left) | Bloodrage, Blood Fury, Retaliation, Recklessness |
 | Utility lane (under the bars, right) | Shield Bash, Berserker Rage, Concussion Blow, Disarm |
-| Defensive lane (bottom) | Taunt, Last Stand, Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
+| Defensive lane (bottom) | Taunt, Mocking Blow, Last Stand, Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
 
 ```
       Shield Block, Revenge, HS / Cleave, Shield Slam, Thunder Clap
@@ -46,7 +46,7 @@ with a little extra space above them.
 - **Thunder Clap and the utility lane:** no glows. They fade on cooldown and
   while not usable (rage, range), and grey in a stance that can't use them
   (Thunder Clap and Shield Bash: Battle or Defensive; Disarm: Defensive;
-  Berserker Rage: Berserker).
+  Berserker Rage: Berserker; Mocking Blow: Battle).
 - **Revenge:** also fades while you can't use it, until you block, dodge or
   parry.
 - **Trinkets:** shown only when the equipped trinket has a Use effect, with
