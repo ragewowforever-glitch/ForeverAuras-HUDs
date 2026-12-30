@@ -25,12 +25,16 @@ lanes, with the current stance on the left.
 | Left of the cooldown lanes | Current stance (icon, cooldown size) |
 | Right of the bars | Sunder Armor (stack count), Thunder Clap, Demoralizing Shout, each shown only while on your target (no glow: a missing icon means apply it) |
 | Offensive lane (under the bars) | Blood Fury, Retaliation, Recklessness (shortest to longest cooldown) |
+| Utility lane (middle) | Shield Bash, Concussion Blow, Disarm (shortest to longest cooldown) |
 | Defensive lane (bottom) | Taunt, Trinket 1, Trinket 2, Challenging Shout, Shield Wall (shortest to longest cooldown) |
 
 - **Middle slot:** shows Heroic Strike or Cleave when it's time to queue it, and
   hides once either is queued.
-- **Shield Slam:** a talent. Until you learn it, a greyed shield icon holds its
-  slot.
+- **Shield Slam, Concussion Blow:** talents. Until you learn one, a greyed icon
+  holds its slot.
+- **Utility lane:** no glows. Like the other lanes it fades on cooldown, while
+  not usable (rage, range), and greys in a stance that can't use it (Shield
+  Bash: Battle or Defensive; Disarm: Defensive).
 - **Revenge:** also fades while you can't use it, until you block, dodge or
   parry.
 - **Trinkets:** shown only when the equipped trinket has a Use effect, with

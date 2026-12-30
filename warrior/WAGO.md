@@ -93,6 +93,7 @@ around, because every ability has a fixed slot.
 | Left of the bars | Bloodrage, Shield Block |
 | Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout |
 | Offensive lane | Blood Fury, Retaliation, Recklessness |
+| Utility lane | Shield Bash, Concussion Blow, Disarm |
 | Defensive lane (bottom) | Taunt, trinkets, Challenging Shout, Shield Wall |
 
 Cooldown lanes run from shortest to longest cooldown. The defensive lane
