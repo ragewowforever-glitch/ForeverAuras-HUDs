@@ -9,7 +9,10 @@
 --   Cleave green, rage red (Bloodrage), threat orange (Sunder, Thunder Clap, Demoralizing Shout),
 --   defensive turquoise (Shield Block, Shield Wall). Each glow keeps its own opacity.
 -- * Debuff lane: Sunder Armor, Thunder Clap, Demoralizing Shout only while applied, no glows or cues.
--- * Utility lane (Shield Bash, Concussion Blow, Disarm) between the offensive and defensive lanes.
+-- * Layout: Shield Block and Thunder Clap join the ability lane; stance left of the bars; Thunder Clap
+--   and Demoralizing Shout debuffs small and stacked right of Sunder; offensive lane (with Bloodrage)
+--   and utility lane (Shield Bash, Berserker Rage, Concussion Blow, Disarm) side by side under the
+--   bars; defensive lane (with Last Stand) below them.
 local libdir, infile = arg[1], arg[2]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
 dofile(libdir .. "/LibStub.lua"); dofile(libdir .. "/LibDeflate.lua"); dofile(libdir .. "/LibSerialize.lua")
@@ -53,103 +56,179 @@ end
 remove("Shield Block cue (Prot HUD)")
 remove("Shield Block Revenge cue (Prot HUD)")
 
--- Talents (Shield Slam, Concussion Blow): without one the spell doesn't exist and its icon can't
--- show. A stand-in, greyed at 30%, holds its slot until it's learned.
+-- Talents (Shield Slam, Concussion Blow, Last Stand): without one the spell doesn't exist and its icon
+-- can't show. A stand-in, greyed at 30%, holds its slot until it's learned.
 local function standIn(spell, icon, ids, uid)
   local id = spell .. " not learned (Prot HUD)"
-  if byId[id] then return end
   local slot = get(spell .. " (Prot HUD)")
-  local d = copy(get("Current Stance (Prot HUD)"))
-  d.id, d.uid, d.parent = id, uid, slot.parent
-  d.width, d.height, d.xOffset, d.yOffset = slot.width, slot.height, slot.xOffset, slot.yOffset
-  d.anchorFrameType, d.anchorPoint, d.selfPoint = slot.anchorFrameType, slot.anchorPoint, slot.selfPoint
-  d.iconSource, d.displayIcon, d.desaturate, d.alpha, d.zoom = 0, icon, true, 0.3, slot.zoom
-  d.cooldown = false
-  d.triggers = { { trigger = { type = "custom", custom_type = "status", check = "event",
-    events = "SPELLS_CHANGED, PLAYER_ENTERING_WORLD, PLAYER_TALENT_UPDATE, CHARACTER_POINTS_CHANGED",
-    custom = ([[-- warrior-hud: %s not learned (any rank)
+  local d = byId[id]
+  if not d then
+    d = copy(get("Current Stance (Prot HUD)"))
+    d.id, d.uid = id, uid
+    d.iconSource, d.displayIcon, d.desaturate, d.alpha = 0, icon, true, 0.3
+    d.cooldown = false
+    d.triggers = { { trigger = { type = "custom", custom_type = "status", check = "event",
+      events = "SPELLS_CHANGED, PLAYER_ENTERING_WORLD, PLAYER_TALENT_UPDATE, CHARACTER_POINTS_CHANGED",
+      custom = ([[-- warrior-hud: %s not learned (any rank)
 function()
   for _, id in ipairs({ %s }) do
     if IsPlayerSpell(id) then return false end
   end
   return true
 end]]):format(spell, table.concat(ids, ", ")), debuffType = "HELPFUL", names = {}, unit = "player" }, untrigger = {} } }
-  d.triggers.disjunctive, d.triggers.activeTriggerMode = "any", 1
-  d.conditions, d.subRegions = {}, { { type = "subbackground" } }
-  d.actions = { init = {}, start = {}, finish = {} }
-  t.c[#t.c + 1] = d
-  byId[id] = d
-  table.insert(get(slot.parent).controlledChildren, id)
-  io.stderr:write("  + " .. id .. "\n")
+    d.triggers.disjunctive, d.triggers.activeTriggerMode = "any", 1
+    d.conditions, d.subRegions = {}, { { type = "subbackground" } }
+    d.actions = { init = {}, start = {}, finish = {} }
+    t.c[#t.c + 1] = d
+    byId[id] = d
+    io.stderr:write("  + " .. id .. "\n")
+  end
+  return d, slot
 end
 
--- Utility lane between the offensive and defensive lanes: Shield Bash, Concussion Blow, Disarm
--- (shortest to longest cooldown). Same look as the other lanes: 30% and grey on cooldown, 30% while
--- not usable (rage, range), grey in a stance that can't use it, 40% out of combat. No glows.
--- The defensive lane moves down one row; the stance icon stays centred on the lanes.
-local UTIL, ROW = "Prot HUD - Utility Lane", 48
-local UTILITY = {
-  { "Shield Bash", { 17, 18 }, "PrUtilBash1" },
-  { "Concussion Blow", nil, "PrUtilConc1" },
-  { "Disarm", { 18 }, "PrUtilDisa1" },
-}
-if not byId[UTIL] then
-  local off, def = get("Prot HUD - Offensive Lane"), get("Prot HUD - Defensive Lane")
-  local g = copy(off)
-  g.id, g.uid, g.yOffset, g.controlledChildren = UTIL, "PrUtilLane1", def.yOffset, {}
-  t.c[#t.c + 1] = g
-  byId[UTIL] = g
-  local cds = get("Prot HUD - Cooldowns").controlledChildren
-  for k, c in ipairs(cds) do if c == "Prot HUD - Offensive Lane" then table.insert(cds, k + 1, UTIL); break end end
-  def.yOffset = def.yOffset - ROW
-  local stance = get("Current Stance (Prot HUD)")
-  stance.yOffset = stance.yOffset - ROW / 2
-  local tpl = get("Retaliation (Prot HUD)")
-  local stanceTr
-  for _, tr in ipairs(tpl.triggers) do if tr.trigger.custom and tr.trigger.custom:find("wrong stance", 1, true) then stanceTr = tr end end
-  assert(stanceTr, "no stance trigger on Retaliation")
-  for k, u in ipairs(UTILITY) do
-    local spell, stances, uid = u[1], u[2], u[3]
-    local d = copy(tpl)
-    d.id, d.uid, d.parent = spell .. " (Prot HUD)", uid, UTIL
-    d.xOffset, d.yOffset = (k - 2) * ROW, 0
-    d.triggers = { copy(tpl.triggers[1]), copy(tpl.triggers[2]) }
-    d.triggers[1].trigger.spellName = spell
-    d.triggers.disjunctive, d.triggers.customTriggerLogic, d.triggers.activeTriggerMode = "custom", "function(t) return t[1] end", 1
-    d.conditions = {
-      { check = { trigger = 1, variable = "onCooldown", value = 1 }, changes = { { property = "alpha", value = 0.3 }, { property = "desaturate", value = true } } },
-    }
-    local usable = { trigger = { type = "spell", event = "Action Usable", spellName = spell, unit = "player",
-      subeventPrefix = "SPELL", subeventSuffix = "_CAST_START", use_exact_spellName = false, names = {}, debuffType = "HELPFUL" }, untrigger = {} }
-    d.triggers[3] = usable
-    table.insert(d.conditions, { check = { trigger = 3, variable = "show", value = 0 }, changes = { { property = "alpha", value = 0.3 } } })
-    table.insert(d.conditions, { check = { trigger = 2, variable = "show", value = 0 }, changes = { { property = "alpha", value = 0.4 } } })
-    if stances then
-      local tr = copy(stanceTr)
-      local list = {}
-      for _, f in ipairs(stances) do list[#list + 1] = ("[%d] = true"):format(f) end
-      local function fix(code) return (code:gsub("local allowed = { [^}]* }", "local allowed = { " .. table.concat(list, ", ") .. " }")) end
-      tr.trigger.custom = fix(tr.trigger.custom)
-      if tr.untrigger and tr.untrigger.custom then tr.untrigger.custom = fix(tr.untrigger.custom) end
-      d.triggers[4] = tr
-      table.insert(d.conditions, { check = { trigger = 4, variable = "show", value = 1 }, changes = { { property = "desaturate", value = true } } })
+-- Moves an aura to another group (after `after` in its children, or at the end).
+local function move(id, parent, after)
+  local d = get(id)
+  if d.parent ~= parent then
+    local old = byId[d.parent]
+    if old then for n, c in ipairs(old.controlledChildren) do if c == id then table.remove(old.controlledChildren, n); break end end end
+    d.parent = parent
+  end
+  local kids = get(parent).controlledChildren
+  for n, c in ipairs(kids) do if c == id then table.remove(kids, n); break end end
+  local at = #kids + 1
+  if after then for n, c in ipairs(kids) do if c == after then at = n + 1 end end end
+  table.insert(kids, at, id)
+  return d
+end
+
+-- The debuff displays give their names to the Thunder Clap ability; they become "... debuff".
+for _, n in ipairs({ "Thunder Clap", "Demoralizing Shout" }) do
+  local d = byId[n .. " (Prot HUD)"]
+  if d and d.triggers[1].trigger.type == "secretAura" then
+    local new = n .. " debuff (Prot HUD)"
+    for _, x in ipairs(t.c) do
+      for m, c in ipairs(x.controlledChildren or {}) do if c == d.id then x.controlledChildren[m] = new end end
     end
-    for i2 = #(d.subRegions or {}), 1, -1 do if d.subRegions[i2].type == "subglow" then table.remove(d.subRegions, i2) end end
-    t.c[#t.c + 1] = d
-    byId[d.id] = d
-    table.insert(g.controlledChildren, d.id)
-    io.stderr:write("  + " .. d.id .. "\n")
+    byId[d.id], d.id, byId[new] = nil, new, d
   end
 end
 
-standIn("Shield Slam", "Interface\\Icons\\INV_Shield_05", { 23922, 23923, 23924, 23925 }, "PrSSlearn01")
-standIn("Concussion Blow", "Interface\\Icons\\Ability_ThunderBolt", { 12809 }, "PrCBlearn01")
+-- Cooldown icons in the style of the lanes: 30% and grey on cooldown, 30% while not usable (rage,
+-- range), grey in a stance that can't use it, 40% out of combat. No glows.
+local tpl = get("Retaliation (Prot HUD)")
+local stanceTpl
+for _, tr in ipairs(tpl.triggers) do if tr.trigger.custom and tr.trigger.custom:find("wrong stance", 1, true) then stanceTpl = tr end end
+assert(stanceTpl, "no stance trigger on Retaliation")
+local function cd(spell, stances, uid)
+  local id = spell .. " (Prot HUD)"
+  if byId[id] then return byId[id] end
+  local d = copy(tpl)
+  d.id, d.uid = id, uid
+  d.triggers = { copy(tpl.triggers[1]), copy(tpl.triggers[2]) }
+  d.triggers[1].trigger.spellName = spell
+  d.triggers.disjunctive, d.triggers.customTriggerLogic, d.triggers.activeTriggerMode = "custom", "function(t) return t[1] end", 1
+  d.triggers[3] = { trigger = { type = "spell", event = "Action Usable", spellName = spell, unit = "player",
+    subeventPrefix = "SPELL", subeventSuffix = "_CAST_START", use_exact_spellName = false, names = {}, debuffType = "HELPFUL" }, untrigger = {} }
+  d.conditions = {
+    { check = { trigger = 1, variable = "onCooldown", value = 1 }, changes = { { property = "alpha", value = 0.3 }, { property = "desaturate", value = true } } },
+    { check = { trigger = 3, variable = "show", value = 0 }, changes = { { property = "alpha", value = 0.3 } } },
+    { check = { trigger = 2, variable = "show", value = 0 }, changes = { { property = "alpha", value = 0.4 } } },
+  }
+  if stances then
+    local tr = copy(stanceTpl)
+    local list = {}
+    for _, f in ipairs(stances) do list[#list + 1] = ("[%d] = true"):format(f) end
+    local function fix(code) return (code:gsub("local allowed = { [^}]* }", "local allowed = { " .. table.concat(list, ", ") .. " }")) end
+    tr.trigger.custom = fix(tr.trigger.custom)
+    if tr.untrigger and tr.untrigger.custom then tr.untrigger.custom = fix(tr.untrigger.custom) end
+    d.triggers[4] = tr
+    table.insert(d.conditions, { check = { trigger = 4, variable = "show", value = 1 }, changes = { { property = "desaturate", value = true } } })
+  end
+  for n = #(d.subRegions or {}), 1, -1 do if d.subRegions[n].type == "subglow" then table.remove(d.subRegions, n) end end
+  t.c[#t.c + 1] = d
+  byId[id] = d
+  io.stderr:write("  + " .. id .. "\n")
+  return d
+end
+
+local UTIL, OFF, DEF, LANE = "Prot HUD - Utility Lane", "Prot HUD - Offensive Lane", "Prot HUD - Defensive Lane", "Prot HUD - Ability Lane"
+if not byId[UTIL] then
+  local g = copy(get(OFF))
+  g.id, g.uid, g.controlledChildren = UTIL, "PrUtilLane1", {}
+  t.c[#t.c + 1] = g
+  byId[UTIL] = g
+end
+local cds = get("Prot HUD - Cooldowns").controlledChildren
+for n, c in ipairs(cds) do if c == UTIL then table.remove(cds, n); break end end
+for n, c in ipairs(cds) do if c == OFF then table.insert(cds, n + 1, UTIL); break end end
+
+-- Layout (positions relative to the HUD centre):
+--       Shield Block, Revenge, HS/Cleave, Shield Slam, Thunder Clap         ability lane, 52px, y 68
+--   [Stance] [=== health ===] [Sunder] [Thunder Clap / Demoralizing Shout]  44px, y 4; debuffs 20px
+--            [==== rage ====]
+--   [Bloodrage, Blood Fury, Retaliation, Recklessness] [Shield Bash, Berserker Rage, Concussion Blow, Disarm]  y -53
+--            [Taunt, trinkets, Challenging Shout, Last Stand, Shield Wall]  y -101 (centred, closes up)
+local ROW, ICON = 48, 44
+local function at(id, parent, x, y, size, after)
+  local d = move(id, parent, after)
+  d.xOffset, d.yOffset = x, y
+  if size then d.width, d.height = size, size end
+  return d
+end
+-- Ability lane.
+cd("Thunder Clap", { 17, 18 }, "PrAbilTClap")
+local AB = 56
+at("Shield Block (Prot HUD)", LANE, -2 * AB, 0, 52)
+at("Shield Block missing cue (Prot HUD)", LANE, -2 * AB, 0, 52)
+at("Thunder Clap (Prot HUD)", LANE, 2 * AB, 0, 52)
+for _, id in ipairs({ "Thunder Clap (Prot HUD)" }) do get(id).width, get(id).height = 52, 52 end
+-- Beside the bars: stance left, Sunder right, Thunder Clap and Demoralizing Shout debuffs stacked
+-- small to its right, together as tall as Sunder.
+local BAR_Y, SIDE_X, SMALL = 4, 160, 20
+at("Current Stance (Prot HUD)", "Prot HUD - Stance", -SIDE_X, BAR_Y, ICON)
+local smallX = SIDE_X + ICON / 2 + 4 + SMALL / 2
+at("Thunder Clap debuff (Prot HUD)", "Prot HUD - Debuffs", smallX, BAR_Y + (ICON - SMALL) / 2, SMALL)
+at("Demoralizing Shout debuff (Prot HUD)", "Prot HUD - Debuffs", smallX, BAR_Y - (ICON - SMALL) / 2, SMALL)
+-- Offensive and utility lanes side by side, 16px apart, under the bars.
+get(OFF).yOffset, get(UTIL).yOffset = -53, -53
+local HALF = 8 + ICON / 2
+for n, id in ipairs({ "Bloodrage", "Blood Fury", "Retaliation", "Recklessness" }) do
+  at(id .. " (Prot HUD)", OFF, -(HALF + (4 - n) * ROW), 0, ICON)
+end
+at("Bloodrage cue (Prot HUD)", OFF, get("Bloodrage (Prot HUD)").xOffset, 0, ICON)
+cd("Berserker Rage", { 19 }, "PrUtilBRage")
+for n, u in ipairs({ { "Shield Bash", { 17, 18 }, "PrUtilBash1" }, { "Berserker Rage" }, { "Concussion Blow", nil, "PrUtilConc1" }, { "Disarm", { 18 }, "PrUtilDisa1" } }) do
+  cd(u[1], u[2], u[3])
+  at(u[1] .. " (Prot HUD)", UTIL, HALF + (n - 1) * ROW, 0, ICON)
+end
+-- Defensive lane, under both, centred (a dynamic group: it closes up around missing trinkets).
+get(DEF).yOffset = -53 - ROW
+cd("Last Stand", nil, "PrDefLStand")
+at("Last Stand (Prot HUD)", DEF, 0, 0, ICON, "Challenging Shout (Prot HUD)")
+-- Stand-ins sit right after their spell, in the same place.
+for _, s in ipairs({
+  { "Shield Slam", "Interface\\Icons\\INV_Shield_05", { 23922, 23923, 23924, 23925 }, "PrSSlearn01" },
+  { "Concussion Blow", "Interface\\Icons\\Ability_ThunderBolt", { 12809 }, "PrCBlearn01" },
+  { "Last Stand", "Interface\\Icons\\Spell_Holy_AshesToAshes", { 12975 }, "PrLSlearn01" },
+}) do
+  local d, slot = standIn(s[1], s[2], s[3], s[4])
+  move(d.id, slot.parent, slot.id)
+  d.width, d.height, d.xOffset, d.yOffset = slot.width, slot.height, slot.xOffset, slot.yOffset
+  d.anchorFrameType, d.anchorPoint, d.selfPoint, d.zoom = slot.anchorFrameType, slot.anchorPoint, slot.selfPoint, slot.zoom
+end
+-- The old Shield Block & Bloodrage group is empty now.
+local self = byId["Prot HUD - Shield Block & Bloodrage"]
+if self then
+  assert(#self.controlledChildren == 0, "Shield Block & Bloodrage group not empty")
+  remove(self.id)
+end
 
 -- Debuff lane: Sunder Armor, Thunder Clap and Demoralizing Shout show only while on the target, with
 -- no glow; a missing icon is the hint to apply it. Their missing, low-stacks and AoE cues go.
 for _, id in ipairs({ "Sunder Armor missing cue", "Sunder Armor low stacks cue", "Thunder Clap missing cue",
   "Demoralizing Shout missing cue", "Thunder Clap AoE cue" }) do remove(id .. " (Prot HUD)") end
-for _, id in ipairs({ "Sunder Armor", "Thunder Clap", "Demoralizing Shout" }) do
+for _, id in ipairs({ "Sunder Armor", "Thunder Clap debuff", "Demoralizing Shout debuff" }) do
   local d = get(id .. " (Prot HUD)")
   d.conditions = {}
   for i = #d.subRegions, 1, -1 do if d.subRegions[i].type == "subglow" then table.remove(d.subRegions, i) end end

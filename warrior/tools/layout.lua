@@ -29,7 +29,7 @@ local template = assert(byId["Fury HUD - Sunder"], "no group template")
 local RENAME = {
   ["Fury HUD - Procs"] = "Fury HUD - Procs & Burst",
   ["Fury HUD - Bloodrage"] = "Fury HUD - Self Lane", ["Fury HUD - Sunder"] = "Fury HUD - Debuff Lane",
-  ["Prot HUD - Shield Block & Bloodrage"] = "Prot HUD - Self Lane", ["Prot HUD - Debuffs"] = "Prot HUD - Debuff Lane",
+  ["Prot HUD - Debuffs"] = "Prot HUD - Debuff Lane",
 }
 local DROP = { ["Fury HUD - Rotation"] = true, ["Prot HUD - Rotation"] = true, ["Warrior HUD - Resource Bars"] = true,
   ["Warrior HUD - Health"] = true, ["Warrior HUD - Rage"] = true }
@@ -73,7 +73,7 @@ local TREE = {
     "Fury HUD - Self Lane", "Fury HUD - Debuff Lane", "Fury HUD - Stance" } },
   { "Fury HUD - Resource Bars", "Fury Warrior HUD", { "Fury HUD - Health", "Fury HUD - Rage" } },
   { "Prot HUD - Abilities", "Protection Warrior HUD", { "Prot HUD - Ability Lane", "Prot HUD - Cooldowns",
-    "Prot HUD - Self Lane", "Prot HUD - Debuff Lane", "Prot HUD - Stance" } },
+    "Prot HUD - Debuff Lane", "Prot HUD - Stance" } },
   { "Prot HUD - Resource Bars", "Protection Warrior HUD", { "Prot HUD - Health", "Prot HUD - Rage" } },
 }
 for _, e in ipairs(TREE) do

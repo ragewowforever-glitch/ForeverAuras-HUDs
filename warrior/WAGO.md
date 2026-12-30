@@ -89,12 +89,12 @@ around, because every ability has a fixed slot.
 | Where | What |
 |---|---|
 | Proc lane (top) | Damage buffs while active |
-| Ability lane | Revenge, Heroic Strike / Cleave, Shield Slam, Cleave cue |
-| Left of the bars | Bloodrage, Shield Block |
-| Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout |
-| Offensive lane | Blood Fury, Retaliation, Recklessness |
-| Utility lane | Shield Bash, Concussion Blow, Disarm |
-| Defensive lane (bottom) | Taunt, trinkets, Challenging Shout, Shield Wall |
+| Ability lane | Shield Block, Revenge, Heroic Strike / Cleave, Shield Slam, Thunder Clap |
+| Left of the bars | Current stance |
+| Right of the bars | Sunder Armor (stacks); Thunder Clap and Demoralizing Shout debuffs, small and stacked |
+| Offensive lane | Bloodrage, Blood Fury, Retaliation, Recklessness |
+| Utility lane | Shield Bash, Berserker Rage, Concussion Blow, Disarm |
+| Defensive lane (bottom) | Taunt, trinkets, Challenging Shout, Last Stand, Shield Wall |
 
 Cooldown lanes run from shortest to longest cooldown. The defensive lane
 closes up when a trinket has no Use effect.
