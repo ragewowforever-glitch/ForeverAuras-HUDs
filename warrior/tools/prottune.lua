@@ -116,7 +116,7 @@ end
 
 -- Cooldown icons in the style of the lanes: 30% and grey on cooldown, 30% while not usable (rage,
 -- range), grey in a stance that can't use it, 40% out of combat. No glows.
-local tpl = get("Retaliation (Prot HUD)")
+local tpl = byId["Retaliation (Prot HUD)"] or get("Taunt (Prot HUD)")
 local stanceTpl
 for _, tr in ipairs(tpl.triggers) do if tr.trigger.custom and tr.trigger.custom:find("wrong stance", 1, true) then stanceTpl = tr end end
 assert(stanceTpl, "no stance trigger on Retaliation")
@@ -153,29 +153,15 @@ local function cd(spell, stances, uid)
 end
 
 local UTIL, OFF, DEF, LANE = "Prot HUD - Utility Lane", "Prot HUD - Offensive Lane", "Prot HUD - Defensive Lane", "Prot HUD - Ability Lane"
-if not byId[UTIL] then
-  local g = copy(get(OFF))
-  g.id, g.uid, g.controlledChildren = UTIL, "PrUtilLane1", {}
-  t.c[#t.c + 1] = g
-  byId[UTIL] = g
-end
-local cds = get("Prot HUD - Cooldowns").controlledChildren
-for n, c in ipairs(cds) do if c == UTIL then table.remove(cds, n); break end end
-for n, c in ipairs(cds) do if c == OFF then table.insert(cds, n + 1, UTIL); break end end
 
 -- Layout (positions relative to the HUD centre):
---       Shield Block, Revenge, HS/Cleave, Shield Slam, Thunder Clap         ability lane, 52px, y 68
---   [Stance] [=== health ===] [Sunder] [Thunder Clap / Demoralizing Shout]  44px, y 4; debuffs 20px
+--       Shield Block, Revenge, HS/Cleave, Shield Slam, Thunder Clap         ability lane, 44px, y 64
+--   [Stance] [=== health ===] [Sunder][Clap][Demo]                         stance 44px, debuffs 34px
 --            [==== rage ====]
---   [Bloodrage, Blood Fury, Retaliation, Recklessness] [Shield Bash, Berserker Rage, Concussion Blow, Disarm]  y -53
---            [Taunt, trinkets, Challenging Shout, Last Stand, Shield Wall]  y -101 (centred, closes up)
--- Sizes: ability lane 44px; offensive and utility lanes 35px, defensive lane 41px (5% under and 10%
--- over the earlier 37, so the defensives stand out); beside the bars 44px. Resizing scales glow
--- offsets with the icon.
-local AB_SIZE, CD_SIZE, DEF_SIZE, ICON = 44, 35, 41, 44
--- 8px between icons; 24px between the offensive and utility lanes.
-local GAP, SPLIT = 8, 24
-local ROW = CD_SIZE + GAP
+--      [Taunt, Mocking Blow, Last Stand, trinkets, Challenging Shout, Shield Wall]  41px, centred
+-- Resizing scales glow offsets with the icon.
+local AB_SIZE, DEF_SIZE, ICON = 44, 41, 44
+local GAP = 8 -- between icons
 local function resize(d, size)
   if d.width and d.width ~= size then
     local f = size / d.width
@@ -255,39 +241,20 @@ for k, n in ipairs({ "Sunder Armor", "Thunder Clap", "Demoralizing Shout" }) do
   at(onId, "Prot HUD - Debuffs", x, BAR_Y, DEB)
   at(offId, "Prot HUD - Debuffs", x, BAR_Y, DEB)
 end
--- Offensive and utility lanes side by side, 16px apart, under the bars.
--- Their top edge stays at -31 (11px under the rage bar).
-local LANE_Y = -31 - CD_SIZE / 2
-get(OFF).yOffset, get(UTIL).yOffset = LANE_Y, LANE_Y
-local HALF = SPLIT / 2 + CD_SIZE / 2
-for n, id in ipairs({ "Bloodrage", "Blood Fury", "Retaliation", "Recklessness" }) do
-  at(id .. " (Prot HUD)", OFF, -(HALF + (4 - n) * ROW), 0, CD_SIZE)
-end
-at("Bloodrage cue (Prot HUD)", OFF, get("Bloodrage (Prot HUD)").xOffset, 0, CD_SIZE)
-cd("Berserker Rage", { 19 }, "PrUtilBRage")
-for n, u in ipairs({ { "Shield Bash", { 17, 18 }, "PrUtilBash1" }, { "Berserker Rage" }, { "Concussion Blow", nil, "PrUtilConc1" }, { "Disarm", { 18 }, "PrUtilDisa1" } }) do
-  cd(u[1], u[2], u[3])
-  at(u[1] .. " (Prot HUD)", UTIL, HALF + (n - 1) * ROW, 0, CD_SIZE)
-end
--- Defensive lane, under both, centred (a dynamic group: it closes up around missing trinkets).
--- 14px between the offensive / utility row and the defensive lane.
-get(DEF).yOffset = LANE_Y - CD_SIZE / 2 - 14 - DEF_SIZE / 2
+-- Defensive lane, the only cooldown lane, under the bars (top edge at -31, 11px under the rage bar),
+-- centred (a dynamic group: it closes up around missing trinkets).
+get(DEF).yOffset = -31 - DEF_SIZE / 2
 get(DEF).space = GAP
 cd("Last Stand", nil, "PrDefLStand")
 -- Mocking Blow (2 min, Battle Stance) after Taunt, then Last Stand: shortest to longest cooldown.
 cd("Mocking Blow", { 17 }, "PrDefMBlow1")
 at("Mocking Blow (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Taunt (Prot HUD)")
 at("Last Stand (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Mocking Blow (Prot HUD)")
--- Shatter Curse (Orc racial, 3 min, any stance) after Last Stand. Other races don't have it, so its
--- slot closes up (no stand-in).
-cd("Shatter Curse", nil, "PrDefShatCu")
-at("Shatter Curse (Prot HUD)", DEF, 0, 0, DEF_SIZE, "Last Stand (Prot HUD)")
 for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), DEF_SIZE) end end
 for _, id in ipairs({ "Shield Wall low health cue (Prot HUD)", "Shield Wall boss enrage glow (Prot HUD)" }) do resize(get(id), DEF_SIZE) end
 -- Stand-ins sit right after their spell, in the same place.
 for _, s in ipairs({
   { "Shield Slam", "Interface\\Icons\\INV_Shield_05", { 23922, 23923, 23924, 23925 }, "PrSSlearn01" },
-  { "Concussion Blow", "Interface\\Icons\\Ability_ThunderBolt", { 12809 }, "PrCBlearn01" },
   { "Last Stand", "Interface\\Icons\\Spell_Holy_AshesToAshes", { 12975 }, "PrLSlearn01" },
 }) do
   local d, slot = standIn(s[1], s[2], s[3], s[4])
@@ -348,6 +315,16 @@ for _, id in ipairs({ "Sunder Armor", "Thunder Clap debuff", "Demoralizing Shout
 end
 
 for _, id in ipairs({ NEW, "Shield Wall boss enrage glow (Prot HUD)" }) do get(id).icon = false end
+-- Cooldowns: only the defensive lane stays (Taunt, Mocking Blow, Last Stand, trinkets, Challenging
+-- Shout, Shield Wall), right under the bars. The offensive and utility lanes and Shatter Curse go.
+for _, id in ipairs({ "Bloodrage", "Bloodrage cue", "Blood Fury", "Retaliation", "Recklessness",
+  "Shield Bash", "Berserker Rage", "Concussion Blow", "Concussion Blow not learned", "Disarm", "Shatter Curse" }) do
+  remove(id .. " (Prot HUD)")
+end
+for _, g in ipairs({ OFF, UTIL }) do
+  if byId[g] then assert(#byId[g].controlledChildren == 0, g .. " not empty"); remove(g) end
+end
+
 -- No proc lane on Protection.
 remove("Damage Procs (Prot HUD)")
 remove("Prot HUD - Procs")

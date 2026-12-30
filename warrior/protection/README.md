@@ -7,7 +7,7 @@ main talent tree.
 ## Screenshots
 
 **In combat, Defensive Stance.** Glows show what to press next and which
-debuffs to refresh. Under the bars are the offensive and defensive cooldown
+debuffs to refresh. Under the bars is the defensive cooldown
 lanes, with the current stance on the left.
 
 ![Protection HUD in combat](../screenshots/protection-in-combat.png)
@@ -22,30 +22,25 @@ lanes, with the current stance on the left.
 | Left of the bars | Current stance, shown only while you're not in Defensive Stance (with a yellow glow in combat) |
 | Bars | Health (percent), Rage (number) |
 | Right of the bars | Sunder Armor, Thunder Clap, Demoralizing Shout in a row. On your target: full colour (Sunder with its stack count, the other two with a green check). Missing: dimmed, with a red X |
-| Offensive lane (under the bars, left) | Bloodrage, Blood Fury, Retaliation, Recklessness |
-| Utility lane (under the bars, right) | Shield Bash, Berserker Rage, Concussion Blow, Disarm |
-| Defensive lane (bottom) | Taunt, Mocking Blow, Last Stand, Shatter Curse (Orc racial), Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
+| Cooldown lane (under the bars) | Taunt, Mocking Blow, Last Stand, Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
 
 ```
       Shield Block, Revenge, HS / Cleave, Shield Slam, Thunder Clap
 [Stance] [=========== health ===========] [Sunder][Clap][Demo]
          [=========== rage =============]
-   [offensive lane]   [utility lane]
-          [defensive lane]
+          [cooldown lane]
 ```
 
-Lanes run from shortest to longest cooldown. Ability icons are 44px. Offensive and
-utility icons are 35px; defensive icons are bigger (41px) so they stand out,
-with a little extra space above them.
+The cooldown lane runs from shortest to longest cooldown. Ability icons are
+44px, cooldown icons 41px.
 
 - **Middle slot:** shows Heroic Strike or Cleave when it's time to queue it, and
   hides once either is queued.
-- **Shield Slam, Concussion Blow, Last Stand:** talents. Until you learn one, a greyed icon
+- **Shield Slam, Last Stand:** talents. Until you learn one, a greyed icon
   holds its slot.
-- **Thunder Clap and the utility lane:** no glows. They fade on cooldown and
-  while not usable (rage, range), and grey in a stance that can't use them
-  (Thunder Clap and Shield Bash: Battle or Defensive; Disarm: Defensive;
-  Berserker Rage: Berserker; Mocking Blow: Battle).
+- **Thunder Clap and Mocking Blow:** no glows. They fade on cooldown and while
+  not usable (rage, range), and grey in a stance that can't use them (Thunder
+  Clap: Battle or Defensive; Mocking Blow: Battle).
 - **Revenge:** also fades while you can't use it, until you block, dodge or
   parry.
 - **Trinkets:** shown only when the equipped trinket has a Use effect, with
@@ -58,9 +53,7 @@ with a little extra space above them.
 |---|---|
 | Heroic Strike (middle slot, orange) | Rage is 20+, fewer than 2 enemies are in melee, and nothing is queued |
 | Cleave (middle slot, green) | Rage is 40+, 2 or more enemies are in melee, and nothing is queued |
-| Bloodrage | Ready and rage is below 90 |
 | Shield Block | Your Shield Block buff is missing and Shield Block is usable |
-| Blood Fury | Ready |
 | Shield Wall | Ready and your health is under 35%, or ready while your target has Enrage, Frenzy or Berserk |
 
 Sunder Armor, Thunder Clap and Demoralizing Shout have no cue: their icon is
@@ -98,10 +91,9 @@ is what those rules aim for.
 
 | Color | For |
 |---|---|
-| Yellow | Offensive: Revenge, Shield Slam, Blood Fury; stance (not in Defensive Stance, a little stronger) |
+| Yellow | Offensive: Revenge, Shield Slam; stance (not in Defensive Stance, a little stronger) |
 | Orange | Heroic Strike |
 | Green | Cleave |
-| Red | Rage: Bloodrage |
 | Turquoise | Defensive: Shield Block, Shield Wall |
 
 ## Priority glow

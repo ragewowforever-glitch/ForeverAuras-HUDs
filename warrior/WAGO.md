@@ -91,9 +91,7 @@ around, because every ability has a fixed slot.
 | Ability lane | Shield Block, Revenge, Heroic Strike / Cleave, Shield Slam, Thunder Clap |
 | Left of the bars | Current stance, only while not in Defensive Stance |
 | Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout: green check when on the target, dimmed with a red X when missing |
-| Offensive lane | Bloodrage, Blood Fury, Retaliation, Recklessness |
-| Utility lane | Shield Bash, Berserker Rage, Concussion Blow, Disarm |
-| Defensive lane (bottom) | Taunt, Mocking Blow, Last Stand, Shatter Curse (Orc), trinkets, Challenging Shout, Shield Wall |
+| Cooldown lane (under the bars) | Taunt, Mocking Blow, Last Stand, trinkets, Challenging Shout, Shield Wall |
 
 Cooldown lanes run from shortest to longest cooldown. The defensive lane
 closes up when a trinket has no Use effect.

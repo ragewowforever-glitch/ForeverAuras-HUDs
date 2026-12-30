@@ -130,7 +130,7 @@ Protection is grouped the same way (nothing moved):
 
 | Group (Protection) | Holds |
 | --- | --- |
-| Prot HUD - Abilities | Ability Lane (with Shield Block and Thunder Clap); Cooldowns (offensive, utility and defensive lanes and their glows); Debuff Lane (Sunder, Thunder Clap, Demoralizing Shout, shown while applied); Stance |
+| Prot HUD - Abilities | Ability Lane (with Shield Block and Thunder Clap); Cooldowns (the defensive lane and the Shield Wall glows); Debuff Lane (Sunder, Thunder Clap, Demoralizing Shout, shown while applied); Stance |
 | Prot HUD - Resource Bars | Health and rage bars |
 
 Each spec has its own copy of the bars, loaded only for that spec.
@@ -167,7 +167,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `swap.lua` | Swaps the positions of two auras, such as two ability lane slots |
 | `prot.lua` | Protection only: two cooldown lanes and the WoWSims-based cues (Shield Block, Shield Wall, Blood Fury, debuff refresh, Thunder Clap AoE). Run after `cues.lua`: `luajit prot.lua <libdir> protection/import.txt fury/import.txt` |
 | `cues.lua` | Adds the rage cues (Heroic Strike, Cleave, Bloodrage), the Sunder cues, the Execute glow and the proc lane |
-| `prottune.lua` | Protection only: Shield Block cue on the buff, utility lane, Shield Slam and Concussion Blow stand-ins until learned, proc lane, debuffs shown only while applied, glow colors by role. Run after `glowstyle.lua`: `luajit tools/prottune.lua <libdir> protection/import.txt` |
+| `prottune.lua` | Protection only: Shield Block cue on the buff, defensive cooldown lane only, Shield Slam and Last Stand stand-ins until learned, proc lane, debuffs shown only while applied, glow colors by role. Run after `glowstyle.lua`: `luajit tools/prottune.lua <libdir> protection/import.txt` |
 | `modernglow.lua` | Makes glow conditions on Aura (Modern) icons survive import. Run on each spec string after `cues.lua` and `prot.lua` |
 | `stance.lua` | Greys out abilities you can't use in your current stance, and adds the current-stance icon |
 | `stacktext.lua` | Big (24px), centered stack number on the Sunder Armor icons |
