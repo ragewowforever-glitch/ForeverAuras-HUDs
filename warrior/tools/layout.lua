@@ -9,7 +9,7 @@
 --     Fury HUD - Resource Bars: Fury HUD - Health, Fury HUD - Rage
 -- Then the top group holds three parts, each switched on and off by hand in /fa:
 --   Fury Guide HUD (from guide.lua), Fury Overview HUD, Protection Overview HUD.
--- Protection keeps its groups and positions. The shared bars become one copy per spec (each
+-- Protection gets the same grouping (Abilities, Procs, Resource Bars); nothing moves. The shared bars become one copy per spec (each
 -- loads only for its spec). Fails if anything would be left out.
 local libdir, infile, guidefile = arg[1], arg[2], arg[3]
 strmatch, strsub, strbyte, strchar, tinsert, tremove, wipe = string.match, string.sub, string.byte, string.char, table.insert, table.remove, function(t) for k in pairs(t) do t[k] = nil end return t end
@@ -29,8 +29,9 @@ local template = assert(byId["Fury HUD - Sunder"], "no group template")
 local RENAME = {
   ["Fury HUD - Procs"] = "Fury HUD - Procs & Burst",
   ["Fury HUD - Bloodrage"] = "Fury HUD - Self Lane", ["Fury HUD - Sunder"] = "Fury HUD - Debuff Lane",
+  ["Prot HUD - Shield Block & Bloodrage"] = "Prot HUD - Self Lane", ["Prot HUD - Debuffs"] = "Prot HUD - Debuff Lane",
 }
-local DROP = { ["Fury HUD - Rotation"] = true, ["Warrior HUD - Resource Bars"] = true,
+local DROP = { ["Fury HUD - Rotation"] = true, ["Prot HUD - Rotation"] = true, ["Warrior HUD - Resource Bars"] = true,
   ["Warrior HUD - Health"] = true, ["Warrior HUD - Rage"] = true }
 -- The Next Steps (Fury HUD - Guide and everything in it) live in the Fury Guide HUD only.
 local function dropTree(id)
@@ -71,6 +72,8 @@ local TREE = {
   { "Fury HUD - Abilities", "Fury Warrior HUD", { "Fury HUD - Ability Lane", "Fury HUD - Cooldowns",
     "Fury HUD - Self Lane", "Fury HUD - Debuff Lane", "Fury HUD - Stance" } },
   { "Fury HUD - Resource Bars", "Fury Warrior HUD", { "Fury HUD - Health", "Fury HUD - Rage" } },
+  { "Prot HUD - Abilities", "Protection Warrior HUD", { "Prot HUD - Ability Lane", "Prot HUD - Cooldowns",
+    "Prot HUD - Self Lane", "Prot HUD - Debuff Lane", "Prot HUD - Stance" } },
   { "Prot HUD - Resource Bars", "Protection Warrior HUD", { "Prot HUD - Health", "Prot HUD - Rage" } },
 }
 for _, e in ipairs(TREE) do
@@ -91,8 +94,7 @@ for _, e in ipairs(TREE) do
   end
 end
 byId["Fury Warrior HUD"].controlledChildren = { "Fury HUD - Abilities", "Fury HUD - Procs & Burst", "Fury HUD - Resource Bars" }
-local prot = assert(byId["Protection Warrior HUD"])
-table.insert(prot.controlledChildren, "Prot HUD - Resource Bars")
+byId["Protection Warrior HUD"].controlledChildren = { "Prot HUD - Abilities", "Prot HUD - Procs", "Prot HUD - Resource Bars" }
 
 local out = {}
 for _, d in ipairs(t.c) do if not DROP[d.id] then out[#out + 1] = d end end

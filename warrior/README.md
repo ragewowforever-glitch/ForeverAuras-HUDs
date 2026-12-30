@@ -126,15 +126,12 @@ the [Fury Guide HUD](guide/README.md).
 | Fury HUD - Stance | Current stance |
 | Fury HUD - Resource Bars | Health and rage bars |
 
-Protection keeps one level of groups:
+Protection is grouped the same way (nothing moved):
 
 | Group (Protection) | Holds |
 | --- | --- |
-| Prot HUD - Rotation | The ability lane |
-| Prot HUD - Cooldowns | Offensive and defensive lanes and their glows |
-| Prot HUD - Shield Block & Bloodrage | Those icons and their cues |
-| Prot HUD - Debuffs | Sunder, Thunder Clap, Demoralizing Shout with their cues |
-| Prot HUD - Procs, Prot HUD - Stance | Damage procs, current stance |
+| Prot HUD - Abilities | Ability Lane; Cooldowns (offensive and defensive lanes and their glows); Self Lane (Shield Block, Bloodrage and their cues); Debuff Lane (Sunder, Thunder Clap, Demoralizing Shout with their cues); Stance |
+| Prot HUD - Procs | Enrage, Flurry, Crusader, Shield Block |
 | Prot HUD - Resource Bars | Health and rage bars |
 
 Each spec has its own copy of the bars, loaded only for that spec.
@@ -171,6 +168,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `swap.lua` | Swaps the positions of two auras, such as two ability lane slots |
 | `prot.lua` | Protection only: two cooldown lanes and the WoWSims-based cues (Shield Block, Shield Wall, Blood Fury, debuff refresh, Thunder Clap AoE). Run after `cues.lua`: `luajit prot.lua <libdir> protection/import.txt fury/import.txt` |
 | `cues.lua` | Adds the rage cues (Heroic Strike, Cleave, Bloodrage), the Sunder cues, the Execute glow and the proc lane |
+| `prottune.lua` | Protection only: Shield Block cue on the buff, Shield Slam stand-in until learned, proc lane, glow colors by role. Run after `glowstyle.lua`: `luajit tools/prottune.lua <libdir> protection/import.txt` |
 | `modernglow.lua` | Makes glow conditions on Aura (Modern) icons survive import. Run on each spec string after `cues.lua` and `prot.lua` |
 | `stance.lua` | Greys out abilities you can't use in your current stance, and adds the current-stance icon |
 | `stacktext.lua` | Big (24px), centered stack number on the Sunder Armor icons |
@@ -193,7 +191,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with `merge.lua`, then `layout.lua`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, then `guide.lua`, `merge.lua`, `layout.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, `prottune.lua` (Protection), then `guide.lua`, `merge.lua`, `layout.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 

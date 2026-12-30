@@ -18,16 +18,19 @@ lanes, with the current stance on the left.
 
 | Where | What |
 |---|---|
-| Proc lane (top) | Holy Strength, Blood Fury, Death Wish, Recklessness, Mighty Rage and other damage buffs while active |
-| Ability lane | Revenge, the Heroic Strike or Cleave queue cue, Shield Slam |
+| Proc lane (top) | Enrage, Flurry, Holy Strength (Crusader) and Shield Block while active |
+| Ability lane | Revenge, the Heroic Strike or Cleave cue (middle), Shield Slam |
 | Left of the bars | Bloodrage, Shield Block |
-| Bars (shared) | Health (percent), Rage (number) |
+| Bars | Health (percent), Rage (number) |
 | Left of the cooldown lanes | Current stance (icon, cooldown size) |
 | Right of the bars | Sunder Armor (stack count), Thunder Clap, Demoralizing Shout |
 | Offensive lane (under the bars) | Blood Fury, Retaliation, Recklessness (shortest to longest cooldown) |
 | Defensive lane (bottom) | Taunt, Trinket 1, Trinket 2, Challenging Shout, Shield Wall (shortest to longest cooldown) |
 
-- **Middle slot:** shows Heroic Strike or Cleave only while queued.
+- **Middle slot:** shows Heroic Strike or Cleave when it's time to queue it, and
+  hides once either is queued.
+- **Shield Slam:** a talent. Until you learn it, a greyed shield icon holds its
+  slot.
 - **Revenge:** also fades while you can't use it, until you block, dodge or
   parry.
 - **Trinkets:** shown only when the equipped trinket has a Use effect, with
@@ -38,13 +41,13 @@ lanes, with the current stance on the left.
 
 | Cue | Glows when |
 |---|---|
-| Heroic Strike (middle slot) | Rage is 20+, it isn't queued, and fewer than 2 enemies are in melee |
-| Cleave (own slot, right end of the lane) | Rage is 40+, Cleave isn't queued, and 2 or more enemies are in melee |
+| Heroic Strike (middle slot, orange) | Rage is 20+, fewer than 2 enemies are in melee, and nothing is queued |
+| Cleave (middle slot, green) | Rage is 40+, 2 or more enemies are in melee, and nothing is queued |
 | Bloodrage | Ready and rage is below 90 |
 | Sunder Armor | Missing from your target, below 5 stacks, or under 10 s left |
 | Thunder Clap | Missing from your target or under 6 s left, or ready with 3+ enemies in melee |
 | Demoralizing Shout | Missing from your target or under 6 s left |
-| Shield Block | Ready and rage is 40+, or ready while Revenge isn't usable (to set up the next Revenge) |
+| Shield Block | Your Shield Block buff is missing and Shield Block is usable |
 | Blood Fury | Ready |
 | Shield Wall | Ready and your health is under 35%, or ready while your target has Enrage, Frenzy or Berserk |
 
@@ -72,9 +75,19 @@ Its full order, for reference:
 14. Recklessness and Retaliation: never automatically
 
 Not in this HUD, so not cued: Last Stand, Reckless Swings, Death Wish, Execute,
-Battle Shout. For the "Revenge about to come off cooldown" part of Shield Block the HUD uses
-"Revenge isn't usable", because cooldown times are hidden in combat. Shield
-Block lasts 7 s on a 5 s cooldown, so pressing it a little early still keeps it up.
+Battle Shout. Shield Block is cued on the buff itself instead of the sim's rage
+and Revenge-timing rules (cooldown times are hidden in combat): keeping it up
+is what those rules aim for.
+
+## Glow colors
+
+| Color | For |
+|---|---|
+| Yellow | Offensive: Revenge, Shield Slam, Blood Fury |
+| Orange | Heroic Strike; threat: Sunder Armor, Thunder Clap, Demoralizing Shout |
+| Green | Cleave |
+| Red | Rage: Bloodrage |
+| Turquoise | Defensive: Shield Block, Shield Wall |
 
 ## Priority glow
 
