@@ -228,7 +228,7 @@ end
 -- 10px of extra space above the defensive lane.
 get(DEF).yOffset = LANE_Y - ROW - 10
 cd("Last Stand", nil, "PrDefLStand")
-at("Last Stand (Prot HUD)", DEF, 0, 0, CD_SIZE, "Challenging Shout (Prot HUD)")
+at("Last Stand (Prot HUD)", DEF, 0, 0, CD_SIZE, "Taunt (Prot HUD)")
 for _, id in ipairs(get(DEF).controlledChildren) do if not id:match("not learned") then resize(get(id), CD_SIZE) end end
 for _, id in ipairs({ "Shield Wall low health cue (Prot HUD)", "Shield Wall boss enrage glow (Prot HUD)" }) do resize(get(id), CD_SIZE) end
 -- Stand-ins sit right after their spell, in the same place.
