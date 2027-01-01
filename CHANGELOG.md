@@ -15,6 +15,15 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 
 - Victory Rush in the ability lane's middle slot while usable, as in the Protection Overview.
 
+### Fury Guide 2 (new)
+
+- A fourth part in the same spot as the Fury Guide, following the mobalytics Fury priority: Whirlwind,
+  Overpower, Bloodthirst, Spearing Strike; Execute phase and AoE orders; Heroic Strike at 60+, Cleave at 30+.
+- Stance dancing: Battle Stance hint for Overpower (after a dodge, at 40 rage or less) and Spearing Strike,
+  Berserker Stance hint to swap back (after one more Execute above 25 rage).
+- Rend and Battle Shout checks next to Sunder; Death Wish / Recklessness glow on a boss under 30% / 15%.
+- The Fury Guide ships with Load: Never while Guide 2 is on.
+
 ## 2026-12-31
 
 ### Protection Overview

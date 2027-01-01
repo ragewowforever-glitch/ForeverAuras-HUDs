@@ -3,12 +3,13 @@
 Combat HUDs for Fury and Protection warriors on WoW Forever, made for the
 [ForeverAuras](https://github.com/neroxrw/foreverauras) addon (1.4.78 or later).
 
-**Import string: [import.txt](import.txt).** One "Warrior HUD" group with three
+**Import string: [import.txt](import.txt).** One "Warrior HUD" group with four
 parts, each loading only for its spec:
 
 | Part | Spec | What it is |
 |---|---|---|
 | Fury Guide HUD | Fury | What to press now: the Next row, procs and BURST, bars, big cooldowns and Sunder ([details](guide/README.md)) |
+| Fury Guide 2 HUD | Fury | The Guide with the mobalytics priority and stance dancing (Overpower, Spearing Strike), Rend / Battle Shout checks and boss-health cooldown cues ([details](guide2/README.md)). **Ships switched on, with the Guide off** |
 | Fury Overview HUD | Fury | Everything: ability lane, cooldowns, side lanes, stance, procs and BURST, bars |
 | Protection Overview HUD | Protection | The Protection HUD |
 
@@ -187,11 +188,12 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `layout.lua` | Regroups Fury (above), gives each spec its own bars, and puts the three parts (Fury Guide, Fury Overview, Protection Overview) in the Warrior HUD. Run right after `merge.lua`: `luajit tools/layout.lua <libdir> merged.txt guide/import.txt > import.txt` |
 | `guide.lua` | Builds the Fury Guide HUD (`guide/import.txt`) from the Fury string. Run before `layout.lua` |
 | `furyvr.lua` | Adds Victory Rush to the Fury Overview's middle slot and the Fury Guide's right Next slot, copied from the Protection one. Run after `layout.lua`, before `lite.lua` |
+| `guide2.lua` | Adds the [Fury Guide 2](guide2/README.md) (the Guide with the mobalytics priority and stance dancing) and sets the Guide to Load: Never. Run after `furyvr.lua`, before `lite.lua` |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with `merge.lua`, then `layout.lua`.
 For a new step, the order is: `hud.lua`, `lane.lua`, `glow.lua`, `cues.lua`,
-`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, `prottune.lua` (Protection), then `guide.lua`, `merge.lua`, `layout.lua`, `furyvr.lua` (and `lite.lua` for the Lite version).
+`prot.lua` (Protection), `stance.lua`, `modernglow.lua`, `stacktext.lua`, `usable.lua`, `combatglow.lua`, `cdsize.lua`, `cdgray.lua`, `glowstyle.lua`, `nextpress.lua`, `stancehint.lua`, `proclane.lua` and `burstcheck.lua` (Fury), `groups.lua`, `glowstyle.lua` once more, `prottune.lua` (Protection), then `guide.lua`, `merge.lua`, `layout.lua`, `furyvr.lua`, `guide2.lua` (and `lite.lua` for the Lite version).
 
 Edit the spec strings, then rebuild the combined one:
 
@@ -200,5 +202,6 @@ luajit tools/lane.lua <libdir> fury/import.txt 44 > new.txt
 luajit tools/merge.lua <libdir> fury/import.txt protection/import.txt > merged.txt
 luajit tools/guide.lua <libdir> fury/import.txt > guide/import.txt
 luajit tools/layout.lua <libdir> merged.txt guide/import.txt > laid-out.txt
-luajit tools/furyvr.lua <libdir> laid-out.txt > import.txt
+luajit tools/furyvr.lua <libdir> laid-out.txt > with-vr.txt
+luajit tools/guide2.lua <libdir> with-vr.txt > import.txt
 ```
