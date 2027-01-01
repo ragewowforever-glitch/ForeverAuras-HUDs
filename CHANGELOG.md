@@ -8,6 +8,12 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 ### Fury Guide
 
 - BURST blinks (a looping pulse, full to 40% opacity and back every 0.8 seconds).
+- Victory Rush in the right Next slot while usable (after a kill), yellow glow in combat. The Berserker
+  Stance hint keeps priority; Heroic Strike / Cleave step aside meanwhile.
+
+### Fury Overview
+
+- Victory Rush in the ability lane's middle slot while usable, as in the Protection Overview.
 
 ## 2026-12-31
 
