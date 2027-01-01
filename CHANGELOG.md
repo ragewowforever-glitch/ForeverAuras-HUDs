@@ -3,6 +3,12 @@
 Dates are when the change was pushed. Strings to import: `warrior/import.txt` (Warrior HUD) and
 `warrior/lite/import.txt` (Lite).
 
+## 2027-01-01
+
+### Fury Guide
+
+- BURST blinks (a looping pulse, full to 40% opacity and back every 0.8 seconds).
+
 ## 2026-12-31
 
 ### Protection Overview

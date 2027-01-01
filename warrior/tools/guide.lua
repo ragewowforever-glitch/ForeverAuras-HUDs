@@ -76,7 +76,13 @@ do
   for _, d in ipairs(out) do
     if d.id == "Damage Procs (Fury HUD)" then d.width, d.height = PROC, PROC end
     if d.parent == "Fury HUD - Procs & Burst" then d.yOffset = d.yOffset + lift end
-    if d.id == "Burst (Fury HUD)" then d.xOffset = d.xOffset + math.ceil(widen) end
+    if d.id == "Burst (Fury HUD)" then
+      d.xOffset = d.xOffset + math.ceil(widen)
+      -- BURST blinks: a looping Pulse (Main aura animation), full to 40% and back every 0.8s.
+      -- Pulse is skipped when the trigger's Gained flash is on, so make sure it's off.
+      d.blizzardAuraDisplay.auraMain = { type = "pulse", duration = 0.8 }
+      for _, tr in ipairs(d.triggers) do tr.trigger.secretGained = nil end
+    end
   end
 end
 
