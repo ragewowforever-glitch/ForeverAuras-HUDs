@@ -11,8 +11,13 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 
 ### Fury Guide 2
 
+- One target now follows fury.dskn.dev (dual wield): Overpower before Whirlwind, Heroic Strike at 35+ rage,
+  stance swaps at 35 rage or less, Rend refreshed at 15 seconds left when already in Battle Stance. While
+  Execute is usable: Whirlwind, then Execute, and nothing else.
+- 2+ enemies keep the mobalytics order, without Rend.
+- Above the swap limit the next best press shows instead of an empty slot.
 - Rend is now a Next press (single target, outside the Execute phase) when it has run out and nothing
-  better is ready, with the Battle Stance hint at 40 rage or less. Timed from your own cast.
+  better is ready, with the Battle Stance hint at 35 rage or less. Timed from your own cast.
 - Reckless Swings, Berserker Rage and the Berserker Stance hint wait while Rend is the Next press.
 - Battle Shout shows only while it's missing.
 - Fixed: Rend, Overpower and Spearing Strike showed a "?" icon until you were in Battle Stance.

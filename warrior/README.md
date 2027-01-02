@@ -9,7 +9,7 @@ parts, each loading only for its spec:
 | Part | Spec | What it is |
 |---|---|---|
 | Fury Guide HUD | Fury | What to press now: the Next row, procs and BURST, bars, big cooldowns and Sunder ([details](guide/README.md)) |
-| Fury Guide 2 HUD | Fury | The Guide with the mobalytics priority and stance dancing (Overpower, Spearing Strike, Rend), a Rend check, a missing Battle Shout reminder and boss-health cooldown cues ([details](guide2/README.md)). **Ships switched on, with the Guide off** |
+| Fury Guide 2 HUD | Fury | The Guide with the fury.dskn.dev priority on one target, mobalytics on 2+ enemies, and stance dancing (Overpower, Spearing Strike, Rend), a Rend check, a missing Battle Shout reminder and boss-health cooldown cues ([details](guide2/README.md)). **Ships switched on, with the Guide off** |
 | Fury Overview HUD | Fury | Everything: ability lane, cooldowns, side lanes, stance, procs and BURST, bars |
 | Protection Overview HUD | Protection | The Protection HUD |
 
@@ -189,7 +189,7 @@ does. They need [LibStub](https://github.com/lua-wow/LibStub),
 | `guide.lua` | Builds the Fury Guide HUD (`guide/import.txt`) from the Fury string. Run before `layout.lua` |
 | `furyvr.lua` | Adds Victory Rush to the Fury Overview's middle slot and the Fury Guide's right Next slot, copied from the Protection one. Run after `layout.lua`, before `lite.lua` |
 | `shout.lua` | Adds the Battle Shout reminder (shown only while it's missing) right of the debuffs in the Fury Guide, Fury Overview and Protection Overview. Run after `furyvr.lua`, before `guide2.lua` |
-| `guide2.lua` | Adds the [Fury Guide 2](guide2/README.md) (the Guide with the mobalytics priority and stance dancing) and sets the Guide to Load: Never. Run after `shout.lua`, before `lite.lua` |
+| `guide2.lua` | Adds the [Fury Guide 2](guide2/README.md) (the Guide with the fury.dskn.dev / mobalytics priorities and stance dancing) and sets the Guide to Load: Never. Run after `shout.lua`, before `lite.lua` |
 
 The spec strings already contain every step, and each script is safe to re-run.
 After editing a spec string, rebuild the combined string with `merge.lua`, then `layout.lua`.

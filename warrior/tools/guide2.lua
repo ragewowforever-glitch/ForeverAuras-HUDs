@@ -1,25 +1,23 @@
 -- Usage: luajit guide2.lua <libdir> <warrior/import.txt from furyvr.lua> > out
--- "Fury Guide 2 HUD": a copy of the Fury Guide in the same spot, with the Next logic following the
--- mobalytics WoW Forever Fury guide (and fury.dskn.dev, which plays the same rotation):
---   Single target:  Whirlwind > Overpower > Bloodthirst > Spearing Strike > Rend (run out; in Battle
---                   Stance or at 40 rage or less) > Reckless Swings > Berserker Rage > Heroic
---                   Strike at 60+ rage
---   Execute (<20%): Overpower > Reckless Swings > Execute > Berserker Rage (only if Execute can't
---                   be pressed). Whirlwind and Bloodthirst stop. Stay in Battle Stance while Execute
---                   is usable above 25 rage (Execute again before swapping back).
---   2+ enemies:     Whirlwind > Overpower > Spearing Strike > Bloodthirst > ... > Cleave at 30+.
+-- "Fury Guide 2 HUD": a copy of the Fury Guide in the same spot, with the Next logic following
+-- fury.dskn.dev (dual wield, v1.0.185) on one target and the mobalytics WoW Forever Fury guide on 2+:
+--   One target:     Overpower > Spearing Strike (in Battle Stance, or to swap for when neither Whirlwind
+--                   nor Bloodthirst is ready) > Whirlwind > Bloodthirst > Rend (run out; in Battle Stance
+--                   15 s left is fine) > Reckless Swings > Berserker Rage. Heroic Strike at 35+ rage.
+--                   Swapping for Overpower, Spearing Strike or Rend: at 35 rage or less.
+--   ... Execute:    Whirlwind > Execute > the rest only while Execute can't be pressed. No Heroic Strike.
+--   2+ enemies:     Whirlwind > Overpower > Spearing Strike > Bloodthirst > Reckless Swings > Berserker
+--                   Rage, Cleave at 30+. No Rend. Execute usable: Overpower > Reckless Swings > Execute.
 --   Rend, Battle Shout, Sunder: right of the bars. Rend shows a check or a red X, as on the
 --                   Protection Overview; Battle Shout shows only while it's missing.
 --   Death Wish / Recklessness: besides the BURST glows, a boss cue: on a boss (skull level, world
 --                   boss or an encounter) Death Wish glows under 30% health, Recklessness under 15%,
---                   standing in for "30 s / 15 s before the fight ends".
+--                   standing in for mobalytics' "30 s / 15 s before the fight ends".
 -- Stance dancing: Overpower (after a dodge: a dodge gives a combo point, read the way
--- SpellActivationOverlay does on Forever, open for 5 s) and Spearing Strike need Battle Stance. The
--- right slot shows the Battle Stance hint first, the Next icon stays grey until the swap.
--- Rage can't be used for decisions in combat, only to fade an icon, so "swap for Overpower only at
--- 40 rage or less" works by layering: Overpower sits on top of Bloodthirst / Spearing Strike /
--- Execute in the same slot and fades out above 40 rage while you'd still have to swap; what's under
--- it shows through. The Battle Stance hint fades the same way.
+-- SpellActivationOverlay does on Forever, open for 5 s), Spearing Strike and Rend need Battle Stance.
+-- The right slot shows the Battle Stance hint first, the Next icon stays grey until the swap.
+-- Rage can't be used for decisions in combat, only to fade an icon, so "swap at 35 rage or less" works
+-- by fading: above 35 the swap icon fades out, at 35 or less the icons it replaces do.
 -- Guide 1 ships with Load: Never while Guide 2 is on (they overlap); flip them in /fa.
 -- Run after furyvr.lua, before lite.lua. Safe to re-run.
 local libdir, infile = arg[1], arg[2]
@@ -150,6 +148,7 @@ end
 -- Rend due: debuffs can't be read in combat, your own casts can. Timed from your last Rend on this
 -- target by rank (9 to 21 s). Targets are told apart by GUID; if that's secret, a target change
 -- counts as a fresh target. Quiet when Execute only lacks rage (the Execute phase).
+-- LEAD: seconds left that count as due (0 to swap for it, 15 when already in Battle Stance).
 local REND_DUE = [[-- warrior-hud: Rend due
 function(event, unit, _, spellID)
   local e = aura_env
@@ -164,7 +163,7 @@ function(event, unit, _, spellID)
     e.rend = {}
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" and plain(spellID) and DUR[spellID] then
     e.rend[guid] = GetTime() + DUR[spellID]
-    C_Timer.After(DUR[spellID] + 0.05, function() WeakAuras.ScanEvents("WARRIOR_HUD_REND") end)
+    C_Timer.After(math.max(DUR[spellID] - LEAD, 0) + 0.05, function() WeakAuras.ScanEvents("WARRIOR_HUD_REND") end)
   end
   local foe = UnitCanAttack("player", "target")
   if not plain(foe) then foe = UnitExists("target") end
@@ -173,10 +172,10 @@ function(event, unit, _, spellID)
     local ok, noRage = C_Spell.IsSpellUsable("Execute")
     if plain(ok) and plain(noRage) and noRage and not ok then return false end
   end
-  return GetTime() >= (e.rend[guid] or 0)
+  return GetTime() >= (e.rend[guid] or 0) - LEAD
 end]]
-local function rendDue()
-  return custom(REND_DUE, "UNIT_SPELLCAST_SUCCEEDED:player PLAYER_TARGET_CHANGED PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED SPELL_UPDATE_USABLE WARRIOR_HUD_REND",
+local function rendDue(lead)
+  return custom((REND_DUE:gsub("LEAD", tostring(lead))), "UNIT_SPELLCAST_SUCCEEDED:player PLAYER_TARGET_CHANGED PLAYER_REGEN_DISABLED PLAYER_REGEN_ENABLED SPELL_UPDATE_USABLE WARRIOR_HUD_REND",
     "function() return true end")
 end
 local BOSS = [[-- warrior-hud: fighting a boss
@@ -197,7 +196,7 @@ end
 local OP_IDS, SP_IDS = { 7384, 7887, 11584, 11585 }, { 1310222 }
 local RD_IDS = { 772, 6546, 6547, 6548, 11572, 11573, 11574 }
 local BATTLE, BERSERKER = 17, 19
-local OP_RAGE, EXEC_RAGE, HS_RAGE, CLEAVE_RAGE = "40", "25", "60", "30"
+local SWAP_RAGE, EXEC_RAGE, HS_RAGE, CLEAVE_RAGE = "35", "25", "35", "30"
 
 -- Build an aura's triggers from named atoms; logic uses the names, e.g. "U_WW and not E".
 local function setTriggers(d, atoms, logic, iconFrom)
@@ -238,93 +237,118 @@ assert(greyTpl.check.trigger == 1 and greyTpl.check.variable == "show", "unexpec
 local function greyUntil(d, i) local c = copy(greyTpl); c.check.trigger = i; d.conditions = { c } end
 local YELLOW, ORANGE, RED = { 1, 0.82, 0 }, { 1, 0.5, 0 }, { 1, 0.15, 0.1 }
 
--- Shared sub-expressions (names of atoms each aura must include).
-local WWc = "((U_WW or (NB and R_WW)) and not E)"       -- Whirlwind is the Next press
-local SPc = "(K_SP and (U_SP or (NBT and R_SP)))"      -- Spearing Strike ready (any stance)
-local OPc = "(K_OP and (U_OP or OPW))"                  -- Overpower open
-local RDc = "(K_RD and RDUE and not AOE and not E)"     -- Rend has run out (single target)
-local function atomsRD() return { A("K_RD", known(RD_IDS)), A("RDUE", rendDue()), A("U_RD", usable("Rend")) } end
-local function atomsWW() return { A("U_WW", usable("Whirlwind")), A("NB", wrong({ BERSERKER })), A("R_WW", ready("Whirlwind")), A("E", usable("Execute")) } end
-local function atomsSP() return { A("K_SP", known(SP_IDS)), A("U_SP", usable("Spearing Strike")), A("NBT", wrong({ BATTLE })), A("R_SP", ready("Spearing Strike")) } end
-local function atomsOP() return { A("K_OP", known(OP_IDS)), A("U_OP", usable("Overpower")), A("OPW", opWindow()) } end
-local function cat(...) local r = {} for _, l in ipairs({ ... }) do for _, a in ipairs(l) do r[#r + 1] = a end end return r end
+-- Named conditions. rule() gives an aura just the ones its logic and fades mention.
+local ATOMS = {
+  U_WW = function() return usable("Whirlwind") end, R_WW = function() return ready("Whirlwind") end,
+  U_BT = function() return usable("Bloodthirst") end, R_BT = function() return ready("Bloodthirst") end,
+  U_SP = function() return usable("Spearing Strike") end, R_SP = function() return ready("Spearing Strike") end,
+  U_BR = function() return usable("Berserker Rage") end, R_BR = function() return ready("Berserker Rage") end,
+  U_OP = function() return usable("Overpower") end, OPW = opWindow,
+  U_RD = function() return usable("Rend") end, U_RS = function() return usable("Reckless Swings") end,
+  U_BRAGE = function() return usable("Bloodrage") end, E = function() return usable("Execute") end,
+  K_SP = function() return known(SP_IDS) end, K_OP = function() return known(OP_IDS) end, K_RD = function() return known(RD_IDS) end,
+  RDUE = function() return rendDue(0) end, RREF = function() return rendDue(15) end,
+  NB = function() return wrong({ BERSERKER }) end, NBT = function() return wrong({ BATTLE }) end,
+  AOE = function() return copy(aoe) end, P = function() return copy(power) end, C = function() return copy(combat) end,
+}
+-- fades: lists like { NBT = 1, P = ">" } (1 / 0: holds or not; P: rage against SWAP_RAGE, or { op, rage }).
+-- The aura is hidden while every entry of one list holds.
+local function rule(d, logic, iconFrom, fades, own)
+  local atoms, seen = {}, {}
+  local function add(n) if not seen[n] then seen[n] = true; atoms[#atoms + 1] = A(n, (own and own[n]) or assert(ATOMS[n], "no atom " .. n)()) end end
+  add(iconFrom)
+  for w in logic:gmatch("[%a_][%w_]*") do if w ~= "and" and w ~= "or" and w ~= "not" then add(w) end end
+  local order = {}
+  for i, f in ipairs(fades or {}) do order[i] = {} for n in pairs(f) do order[i][#order[i] + 1] = n end table.sort(order[i]) for _, n in ipairs(order[i]) do add(n) end end
+  local idx = setTriggers(d, atoms, logic, iconFrom)
+  for i, f in ipairs(fades or {}) do
+    local checks = {}
+    for _, n in ipairs(order[i]) do
+      local v = f[n]
+      if n == "P" then
+        if type(v) == "string" then v = { v, SWAP_RAGE } end
+        checks[#checks + 1] = { trigger = idx.P, variable = "power", op = v[1], value = v[2] }
+      else
+        checks[#checks + 1] = { trigger = idx[n], variable = "show", value = v }
+      end
+    end
+    fadeWhen(d, checks)
+  end
+  return idx
+end
 
--- 3. Centre slot (Fury Guide 2 - Next), bottom to top: Whirlwind, Execute, Bloodthirst, Spearing
--- Strike, Overpower. Whirlwind, Execute and Bloodthirst exclude each other by logic; Overpower
--- draws on top of the rest and fades above 40 rage while you're not yet in Battle Stance. Once in
--- Battle Stance, a usable Overpower or Spearing Strike comes before Whirlwind / Bloodthirst (you
--- swapped for it).
+-- Shared sub-expressions.
+local WWx = "((U_WW or (NB and R_WW)) and not E)"                  -- Whirlwind ready, outside Execute
+local OPn = "(U_OP and not (E and not AOE))"                       -- Overpower pressable now (Battle Stance)
+local SPn = "(U_SP and not E)"                                     -- Spearing Strike pressable now
+local SP1 = "(NBT and R_SP and not AOE and not E and not R_WW and not R_BT)" -- swap for it, one target
+local SP2 = "(NBT and R_SP and AOE and not " .. WWx .. " and not E)"         -- swap for it, 2+ enemies
+local RDx = "(K_RD and not AOE and not E and (RDUE or (RREF and not NBT)))"  -- Rend due
+-- Fades shared by the icons a swap replaces.
+local OP_A = { K_OP = 1, OPW = 1, NBT = 1, E = 0, P = "<=" }
+local OP_B = { K_OP = 1, OPW = 1, NBT = 1, AOE = 1, P = "<=" }
+local SP_F = { K_SP = 1, R_SP = 1, NBT = 1, AOE = 0, E = 0, R_WW = 0, R_BT = 0, P = "<=" }
+local RD_F = { K_RD = 1, RDUE = 1, AOE = 0, E = 0, P = "<=" }
+
+-- 3. Centre slot (Fury Guide 2 - Next). One icon at a time: by logic, or by the fades where rage decides.
 local NEXT = "Fury Guide 2 - Next"
-setTriggers(ww, atomsWW(), WWc)
+local sp = newAura("Next: Spearing Strike" .. G, ww, NEXT, "Next: Bloodthirst" .. G)
+local rd = newAura("Next: Rend" .. G, ww, NEXT, "Next: Spearing Strike" .. G)
+local op = newAura("Next: Overpower" .. G, ww, NEXT, "Next: Rend" .. G)
+
 ww.conditions = { ww.conditions[1] } -- grey until usable
+rule(ww, "(" .. WWx .. " or (U_WW and E and not AOE)) and not " .. OPn .. " and not " .. SPn, "U_WW",
+  { { K_OP = 1, OPW = 1, NBT = 1, AOE = 0, E = 0, P = "<=" } })
 
 local ex = g2("Next: Execute")
-setTriggers(ex, { A("U_E", usable("Execute")) }, "U_E")
 ex.conditions = { ex.conditions[1] }
+rule(ex, "E and not (U_WW and not AOE) and not " .. OPn, "E", { OP_B })
 
 local bt = g2("Next: Bloodthirst")
-setTriggers(bt, cat({ A("U_BT", usable("Bloodthirst")) }, atomsWW(), { A("AOE", copy(aoe)) }, atomsSP()),
-  "U_BT and not " .. WWc .. " and not E and not (AOE and " .. SPc .. ")")
 bt.conditions = { bt.conditions[1] }
+rule(bt, "U_BT and not " .. WWx .. " and not E and not " .. OPn .. " and not U_SP and not (K_SP and " .. SP2 .. ")", "U_BT", { OP_A })
 
-local sp = newAura("Next: Spearing Strike" .. G, ww, NEXT, "Next: Bloodthirst" .. G)
-local spIdx = setTriggers(sp, cat(atomsSP(), atomsWW(), { A("AOE", copy(aoe)), A("U_BT", usable("Bloodthirst")) }),
-  SPc .. " and not (" .. WWc .. " and not U_SP) and not E and not (not AOE and U_BT and not U_SP)", "U_SP")
-greyUntil(sp, 2)
--- Pictures: an unusable spell's Action Usable trigger has none (a "?"), so these take theirs from
+-- Pictures: an unusable spell's Action Usable trigger has none (a "?"), so these three take theirs from
 -- the cooldown trigger (ready whenever this shows) or a fixed texture.
-sp.iconSource = spIdx.R_SP
-
--- Rend: under the presses above; grey until Battle Stance, gone above 40 rage until you're in it.
-local rd = newAura("Next: Rend" .. G, ww, NEXT, "Next: Spearing Strike" .. G)
 do
-  local idx = setTriggers(rd, cat(atomsRD(), atomsWW(), atomsSP(), atomsOP(), { A("AOE", copy(aoe)), A("U_BT", usable("Bloodthirst")), A("P", copy(power)) }),
-    RDc .. " and not " .. WWc .. " and not U_BT and not " .. SPc .. " and not " .. OPc, "U_RD")
+  sp.conditions = {}
+  local idx = rule(sp, "K_SP and (" .. SPn .. " or " .. SP1 .. " or " .. SP2 .. ") and not " .. OPn, "U_SP", { { NBT = 1, AOE = 0, P = ">" }, OP_A })
+  local fades = sp.conditions
+  greyUntil(sp, idx.U_SP)
+  for _, c in ipairs(fades) do sp.conditions[#sp.conditions + 1] = c end
+  sp.iconSource = idx.R_SP
+end
+do
+  rd.conditions = {}
+  local idx = rule(rd, RDx .. " and not " .. WWx .. " and not U_BT and not (K_SP and (" .. SPn .. " or " .. SP1 .. ")) and not " .. OPn, "U_RD",
+    { { NBT = 1, P = ">" }, OP_A })
+  local fades = rd.conditions
   greyUntil(rd, idx.U_RD)
+  for _, c in ipairs(fades) do rd.conditions[#rd.conditions + 1] = c end
   rd.iconSource, rd.displayIcon = 0, "Interface\\Icons\\Ability_Gouge"
-  fadeWhen(rd, { { trigger = idx.NBT, variable = "show", value = 1 }, { trigger = idx.P, variable = "power", op = ">", value = OP_RAGE } })
 end
-
-local op = newAura("Next: Overpower" .. G, ww, NEXT, "Next: Spearing Strike" .. G)
-local opIdx = setTriggers(op, cat(atomsOP(), atomsWW(), { A("NBT", wrong({ BATTLE })), A("P", copy(power)) }),
-  OPc .. " and not (" .. WWc .. " and not U_OP)", "U_OP") -- already in Battle Stance: Overpower first
-greyUntil(op, opIdx.U_OP)
-op.iconSource, op.displayIcon = 0, "Interface\\Icons\\Ability_MeleeDamage"
-fadeWhen(op, { { trigger = opIdx.NBT, variable = "show", value = 1 }, { trigger = opIdx.P, variable = "power", op = ">", value = OP_RAGE } })
--- Draw Overpower last in the Next group (on top).
 do
-  local p = get(NEXT).controlledChildren
-  for i, c in ipairs(p) do if c == op.id then table.remove(p, i) break end end
-  p[#p + 1] = op.id
+  op.conditions = {}
+  local idx = rule(op, "K_OP and (U_OP or OPW) and not (E and not AOE) and not (AOE and " .. WWx .. " and not U_OP)", "U_OP", { { NBT = 1, P = ">" } })
+  local fades = op.conditions
+  greyUntil(op, idx.U_OP)
+  for _, c in ipairs(fades) do op.conditions[#op.conditions + 1] = c end
+  op.iconSource, op.displayIcon = 0, "Interface\\Icons\\Ability_MeleeDamage"
 end
 
--- 4. Left slot: Reckless Swings (also in Execute), Berserker Rage (not while Execute is usable),
--- Bloodrage, as before, but quiet while Overpower or Spearing Strike is the Next press.
--- Both also give way to Rend: by logic when it's usable (Battle Stance), by fading at 40 rage or less
--- when you'd swap for it (the rest of Rend's rule already holds whenever they show).
-local function fadeForRend(d, idx)
-  fadeWhen(d, { { trigger = idx.K_RD, variable = "show", value = 1 }, { trigger = idx.RDUE, variable = "show", value = 1 },
-    { trigger = idx.AOE, variable = "show", value = 0 }, { trigger = idx.E, variable = "show", value = 0 },
-    { trigger = idx.P, variable = "power", op = "<=", value = OP_RAGE } })
-end
+-- 4. Left slot: Reckless Swings (in Execute only on 2+ enemies, or while Execute can't be pressed),
+-- Berserker Rage, Bloodrage. The first two give way to Overpower, Spearing Strike and Rend.
+local YIELD = " and not " .. WWx .. " and not " .. OPn .. " and not (K_SP and (" .. SPn .. " or " .. SP2 .. ")) and not (U_RD and " .. RDx .. ")"
+local YIELD_F = { OP_A, OP_B, SP_F, RD_F }
 local rs = g2("Next: Reckless Swings")
-do
-  local idx = setTriggers(rs, cat({ A("U_RS", usable("Reckless Swings")), A("U_BT", usable("Bloodthirst")) }, atomsWW(), atomsSP(), atomsOP(), atomsRD(), { A("AOE", copy(aoe)), A("P", copy(power)) }),
-    "U_RS and not " .. WWc .. " and not (U_BT and not E) and not (" .. SPc .. " and not E) and not " .. OPc .. " and not (U_RD and " .. RDc .. ")")
-  fadeForRend(rs, idx)
-end
+rule(rs, "U_RS and not (E and not AOE) and not (U_BT and not E)" .. YIELD, "U_RS", YIELD_F)
 local br = g2("Next: Berserker Rage")
 do
-  local old = br.triggers
-  local atoms = { A("U_BR", usable("Berserker Rage")), A("NBR", wrong({ BERSERKER })), A("R_BR", ready("Berserker Rage")),
-    A("U_RS", usable("Reckless Swings")), A("U_BT", usable("Bloodthirst")), A("P", copy(power)), A("U_BRAGE", usable("Bloodrage")) }
-  atoms = cat(atoms, atomsWW(), atomsSP(), atomsOP(), atomsRD(), { A("AOE", copy(aoe)) })
-  -- Bloodrage wins the slot under 90 rage can't be decided by logic either; keep the old rule's
-  -- layering: Berserker Rage hides while Bloodrage's own cue is the better press (same as Guide 1).
-  local idx = setTriggers(br, atoms, "(U_BR or (NBR and R_BR)) and not " .. WWc .. " and not E and not U_BT and not U_RS and not "
-    .. SPc .. " and not " .. OPc .. " and not (P and U_BRAGE) and not (U_RD and " .. RDc .. ")")
-  fadeForRend(br, idx)
-  assert(#old >= 10)
+  -- "Bloodrage wins the slot under 90 rage" can't be decided by logic either; Berserker Rage hides while
+  -- Bloodrage's own cue is the better press (same as Guide 1).
+  assert(#br.triggers >= 10 and br.iconSource == 3)
+  local idx = rule(br, "(U_BR or (NB and R_BR)) and not E and not U_BT and not U_RS and not (P and U_BRAGE)" .. YIELD, "U_BR", YIELD_F)
+  br.iconSource = idx.R_BR
 end
 local brg = g2("Next: Bloodrage")
 do
@@ -334,36 +358,31 @@ do
   brg.triggers.customTriggerLogic = logic:gsub(" end$", (" and not (t[%d] and t[%d]) end"):format(k + 1, k + 2))
 end
 
--- 5. Right slot, bottom to top: Heroic Strike / Cleave (60+ / 30+), Victory Rush, Berserker
+-- 5. Right slot, bottom to top: Heroic Strike / Cleave (35+ / 30+), Victory Rush, Berserker
 -- Stance hint, Battle Stance hint.
 for _, id in ipairs({ "Next: Heroic Strike", "Next: Heroic Strike (raid)" }) do g2(id).conditions[1].check.value = HS_RAGE end
 g2("Next: Cleave").conditions[1].check.value = CLEAVE_RAGE
 
 local bz = g2("Next: Berserker Stance")
+local stanceReady = copy(bz.triggers[5])
 do
-  local atoms = { A("NB", wrong({ BERSERKER })), A("C", copy(combat)), A("R_WW", ready("Whirlwind")), A("R_BR", ready("Berserker Rage")),
-    A("R_BZ", copy(bz.triggers[5])), A("U_OP", usable("Overpower")), A("U_SP", usable("Spearing Strike")), A("E", usable("Execute")), A("P", copy(power)), A("AOE", copy(aoe)) }
-  atoms = cat(atoms, atomsRD())
-  -- Already in Battle Stance with Rend run out: Rend before swapping back, unless Whirlwind is ready.
-  local idx = setTriggers(bz, atoms, "NB and C and (R_WW or R_BR) and not U_OP and not U_SP and not (U_RD and " .. RDc .. " and not R_WW)", "R_BZ")
+  -- Still something to press in Battle Stance (Overpower, Spearing Strike, or Rend while Whirlwind isn't
+  -- ready): no hint yet. In Execute above 25 rage: one more Execute before swapping back.
+  local idx = rule(bz, "NB and C and (R_WW or R_BR) and not " .. OPn .. " and not " .. SPn .. " and not (U_RD and " .. RDx .. " and not R_WW)", "R_BZ",
+    { { E = 1, P = { ">", EXEC_RAGE } } }, { R_BZ = copy(stanceReady) })
   bz.iconSource = idx.R_BZ
-  -- In Execute above 25 rage: one more Execute before swapping back.
-  fadeWhen(bz, { { trigger = idx.E, variable = "show", value = 1 }, { trigger = idx.P, variable = "power", op = ">", value = EXEC_RAGE } })
 end
 
 local bs = newAura("Next: Battle Stance" .. G, bz, "Fury Guide 2 - Next Steps")
 do
   bs.conditions = {}
-  local rBattle = copy(bz.triggers[bz.iconSource]); rBattle.trigger.spellName = "Battle Stance"
-  local atoms = cat({ A("NBT", wrong({ BATTLE })), A("C", copy(combat)), A("R_BS", rBattle), A("P", copy(power)), A("AOE", copy(aoe)), A("U_BT", usable("Bloodthirst")) },
-    atomsOP(), atomsWW(), { A("K_SP", known(SP_IDS)), A("U_SP", usable("Spearing Strike")), A("R_SP", ready("Spearing Strike")) }, atomsRD())
-  local rdNext = "(" .. RDc .. " and not " .. WWc .. " and not U_BT)"
-  local spNext = "(K_SP and R_SP and not " .. WWc .. " and not E and not (not AOE and U_BT))"
-  local idx = setTriggers(bs, atoms, "NBT and C and ((" .. OPc .. " and not " .. WWc .. ") or " .. spNext .. " or " .. rdNext .. ")", "R_BS")
+  local rBattle = copy(stanceReady); rBattle.trigger.spellName = "Battle Stance"
+  local opNext = "(K_OP and OPW and not (E and not AOE) and not (AOE and " .. WWx .. "))"
+  local rdNext = "(K_RD and RDUE and not AOE and not E and not " .. WWx .. " and not U_BT)"
+  -- One target: only at 35 rage or less. 2+ enemies: the same for Overpower, any rage for Spearing Strike.
+  local idx = rule(bs, "NBT and C and (" .. opNext .. " or (K_SP and (" .. SP1 .. " or " .. SP2 .. ")) or " .. rdNext .. ")", "R_BS",
+    { { AOE = 0, P = ">" }, { AOE = 1, R_SP = 0, P = ">" }, { AOE = 1, K_SP = 0, P = ">" } }, { R_BS = rBattle })
   bs.iconSource = idx.R_BS
-  -- Too much rage to swap for Overpower or Rend (only 25 is kept): fade, unless Spearing Strike wants it.
-  fadeWhen(bs, { { trigger = idx.P, variable = "power", op = ">", value = OP_RAGE }, { trigger = idx.R_SP, variable = "show", value = 0 } })
-  fadeWhen(bs, { { trigger = idx.P, variable = "power", op = ">", value = OP_RAGE }, { trigger = idx.K_SP, variable = "show", value = 0 } })
   glowColor(bs, YELLOW)
 end
 
