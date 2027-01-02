@@ -15,6 +15,7 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
   better is ready, with the Battle Stance hint at 40 rage or less. Timed from your own cast.
 - Reckless Swings, Berserker Rage and the Berserker Stance hint wait while Rend is the Next press.
 - Battle Shout shows only while it's missing.
+- Fixed: Rend, Overpower and Spearing Strike showed a "?" icon until you were in Battle Stance.
 
 ## 2027-01-01
 

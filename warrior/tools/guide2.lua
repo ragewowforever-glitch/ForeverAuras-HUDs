@@ -268,9 +268,12 @@ setTriggers(bt, cat({ A("U_BT", usable("Bloodthirst")) }, atomsWW(), { A("AOE", 
 bt.conditions = { bt.conditions[1] }
 
 local sp = newAura("Next: Spearing Strike" .. G, ww, NEXT, "Next: Bloodthirst" .. G)
-setTriggers(sp, cat(atomsSP(), atomsWW(), { A("AOE", copy(aoe)), A("U_BT", usable("Bloodthirst")) }),
+local spIdx = setTriggers(sp, cat(atomsSP(), atomsWW(), { A("AOE", copy(aoe)), A("U_BT", usable("Bloodthirst")) }),
   SPc .. " and not (" .. WWc .. " and not U_SP) and not E and not (not AOE and U_BT and not U_SP)", "U_SP")
 greyUntil(sp, 2)
+-- Pictures: an unusable spell's Action Usable trigger has none (a "?"), so these take theirs from
+-- the cooldown trigger (ready whenever this shows) or a fixed texture.
+sp.iconSource = spIdx.R_SP
 
 -- Rend: under the presses above; grey until Battle Stance, gone above 40 rage until you're in it.
 local rd = newAura("Next: Rend" .. G, ww, NEXT, "Next: Spearing Strike" .. G)
@@ -278,6 +281,7 @@ do
   local idx = setTriggers(rd, cat(atomsRD(), atomsWW(), atomsSP(), atomsOP(), { A("AOE", copy(aoe)), A("U_BT", usable("Bloodthirst")), A("P", copy(power)) }),
     RDc .. " and not " .. WWc .. " and not U_BT and not " .. SPc .. " and not " .. OPc, "U_RD")
   greyUntil(rd, idx.U_RD)
+  rd.iconSource, rd.displayIcon = 0, "Interface\\Icons\\Ability_Gouge"
   fadeWhen(rd, { { trigger = idx.NBT, variable = "show", value = 1 }, { trigger = idx.P, variable = "power", op = ">", value = OP_RAGE } })
 end
 
@@ -285,6 +289,7 @@ local op = newAura("Next: Overpower" .. G, ww, NEXT, "Next: Spearing Strike" .. 
 local opIdx = setTriggers(op, cat(atomsOP(), atomsWW(), { A("NBT", wrong({ BATTLE })), A("P", copy(power)) }),
   OPc .. " and not (" .. WWc .. " and not U_OP)", "U_OP") -- already in Battle Stance: Overpower first
 greyUntil(op, opIdx.U_OP)
+op.iconSource, op.displayIcon = 0, "Interface\\Icons\\Ability_MeleeDamage"
 fadeWhen(op, { { trigger = opIdx.NBT, variable = "show", value = 1 }, { trigger = opIdx.P, variable = "power", op = ">", value = OP_RAGE } })
 -- Draw Overpower last in the Next group (on top).
 do
