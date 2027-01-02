@@ -3,6 +3,15 @@
 Dates are when the change was pushed. Strings to import: `warrior/import.txt` (Warrior HUD) and
 `warrior/lite/import.txt` (Lite).
 
+## 2027-01-02
+
+### Fury Guide 2
+
+- Rend is now a Next press (single target, outside the Execute phase) when it has run out and nothing
+  better is ready, with the Battle Stance hint at 40 rage or less. Timed from your own cast.
+- Reckless Swings, Berserker Rage and the Berserker Stance hint wait while Rend is the Next press.
+- Battle Shout shows only while it's missing.
+
 ## 2027-01-01
 
 ### Fury Guide

@@ -9,7 +9,7 @@ parts, each loading only for its spec:
 | Part | Spec | What it is |
 |---|---|---|
 | Fury Guide HUD | Fury | What to press now: the Next row, procs and BURST, bars, big cooldowns and Sunder ([details](guide/README.md)) |
-| Fury Guide 2 HUD | Fury | The Guide with the mobalytics priority and stance dancing (Overpower, Spearing Strike), Rend / Battle Shout checks and boss-health cooldown cues ([details](guide2/README.md)). **Ships switched on, with the Guide off** |
+| Fury Guide 2 HUD | Fury | The Guide with the mobalytics priority and stance dancing (Overpower, Spearing Strike, Rend), a Rend check, a missing Battle Shout reminder and boss-health cooldown cues ([details](guide2/README.md)). **Ships switched on, with the Guide off** |
 | Fury Overview HUD | Fury | Everything: ability lane, cooldowns, side lanes, stance, procs and BURST, bars |
 | Protection Overview HUD | Protection | The Protection HUD |
 
