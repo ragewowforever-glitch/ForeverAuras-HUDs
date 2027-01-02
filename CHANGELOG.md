@@ -5,6 +5,10 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 
 ## 2027-01-02
 
+### All HUDs, Lite included
+
+- Battle Shout reminder right of the debuffs: a red X, shown only while the buff is missing on you.
+
 ### Fury Guide 2
 
 - Rend is now a Next press (single target, outside the Execute phase) when it has run out and nothing

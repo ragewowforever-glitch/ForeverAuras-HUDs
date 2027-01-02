@@ -81,7 +81,7 @@ around, because every ability has a fixed slot.
 | Proc lane (top) | Damage buffs while active |
 | Ability lane | Reckless Swings, Whirlwind, Execute / Heroic Strike / Cleave, Bloodthirst, Berserker Rage, Cleave cue |
 | Left of the bars | Bloodrage |
-| Right of the bars | Sunder Armor (stacks) |
+| Right of the bars | Sunder Armor (stacks), and Battle Shout while it's missing |
 | Cooldown lane (bottom) | Blood Fury, Death Wish, Recklessness, Retaliation |
 
 ### Protection
@@ -90,7 +90,7 @@ around, because every ability has a fixed slot.
 |---|---|
 | Ability lane | Shield Block, Revenge, Victory Rush or Heroic Strike / Cleave, Shield Slam, Thunder Clap |
 | Left of the bars | Bloodrage, then current stance (only while not in Defensive Stance) |
-| Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout: green check when on the target, dimmed with a red X when missing |
+| Right of the bars | Sunder Armor (stacks), Thunder Clap, Demoralizing Shout: green check when on the target, dimmed with a red X when missing. Battle Shout appears next to them while it's missing |
 | Cooldown lane (under the bars) | Taunt, Mocking Blow, Last Stand, trinkets, Challenging Shout, Shield Wall |
 
 Cooldown lanes run from shortest to longest cooldown. The defensive lane
