@@ -378,7 +378,7 @@ do
 end
 
 -- 6. Right of Sunder: Rend (on the target), a green check while up, dimmed with a red X while missing;
--- Battle Shout (on you) only while missing.
+-- Battle Shout (on you) only while missing, glowing in combat.
 local sunder = g2("Sunder Armor")
 local SIDE, CHECK, CGAP = sunder.width, 34, 4
 local x = sunder.xOffset + SIDE / 2 + CGAP + CHECK / 2
@@ -415,6 +415,10 @@ for _, c in ipairs({ { "Rend", "target", "HARMFUL" }, { "Battle Shout", "player"
     d.anchorFrameType, d.anchorPoint, d.selfPoint = "SCREEN", "CENTER", "CENTER"
   end
   x = x + CHECK + CGAP
+end
+do -- its in-combat glow (shout.lua), copied with the Guide: same spot
+  local c, m = g2("Battle Shout missing cue"), g2("Battle Shout missing")
+  c.xOffset, c.yOffset, c.width, c.height = m.xOffset, m.yOffset, m.width, m.height
 end
 
 -- 7. Boss cues on Death Wish (under 30%) and Recklessness (under 15%).

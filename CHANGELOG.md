@@ -8,6 +8,7 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 ### All HUDs, Lite included
 
 - Battle Shout reminder right of the debuffs: a red X, shown only while the buff is missing on you.
+  In combat it turns full colour and glows (no glow in Lite).
 
 ### Fury Guide 2
 

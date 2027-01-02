@@ -23,7 +23,7 @@ lanes, with the current stance on the left.
 | Ability lane | Shield Block, Revenge, the middle slot (Victory Rush while usable, otherwise the Heroic Strike or Cleave cue), Shield Slam, Thunder Clap |
 | Left of the bars | From the bars out: Bloodrage (red glow in combat when ready under 90 rage), current stance (only while you're not in Defensive Stance, yellow glow in combat) |
 | Bars | Health (percent), Rage (number) |
-| Right of the bars | Sunder Armor, Thunder Clap, Demoralizing Shout in a row. On your target: full colour (Sunder with its stack count, the other two with a green check). Missing: dimmed, with a red X. Then Battle Shout with a red X, only while it's missing on you |
+| Right of the bars | Sunder Armor, Thunder Clap, Demoralizing Shout in a row. On your target: full colour (Sunder with its stack count, the other two with a green check). Missing: dimmed, with a red X. Then Battle Shout with a red X, only while it's missing on you (glows in combat) |
 | Cooldown lane (under the bars) | Taunt, Mocking Blow, Last Stand, Trinket 1, Trinket 2, Challenging Shout, Shield Wall |
 
 ```

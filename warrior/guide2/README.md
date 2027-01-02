@@ -52,7 +52,7 @@ Overpower (after the target dodges), Spearing Strike and Rend need Battle Stance
 
 | Where | What it shows |
 | --- | --- |
-| Right of Sunder Armor | Rend on the target: a green check while up, a red X (and a dimmed icon) while missing, full colour with a glow when it's worth pressing (see above). Battle Shout: shown with a red X only while it's missing |
+| Right of Sunder Armor | Rend on the target: a green check while up, a red X (and a dimmed icon) while missing, full colour with a glow when it's worth pressing (see above). Battle Shout: shown with a red X only while it's missing, glowing in combat |
 | Death Wish, Recklessness | On a boss, an orange glow under 30% (Death Wish) or 15% (Recklessness) boss health. This stands in for mobalytics' "30 / 15 seconds before the fight ends". A boss means a skull-level or world-boss target, or an encounter in progress. On trash only the BURST glows apply, as before |
 
 ## Not included

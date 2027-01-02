@@ -26,7 +26,7 @@ because Execute isn't usable and no Heroic Strike or Cleave is queued.
 | Left of the bars | Bloodrage |
 | Bars (shared) | Health (percent), Rage (number) |
 | Left of the cooldown lane | Current stance (icon, cooldown size) |
-| Right of the bars | Sunder Armor (stack count), then Battle Shout with a red X, only while it's missing on you |
+| Right of the bars | Sunder Armor (stack count), then Battle Shout with a red X, only while it's missing on you (glows in combat) |
 | Cooldown lane (bottom) | Blood Fury, Death Wish, Recklessness, Retaliation |
 
 The middle slot of the ability lane shows Execute while it's usable, covering
