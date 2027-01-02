@@ -146,7 +146,7 @@ Heroic Strike and Cleave cues stop as soon as you queue them.
   enrage with another name won't light Shield Wall.
 - **Shield Block:** it glows whenever Revenge isn't usable, not only just before
   Revenge comes off cooldown, because cooldown times are hidden in combat.
-- **Not in the Protection HUD:** Last Stand, Execute, Battle Shout, Reckless
+- **Not in the Protection HUD:** Execute, Reckless
   Swings and Death Wish are not cued there.
 
 Free to use, copy, modify and share ([MIT license](https://github.com/ragewowforever-glitch/ForeverAuras-HUDs/blob/main/LICENSE)).
