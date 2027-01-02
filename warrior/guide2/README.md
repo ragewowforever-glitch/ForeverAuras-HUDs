@@ -12,9 +12,9 @@ switch back, select a group in `/fa` and tick or untick **Never** under Load.
 
 | Situation | Next press, in order |
 | --- | --- |
-| One target | Overpower, Spearing Strike, Whirlwind, Bloodthirst, Rend, then Reckless Swings and Berserker Rage (left slot). Heroic Strike at 35+ rage (right slot) |
+| One target | Overpower, Spearing Strike, Whirlwind, Bloodthirst, then Reckless Swings and Berserker Rage (left slot). Heroic Strike at 35+ rage (right slot) |
 | One target, Execute usable | Whirlwind, Execute. Reckless Swings or Overpower only while you can't afford Execute. No Heroic Strike |
-| 2+ enemies | Whirlwind, Overpower, Spearing Strike, Bloodthirst, Reckless Swings, Berserker Rage. Cleave at 30+ rage. No Rend |
+| 2+ enemies | Whirlwind, Overpower, Spearing Strike, Bloodthirst, Reckless Swings, Berserker Rage. Cleave at 30+ rage |
 | 2+ enemies, Execute usable | Overpower, Reckless Swings (left slot), Execute |
 
 The switch between one target and 2+ uses the enemy count from in-combat enemy
@@ -24,8 +24,8 @@ nameplates, as the Cleave cue does. **Enemy nameplates must be on.**
 
 Overpower (after the target dodges), Spearing Strike and Rend need Battle Stance.
 
-- The right slot shows **Battle Stance** first, and the Next icon stays grey
-  until you've swapped.
+- For Overpower and Spearing Strike the right slot shows **Battle Stance**
+  first, and the Next icon stays grey until you've swapped.
 - A swap is only suggested at 35 rage or less, because it keeps only 25 rage.
   Above that the next best press shows instead. On 2+ enemies Spearing Strike
   has no rage limit.
@@ -36,11 +36,13 @@ Overpower (after the target dodges), Spearing Strike and Rend need Battle Stance
   nor Bloodthirst is ready. fury.dskn.dev also wants both at least 1.5 seconds
   away, but cooldown times are hidden in combat. It only shows if you have the
   talent.
-- **Rend** is worth a swap when it has run out and nothing better is ready.
-  Already in Battle Stance, 15 seconds left is fine too.
+- **Rend** isn't in the Next row. Its icon right of Sunder Armor lights up and
+  glows when it's worth pressing: one target, outside the Execute phase, it has
+  run out and nothing better than Reckless Swings is ready, at 35 rage or less
+  if you'd have to swap. Already in Battle Stance, 15 seconds left is fine too.
 - Debuffs can't be read for this in combat, so Rend is timed from your own cast
   on that target (21 seconds at max rank). A Rend that was dodged or missed
-  still counts as cast. The check next to Sunder Armor shows the real debuff.
+  still counts as cast for the glow. The check or X shows the real debuff.
 - In the Execute phase above 25 rage, the Berserker Stance hint waits. Press
   Execute once more before swapping back.
 - Overpower is detected from the combo point a dodge gives you, open for 5
@@ -50,7 +52,7 @@ Overpower (after the target dodges), Spearing Strike and Rend need Battle Stance
 
 | Where | What it shows |
 | --- | --- |
-| Right of Sunder Armor | Rend on the target: a green check while up, a red X (and a dimmed icon) while missing. Battle Shout: shown with a red X only while it's missing |
+| Right of Sunder Armor | Rend on the target: a green check while up, a red X (and a dimmed icon) while missing, full colour with a glow when it's worth pressing (see above). Battle Shout: shown with a red X only while it's missing |
 | Death Wish, Recklessness | On a boss, an orange glow under 30% (Death Wish) or 15% (Recklessness) boss health. This stands in for mobalytics' "30 / 15 seconds before the fight ends". A boss means a skull-level or world-boss target, or an encounter in progress. On trash only the BURST glows apply, as before |
 
 ## Not included

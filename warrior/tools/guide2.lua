@@ -2,9 +2,12 @@
 -- "Fury Guide 2 HUD": a copy of the Fury Guide in the same spot, with the Next logic following
 -- fury.dskn.dev (dual wield, v1.0.185) on one target and the mobalytics WoW Forever Fury guide on 2+:
 --   One target:     Overpower > Spearing Strike (in Battle Stance, or to swap for when neither Whirlwind
---                   nor Bloodthirst is ready) > Whirlwind > Bloodthirst > Rend (run out; in Battle Stance
---                   15 s left is fine) > Reckless Swings > Berserker Rage. Heroic Strike at 35+ rage.
---                   Swapping for Overpower, Spearing Strike or Rend: at 35 rage or less.
+--                   nor Bloodthirst is ready) > Whirlwind > Bloodthirst > Reckless Swings > Berserker
+--                   Rage. Heroic Strike at 35+ rage. Swapping for Overpower or Spearing Strike: at 35
+--                   rage or less.
+--                   Rend isn't in the Next row: its icon right of Sunder glows when it's due (run out; in
+--                   Battle Stance 15 s left is fine; at 35 rage or less to swap) and nothing above
+--                   Reckless Swings is ready.
 --   ... Execute:    Whirlwind > Execute > the rest only while Execute can't be pressed. No Heroic Strike.
 --   2+ enemies:     Whirlwind > Overpower > Spearing Strike > Bloodthirst > Reckless Swings > Berserker
 --                   Rage, Cleave at 30+. No Rend. Execute usable: Overpower > Reckless Swings > Execute.
@@ -15,7 +18,7 @@
 --                   standing in for mobalytics' "30 s / 15 s before the fight ends".
 -- Stance dancing: Overpower (after a dodge: a dodge gives a combo point, read the way
 -- SpellActivationOverlay does on Forever, open for 5 s), Spearing Strike and Rend need Battle Stance.
--- The right slot shows the Battle Stance hint first, the Next icon stays grey until the swap.
+-- For the first two the right slot shows the Battle Stance hint first, the Next icon stays grey until the swap.
 -- Rage can't be used for decisions in combat, only to fade an icon, so "swap at 35 rage or less" works
 -- by fading: above 35 the swap icon fades out, at 35 or less the icons it replaces do.
 -- Guide 1 ships with Load: Never while Guide 2 is on (they overlap); flip them in /fa.
@@ -288,13 +291,11 @@ local RDx = "(K_RD and not AOE and not E and (RDUE or (RREF and not NBT)))"  -- 
 local OP_A = { K_OP = 1, OPW = 1, NBT = 1, E = 0, P = "<=" }
 local OP_B = { K_OP = 1, OPW = 1, NBT = 1, AOE = 1, P = "<=" }
 local SP_F = { K_SP = 1, R_SP = 1, NBT = 1, AOE = 0, E = 0, R_WW = 0, R_BT = 0, P = "<=" }
-local RD_F = { K_RD = 1, RDUE = 1, AOE = 0, E = 0, P = "<=" }
 
 -- 3. Centre slot (Fury Guide 2 - Next). One icon at a time: by logic, or by the fades where rage decides.
 local NEXT = "Fury Guide 2 - Next"
 local sp = newAura("Next: Spearing Strike" .. G, ww, NEXT, "Next: Bloodthirst" .. G)
-local rd = newAura("Next: Rend" .. G, ww, NEXT, "Next: Spearing Strike" .. G)
-local op = newAura("Next: Overpower" .. G, ww, NEXT, "Next: Rend" .. G)
+local op = newAura("Next: Overpower" .. G, ww, NEXT, "Next: Spearing Strike" .. G)
 
 ww.conditions = { ww.conditions[1] } -- grey until usable
 rule(ww, "(" .. WWx .. " or (U_WW and E and not AOE)) and not " .. OPn .. " and not " .. SPn, "U_WW",
@@ -308,7 +309,7 @@ local bt = g2("Next: Bloodthirst")
 bt.conditions = { bt.conditions[1] }
 rule(bt, "U_BT and not " .. WWx .. " and not E and not " .. OPn .. " and not U_SP and not (K_SP and " .. SP2 .. ")", "U_BT", { OP_A })
 
--- Pictures: an unusable spell's Action Usable trigger has none (a "?"), so these three take theirs from
+-- Pictures: an unusable spell's Action Usable trigger has none (a "?"), so these two take theirs from
 -- the cooldown trigger (ready whenever this shows) or a fixed texture.
 do
   sp.conditions = {}
@@ -317,15 +318,6 @@ do
   greyUntil(sp, idx.U_SP)
   for _, c in ipairs(fades) do sp.conditions[#sp.conditions + 1] = c end
   sp.iconSource = idx.R_SP
-end
-do
-  rd.conditions = {}
-  local idx = rule(rd, RDx .. " and not " .. WWx .. " and not U_BT and not (K_SP and (" .. SPn .. " or " .. SP1 .. ")) and not " .. OPn, "U_RD",
-    { { NBT = 1, P = ">" }, OP_A })
-  local fades = rd.conditions
-  greyUntil(rd, idx.U_RD)
-  for _, c in ipairs(fades) do rd.conditions[#rd.conditions + 1] = c end
-  rd.iconSource, rd.displayIcon = 0, "Interface\\Icons\\Ability_Gouge"
 end
 do
   op.conditions = {}
@@ -337,9 +329,9 @@ do
 end
 
 -- 4. Left slot: Reckless Swings (in Execute only on 2+ enemies, or while Execute can't be pressed),
--- Berserker Rage, Bloodrage. The first two give way to Overpower, Spearing Strike and Rend.
-local YIELD = " and not " .. WWx .. " and not " .. OPn .. " and not (K_SP and (" .. SPn .. " or " .. SP2 .. ")) and not (U_RD and " .. RDx .. ")"
-local YIELD_F = { OP_A, OP_B, SP_F, RD_F }
+-- Berserker Rage, Bloodrage. The first two give way to Overpower and Spearing Strike.
+local YIELD = " and not " .. WWx .. " and not " .. OPn .. " and not (K_SP and (" .. SPn .. " or " .. SP2 .. "))"
+local YIELD_F = { OP_A, OP_B, SP_F }
 local rs = g2("Next: Reckless Swings")
 rule(rs, "U_RS and not (E and not AOE) and not (U_BT and not E)" .. YIELD, "U_RS", YIELD_F)
 local br = g2("Next: Berserker Rage")
@@ -378,18 +370,39 @@ do
   bs.conditions = {}
   local rBattle = copy(stanceReady); rBattle.trigger.spellName = "Battle Stance"
   local opNext = "(K_OP and OPW and not (E and not AOE) and not (AOE and " .. WWx .. "))"
-  local rdNext = "(K_RD and RDUE and not AOE and not E and not " .. WWx .. " and not U_BT)"
   -- One target: only at 35 rage or less. 2+ enemies: the same for Overpower, any rage for Spearing Strike.
-  local idx = rule(bs, "NBT and C and (" .. opNext .. " or (K_SP and (" .. SP1 .. " or " .. SP2 .. ")) or " .. rdNext .. ")", "R_BS",
+  local idx = rule(bs, "NBT and C and (" .. opNext .. " or (K_SP and (" .. SP1 .. " or " .. SP2 .. ")))", "R_BS",
     { { AOE = 0, P = ">" }, { AOE = 1, R_SP = 0, P = ">" }, { AOE = 1, K_SP = 0, P = ">" } }, { R_BS = rBattle })
   bs.iconSource = idx.R_BS
   glowColor(bs, YELLOW)
 end
 
--- 6. Right of Sunder: Rend (on the target), check or red X; Battle Shout (on you) only while missing.
+-- 6. Right of Sunder: Rend (on the target), a green check while up, dimmed with a red X while missing;
+-- Battle Shout (on you) only while missing.
 local sunder = g2("Sunder Armor")
 local SIDE, CHECK, CGAP = sunder.width, 34, 4
 local x = sunder.xOffset + SIDE / 2 + CGAP + CHECK / 2
+-- Rend cue: a full-colour, glowing Rend under the check / X icon when the rotation wants it. It's listed
+-- before them, so it lights up the dimmed icon and the X stays readable.
+do
+  local rd = newAura("Rend cue" .. G, ww, "Fury Guide 2 - Cooldowns")
+  rd.conditions = {}
+  rule(rd, RDx .. " and not " .. WWx .. " and not U_BT and not (K_SP and (" .. SPn .. " or " .. SP1 .. ")) and not " .. OPn, "U_RD",
+    { { NBT = 1, P = ">" }, OP_A })
+  rd.iconSource, rd.displayIcon = 0, "Interface\\Icons\\Ability_Gouge"
+  rd.load.use_combat = true
+  rd.xOffset, rd.yOffset, rd.width, rd.height = x, sunder.yOffset, CHECK, CHECK
+  rd.anchorFrameType, rd.anchorPoint, rd.selfPoint = "SCREEN", "CENTER", "CENTER"
+  local glows = 0
+  for _, sr in ipairs(rd.subRegions) do
+    if sr.type == "subglow" then
+      local o = -math.floor(12.5 * CHECK / 64 * 2 + 0.5) / 2
+      sr.glow, sr.glowXOffset, sr.glowYOffset, glows = true, o, o, glows + 1
+    end
+  end
+  assert(glows == 1, "no glow on the Rend cue")
+  glowColor(rd, YELLOW)
+end
 for _, c in ipairs({ { "Rend", "target", "HARMFUL" }, { "Battle Shout", "player", "HELPFUL" } }) do
   for _, kind in ipairs(c[1] == "Battle Shout" and { "missing" } or { "debuff", "missing" }) do
     local tpl = get("Thunder Clap " .. kind .. " (Prot HUD)")

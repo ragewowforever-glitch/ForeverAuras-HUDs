@@ -16,11 +16,11 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
   Execute is usable: Whirlwind, then Execute, and nothing else.
 - 2+ enemies keep the mobalytics order, without Rend.
 - Above the swap limit the next best press shows instead of an empty slot.
-- Rend is now a Next press (single target, outside the Execute phase) when it has run out and nothing
-  better is ready, with the Battle Stance hint at 35 rage or less. Timed from your own cast.
-- Reckless Swings, Berserker Rage and the Berserker Stance hint wait while Rend is the Next press.
+- The Rend icon right of Sunder Armor lights up and glows when Rend is worth pressing (one target, outside
+  the Execute phase, run out and nothing better ready, 35 rage or less to swap). Timed from your own cast.
+  In Battle Stance the Berserker Stance hint waits for it.
 - Battle Shout shows only while it's missing.
-- Fixed: Rend, Overpower and Spearing Strike showed a "?" icon until you were in Battle Stance.
+- Fixed: Overpower and Spearing Strike showed a "?" icon until you were in Battle Stance.
 
 ## 2027-01-01
 
