@@ -15,7 +15,10 @@ Dates are when the change was pushed. Strings to import: `warrior/import.txt` (W
 - One target now follows fury.dskn.dev (dual wield): Overpower before Whirlwind, Heroic Strike at 35+ rage,
   stance swaps at 35 rage or less, Rend refreshed at 15 seconds left when already in Battle Stance. While
   Execute is usable: Whirlwind, then Execute, and nothing else.
-- 2+ enemies keep the mobalytics order, without Rend.
+- 2+ enemies keep the mobalytics order, without Rend, and with Whirlwind first while Execute is usable too.
+- Berserker Rage waits until Whirlwind and Bloodthirst are both on cooldown, and the Berserker Stance hint
+  shows as soon as nothing needs Battle Stance.
+- Every Next icon has a backup picture, so none should show a "?".
 - Above the swap limit the next best press shows instead of an empty slot.
 - The Rend icon right of Sunder Armor lights up and glows when Rend is worth pressing (one target, outside
   the Execute phase, run out and nothing better ready, 35 rage or less to swap). Timed from your own cast.

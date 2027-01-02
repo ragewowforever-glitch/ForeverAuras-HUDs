@@ -15,7 +15,7 @@ switch back, select a group in `/fa` and tick or untick **Never** under Load.
 | One target | Overpower, Spearing Strike, Whirlwind, Bloodthirst, then Reckless Swings and Berserker Rage (left slot). Heroic Strike at 35+ rage (right slot) |
 | One target, Execute usable | Whirlwind, Execute. Reckless Swings or Overpower only while you can't afford Execute. No Heroic Strike |
 | 2+ enemies | Whirlwind, Overpower, Spearing Strike, Bloodthirst, Reckless Swings, Berserker Rage. Cleave at 30+ rage |
-| 2+ enemies, Execute usable | Overpower, Reckless Swings (left slot), Execute |
+| 2+ enemies, Execute usable | Whirlwind, Overpower, Reckless Swings (left slot), Execute |
 
 The switch between one target and 2+ uses the enemy count from in-combat enemy
 nameplates, as the Cleave cue does. **Enemy nameplates must be on.**
@@ -30,8 +30,7 @@ Overpower (after the target dodges), Spearing Strike and Rend need Battle Stance
   Above that the next best press shows instead. On 2+ enemies Spearing Strike
   has no rage limit.
 - Once you're in Battle Stance, a usable Overpower or Spearing Strike comes
-  first. Then **Berserker Stance** shows when Whirlwind or Berserker Rage is
-  ready.
+  first. As soon as nothing needs Battle Stance, **Berserker Stance** shows.
 - **Spearing Strike** on one target is worth a swap only when neither Whirlwind
   nor Bloodthirst is ready. fury.dskn.dev also wants both at least 1.5 seconds
   away, but cooldown times are hidden in combat. It only shows if you have the
@@ -44,7 +43,8 @@ Overpower (after the target dodges), Spearing Strike and Rend need Battle Stance
   on that target (21 seconds at max rank). A Rend that was dodged or missed
   still counts as cast for the glow. The check or X shows the real debuff.
 - In the Execute phase above 25 rage, the Berserker Stance hint waits. Press
-  Execute once more before swapping back.
+  Execute once more before swapping back. On 2+ enemies it doesn't wait when
+  Whirlwind is ready.
 - Overpower is detected from the combo point a dodge gives you, open for 5
   seconds. SpellActivationOverlay uses the same method on Forever.
 
@@ -57,11 +57,20 @@ Overpower (after the target dodges), Spearing Strike and Rend need Battle Stance
 
 ## Not included
 
-- **Hamstring with Windfury:** Windfury is a weapon effect, not a buff the HUD
+- **Hamstring with Windfury:** worth about 1.6% with a Windfury Totem, as a
+  filler when nothing else is ready. Windfury is a weapon effect, not a buff the HUD
   can see.
 - **Mighty Rage Potion at 20 s left on Death Wish:** use it with the Death
   Wish boss glow.
 - **Berserker Rage "if your next swing is more than 1.5 s away":** the HUD
   can't see the swing timer.
+
+## Checked against the sources
+
+Compared with fury.dskn.dev's own next-button code over simulated one-target
+fights, and with the wowsims Fury rotation (default Orc setup, same cooldown
+timing on both sides): within about 0.1% of its DPS on one target without
+Windfury, and about 0.6 to 2% behind on groups. This tests the rules, not the icons in
+game.
 
 Built by `tools/guide2.lua`, after `furyvr.lua`.

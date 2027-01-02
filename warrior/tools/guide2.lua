@@ -10,7 +10,8 @@
 --                   Reckless Swings is ready.
 --   ... Execute:    Whirlwind > Execute > the rest only while Execute can't be pressed. No Heroic Strike.
 --   2+ enemies:     Whirlwind > Overpower > Spearing Strike > Bloodthirst > Reckless Swings > Berserker
---                   Rage, Cleave at 30+. No Rend. Execute usable: Overpower > Reckless Swings > Execute.
+--                   Rage, Cleave at 30+. No Rend. Execute usable: Whirlwind > Overpower > Reckless Swings >
+--                   Execute (mobalytics' Execute list has no Whirlwind; on groups wowsims loses 2-4% without).
 --   Rend, Battle Shout, Sunder: right of the bars. Rend shows a check or a red X, as on the
 --                   Protection Overview; Battle Shout shows only while it's missing.
 --   Death Wish / Recklessness: besides the BURST glows, a boss cue: on a boss (skull level, world
@@ -298,12 +299,12 @@ local sp = newAura("Next: Spearing Strike" .. G, ww, NEXT, "Next: Bloodthirst" .
 local op = newAura("Next: Overpower" .. G, ww, NEXT, "Next: Spearing Strike" .. G)
 
 ww.conditions = { ww.conditions[1] } -- grey until usable
-rule(ww, "(" .. WWx .. " or (U_WW and E and not AOE)) and not " .. OPn .. " and not " .. SPn, "U_WW",
+rule(ww, "(" .. WWx .. " or (U_WW and E)) and not " .. OPn .. " and not " .. SPn, "U_WW",
   { { K_OP = 1, OPW = 1, NBT = 1, AOE = 0, E = 0, P = "<=" } })
 
 local ex = g2("Next: Execute")
 ex.conditions = { ex.conditions[1] }
-rule(ex, "E and not (U_WW and not AOE) and not " .. OPn, "E", { OP_B })
+rule(ex, "E and not U_WW and not " .. OPn, "E", { OP_B })
 
 local bt = g2("Next: Bloodthirst")
 bt.conditions = { bt.conditions[1] }
@@ -321,7 +322,7 @@ do
 end
 do
   op.conditions = {}
-  local idx = rule(op, "K_OP and (U_OP or OPW) and not (E and not AOE) and not (AOE and " .. WWx .. " and not U_OP)", "U_OP", { { NBT = 1, P = ">" } })
+  local idx = rule(op, "K_OP and (U_OP or OPW) and not (E and not AOE) and not (AOE and (" .. WWx .. " or U_WW) and not U_OP)", "U_OP", { { NBT = 1, P = ">" } })
   local fades = op.conditions
   greyUntil(op, idx.U_OP)
   for _, c in ipairs(fades) do op.conditions[#op.conditions + 1] = c end
@@ -330,7 +331,7 @@ end
 
 -- 4. Left slot: Reckless Swings (in Execute only on 2+ enemies, or while Execute can't be pressed),
 -- Berserker Rage, Bloodrage. The first two give way to Overpower and Spearing Strike.
-local YIELD = " and not " .. WWx .. " and not " .. OPn .. " and not (K_SP and (" .. SPn .. " or " .. SP2 .. "))"
+local YIELD = " and not " .. WWx .. " and not U_WW and not " .. OPn .. " and not (K_SP and (" .. SPn .. " or " .. SP2 .. "))"
 local YIELD_F = { OP_A, OP_B, SP_F }
 local rs = g2("Next: Reckless Swings")
 rule(rs, "U_RS and not (E and not AOE) and not (U_BT and not E)" .. YIELD, "U_RS", YIELD_F)
@@ -339,7 +340,8 @@ do
   -- "Bloodrage wins the slot under 90 rage" can't be decided by logic either; Berserker Rage hides while
   -- Bloodrage's own cue is the better press (same as Guide 1).
   assert(#br.triggers >= 10 and br.iconSource == 3)
-  local idx = rule(br, "(U_BR or (NB and R_BR)) and not E and not U_BT and not U_RS and not (P and U_BRAGE)" .. YIELD, "U_BR", YIELD_F)
+  -- Only while Whirlwind and Bloodthirst are both on cooldown, not merely short of rage.
+  local idx = rule(br, "(U_BR or (NB and R_BR)) and not E and not R_WW and not R_BT and not U_RS and not (P and U_BRAGE)" .. YIELD, "U_BR", YIELD_F)
   br.iconSource = idx.R_BR
 end
 local brg = g2("Next: Bloodrage")
@@ -359,9 +361,10 @@ local bz = g2("Next: Berserker Stance")
 local stanceReady = copy(bz.triggers[5])
 do
   -- Still something to press in Battle Stance (Overpower, Spearing Strike, or Rend while Whirlwind isn't
-  -- ready): no hint yet. In Execute above 25 rage: one more Execute before swapping back.
-  local idx = rule(bz, "NB and C and (R_WW or R_BR) and not " .. OPn .. " and not " .. SPn .. " and not (U_RD and " .. RDx .. " and not R_WW)", "R_BZ",
-    { { E = 1, P = { ">", EXEC_RAGE } } }, { R_BZ = copy(stanceReady) })
+  -- ready): no hint yet. Otherwise swap back at once. In Execute above 25 rage: one more Execute before
+  -- swapping back, unless a group wants Whirlwind.
+  local idx = rule(bz, "NB and C and not " .. OPn .. " and not " .. SPn .. " and not (U_RD and " .. RDx .. " and not R_WW)", "R_BZ",
+    { { E = 1, AOE = 0, P = { ">", EXEC_RAGE } }, { E = 1, AOE = 1, R_WW = 0, P = { ">", EXEC_RAGE } } }, { R_BZ = copy(stanceReady) })
   bz.iconSource = idx.R_BZ
 end
 
@@ -369,12 +372,35 @@ local bs = newAura("Next: Battle Stance" .. G, bz, "Fury Guide 2 - Next Steps")
 do
   bs.conditions = {}
   local rBattle = copy(stanceReady); rBattle.trigger.spellName = "Battle Stance"
-  local opNext = "(K_OP and OPW and not (E and not AOE) and not (AOE and " .. WWx .. "))"
+  local opNext = "(K_OP and OPW and not (E and not AOE) and not (AOE and (" .. WWx .. " or U_WW)))"
   -- One target: only at 35 rage or less. 2+ enemies: the same for Overpower, any rage for Spearing Strike.
   local idx = rule(bs, "NBT and C and (" .. opNext .. " or (K_SP and (" .. SP1 .. " or " .. SP2 .. ")))", "R_BS",
     { { AOE = 0, P = ">" }, { AOE = 1, R_SP = 0, P = ">" }, { AOE = 1, K_SP = 0, P = ">" } }, { R_BS = rBattle })
   bs.iconSource = idx.R_BS
   glowColor(bs, YELLOW)
+end
+
+-- Heroic Strike, Cleave and Victory Rush step aside for the Berserker Stance hint, which no longer waits for
+-- Whirlwind or Berserker Rage: drop that part from their logic.
+for _, name in ipairs({ "Next: Heroic Strike", "Next: Heroic Strike (raid)", "Next: Cleave", "Next: Victory Rush" }) do
+  local tr = g2(name).triggers
+  local code, n = tr.customTriggerLogic:gsub(" and %(t%[%d+%] or t%[%d+%]%)%)", ")")
+  assert(n == 1, name .. ": unexpected stance hint logic")
+  tr.customTriggerLogic = code
+end
+
+-- Backup pictures: an icon whose picture comes from another trigger shows a "?" whenever that trigger is
+-- briefly inactive. ForeverAuras falls back to displayIcon first. Both Guides.
+do
+  local PIC = { Whirlwind = "Ability_Whirlwind", Execute = "INV_Sword_48", Bloodthirst = "Spell_Nature_BloodLust",
+    ["Spearing Strike"] = "INV_Spear_01", Overpower = "Ability_MeleeDamage", ["Reckless Swings"] = "Ability_Warrior_BloodFrenzy",
+    ["Berserker Rage"] = "Spell_Nature_AncestralGuardian", ["Berserker Stance"] = "Ability_Racial_Avatar",
+    ["Battle Stance"] = "Ability_Warrior_OffensiveStance", ["Victory Rush"] = "Ability_Warrior_Devastate" }
+  for _, d in ipairs(t.c) do
+    local n = d.id:match("^Next: (.-) %(Fury Guide")
+    if n and PIC[n] then d.displayIcon = "Interface\\Icons\\" .. PIC[n] end
+    assert(not n or (d.displayIcon or "") ~= "", "no picture for " .. d.id)
+  end
 end
 
 -- 6. Right of Sunder: Rend (on the target), a green check while up, dimmed with a red X while missing;
